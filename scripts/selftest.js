@@ -113,6 +113,11 @@ assert.deepStrictEqual(LH.parsePlaylists(txt), [['PLeKd45zvjcDFUEv_ohr_HdUFe97RI
   assert.strictEqual(atom.home, 'https://muratbuffalo.blogspot.com/');
   assert.deepStrictEqual(atom.items.map(i => [i.t, i.u]), [["TLA+'s sudden rise to stardom", 'https://muratbuffalo.blogspot.com/2026/12/tlas-sudden-rise-to-stardom.html']]);
   const bl = parseList(require('fs').readFileSync(require('path').join(__dirname, '../site/blogs.txt'), 'utf8'));
-  assert.deepStrictEqual(bl.map(b => [b.id, b.name]), [['brooker', 'Marc Brooker'], ['murat', 'Murat Demirbas (Metadata)']]);
+  assert.deepStrictEqual(bl.map(b => [b.id, b.name, b.author]), [['brooker', 'Marc Brooker', null], ['murat', 'Murat Demirbas (Metadata)', null], ['dicken', 'Ben Dicken (PlanetScale)', 'Ben Dicken']]);
+  const ps = parseFeed(`<feed xmlns="http://www.w3.org/2005/Atom"><title>PlanetScale</title>
+    <entry><title>Elliptic curve cryptography</title><link href="https://planetscale.com/blog/elliptic-curve-cryptography"/><published>2026-12-10T00:00:00Z</published><author><name>Ben Dicken</name></author></entry>
+    <entry><title>Retiring P-256</title><link href="https://planetscale.com/blog/retiring-p-256-post-quantum-tls"/><published>2026-12-01T00:00:00Z</published><author><name>Travis Cole</name></author><author><name>Nick Van Wiggeren</name></author></entry></feed>`);
+  assert.deepStrictEqual(ps.items.map(i => i.by), [['Ben Dicken'], ['Travis Cole', 'Nick Van Wiggeren']]);
+  assert.strictEqual(ps.items[0].u, 'https://planetscale.com/blog/elliptic-curve-cryptography');
 }
 console.log(`selftest ok (${cases.length} classifier cases, playlist parser, channels.txt parser, feed parser)`);
