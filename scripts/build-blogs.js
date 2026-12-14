@@ -54,12 +54,19 @@ async function fetchBlog(b, log) {
   const first = parseFeed(await get(b.url));
   let items = first.items;
   if (/blogspot\.com|blogger\.com/.test(b.url)) {        // Blogger: page through the whole archive, 150 at a time
+    // Blogger may return fewer entries than asked for, so step by what actually came back
+    // and stop at openSearch:totalResults (or at an empty page).
     items = [];
-    for (let start = 1; start <= 5000; start += 150) {
+    let total = 0;
+    for (let start = 1, pages = 0; pages < 200; pages++) {
       const page = parseFeed(await get(`${b.url}${b.url.includes('?') ? '&' : '?'}max-results=150&start-index=${start}`));
+      total = page.total || total;
+      if (!page.items.length) break;
       items.push(...page.items);
-      if (page.items.length < 150) break;
+      start += page.items.length;
+      if (total && start > total) break;
     }
+    if (total && items.length < total) log(`::warning::${b.id}: got ${items.length} of ${total} posts`);
   }
   log(`${b.id}: ${items.length} posts from the feed`);
   return { title: first.title, home: first.home, items };
