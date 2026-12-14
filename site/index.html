@@ -256,9 +256,10 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
       <a href="#browse" data-nav="browse">Videos</a>
       <a href="#courses" data-nav="courses">Courses</a>
       <a href="#articles" data-nav="articles">Articles</a>
+      <a href="#blogs" data-nav="blogs">Blogs</a>
       <a href="#continue" data-nav="continue">Continue</a>
     </nav>
-    <a class="icon desk" href="#search" data-nav="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+    <a class="icon" href="#search" data-nav="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
     <a class="icon" href="#settings" data-nav="settings" aria-label="Library &amp; settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a>
   </div>
   <div class="searchrow" id="searchrow" hidden><input id="q" type="search" placeholder="Search courses, lectures, channels" autocomplete="off" enterkeyhint="search" aria-label="Search"></div>
@@ -291,8 +292,8 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
   <a href="#browse" data-nav="browse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Videos</a>
   <a href="#courses" data-nav="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M6 4h12"/><rect x="3" y="10" width="18" height="11" rx="2.5"/><path d="m10.5 13.5 4 2-4 2z" fill="currentColor"/></svg>Courses</a>
   <a href="#articles" data-nav="articles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Articles</a>
+  <a href="#blogs" data-nav="blogs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a14 14 0 0 1 14 14"/><path d="M5 11a8 8 0 0 1 8 8"/><circle cx="6" cy="18" r="1.6" fill="currentColor"/></svg>Blogs</a>
   <a href="#continue" data-nav="continue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Continue</a>
-  <a href="#search" data-nav="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
 </nav>
 
 <dialog id="dlg" aria-labelledby="d-title">
@@ -316,7 +317,7 @@ const SUBJ=LH.SUBJ, TOPICS=LH.TOPICS, TRACKS=Object.keys(SUBJ);
 const SHORT={physics:'Physics',space:'Space',maths:'Maths',cs:'CS',ai:'AI Research',growth:'Growth',blogs:'Blogs'};
 const ATR=Object.assign({},SUBJ,{growth:'Career & Growth'});   // article tracks: the video tracks + Career & Growth
 const LABEL={};for(const s in TOPICS)for(const[k,l]of TOPICS[s])LABEL[s+':'+k]=l;
-const VIEWS=['browse','courses','articles','continue','search','settings'];
+const VIEWS=['browse','courses','articles','blogs','continue','search','settings'];
 const PAGE=60,STALE=3*3600e3;
 
 // ---------- storage (this device only) ----------
@@ -351,7 +352,9 @@ function route(){
   let [v,s,a]=h.slice(1).split('/');
   if(v==='latest')v='browse';
   if(!VIEWS.includes(v))v='browse';
-  if(v==='articles'){if(s==='blogs')return{v,s,a:/^[a-z0-9-]+$/.test(a||'')?a:null};if(!ATR[s])s='all',a=null;return{v,s,a:s!=='all'&&/^[a-z0-9-]+$/.test(a||'')?a:null}}
+  if(v==='articles'&&s==='blogs')v='blogs',s=a,a=null;            // old #articles/blogs links
+  if(v==='blogs')return{v,s:'all',a:/^[a-z0-9-]+$/.test(s||'')?s:null};
+  if(v==='articles'){if(!ATR[s])s='all',a=null;return{v,s,a:s!=='all'&&/^[a-z0-9-]+$/.test(a||'')?a:null}}
   if(!SUBJ[s])s='all',a=null;
   if(a&&a!=='other'&&!LABEL[s+':'+a])a=null;
   return{v,s,a:a||null};
@@ -413,7 +416,7 @@ const empty=(t,m)=>`<div class="empty"><b>${t}</b>${m}</div>`;
 
 // ---------- rendering ----------
 function render(){
-  const r=route();ui.last=r.v==='read'?location.hash:href(r.v,r.s,r.a);saveUI();
+  const r=route();ui.last=r.v==='read'||r.v==='blogs'?(location.hash||'#'+r.v):href(r.v,r.s,r.a);saveUI();
   const nav=r.v==='read'?'articles':r.v;
   for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const settings=r.v==='settings',search=r.v==='search',cont=r.v==='continue',read=r.v==='read';
@@ -425,6 +428,7 @@ function render(){
   if(cont){$('areas').hidden=true;return renderContinue()}
   if(read){$('areas').hidden=true;return renderRead(r)}
   if(r.v==='articles')return renderArticles(r);
+  if(r.v==='blogs'){$('tracks').hidden=true;$('areas').hidden=true;return renderBlogs(r)}
 
   // tracks
   $('tracks').innerHTML=[['all','All'],...TRACKS.map(s=>[s,SHORT[s]])].map(([s,l])=>
@@ -529,7 +533,7 @@ function jumpTiles(){
   const vids=(s,a)=>lib.videos.filter(x=>x.tg.includes(s+':'+a)).length+lib.courses.filter(x=>x.tg.includes(s+':'+a)).length;
   const t=[
     ['#articles','cs','Your notes',ART.articles.length,'articles'],
-    ['#articles/blogs','blogs','Blogs',BLOG.posts.length,'posts'],
+    ['#blogs','blogs','Blogs',BLOG.posts.length,'posts'],
     ['#browse/cs/formal','cs','Formal Methods & TLA+',vids('cs','formal'),'videos'],
     ['#browse/cs/distributed','cs','Distributed Systems',vids('cs','distributed'),'videos'],
     ['#browse/cs/databases','cs','Databases & Storage',vids('cs','databases'),'videos'],
@@ -546,13 +550,13 @@ function brow(p,where){
 }
 function blogRows(){
   return BLOG.blogs.map(b=>{const latest=BLOG.posts.find(p=>p.b===b.id);
-    return folderRow(`#articles/blogs/${b.id}`,'blogs',b.name,latest?'Latest: '+latest.t:b.about,b.n||0)}).join('');
+    return folderRow(`#blogs/${b.id}`,'blogs',b.name,latest?'Latest: '+latest.t:b.about,b.n||0)}).join('');
 }
 function renderBlogs(r){
   const b=r.a&&BLOG.blogs.find(x=>x.id===r.a);
   const posts=b?BLOG.posts.filter(p=>p.b===b.id):[];
-  $('crumb').innerHTML=b?`<h2><a href="#articles/blogs">Blogs</a> <em>›</em> ${esc(b.name)}<span>${n(posts.length)} posts</span></h2>`:`<h2>Blogs<span>${n(BLOG.blogs.length)} blogs</span></h2>`;
-  if(!b){$('v-list').innerHTML=`<div class="awrap"><div class="ilist">${blogRows()}</div></div>`;return}
+  $('crumb').innerHTML=b?`<h2><a href="#blogs">Blogs</a> <em>›</em> ${esc(b.name)}<span>${n(posts.length)} posts</span></h2>`:`<h2>Blogs<span>${n(BLOG.blogs.length)} blogs</span></h2>`;
+  if(!b){$('v-list').innerHTML=BLOG.blogs.length?`<div class="awrap"><div class="ilist">${blogRows()}</div><h3 class="sec">Latest posts</h3><div class="ilist">${BLOG.posts.slice(0,20).map(p=>brow(p,true)).join('')}</div></div>`:empty('No blogs yet','Add a feed to site/blogs.txt and it appears after the next build.');return}
   // newest year open; older years collapse
   const years=groupBy(posts,p=>p.d?new Date(p.d).getFullYear():'Undated');
   $('v-list').innerHTML=`<div class="awrap">${b.about?`<p class="bl-about">${esc(b.about)} · <a href="${esc(b.home)}" target="_blank" rel="noopener">Open blog ↗</a></p>`:''}${years.map(([y,ps],i)=>{
@@ -564,12 +568,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-post]');i
 
 function renderArticles(r){
   const all=ART.articles;
-  const ts=['all',...Object.keys(ATR).filter(s=>all.some(x=>x.s===s)),...(BLOG.posts.length?['blogs']:[])];
+  const ts=['all',...Object.keys(ATR).filter(s=>all.some(x=>x.s===s))];
   if(r.s!=='all'&&!ts.includes(r.s))ts.push(r.s);
   $('tracks').innerHTML=ts.map(s=>[s,s==='all'?'All':SHORT[s]]).map(([s,l])=>
     `<button class="trk" style="--c:var(--${s})" data-s="${s}" aria-pressed="${r.s===s}">${s==='all'?'':'<i></i>'}${esc(l)}</button>`).join('');
   $('areas').hidden=true;
-  if(r.s==='blogs')return renderBlogs(r);
   const inT=all.filter(x=>r.s==='all'||x.s===r.s),list=inT.filter(x=>!r.a||x.a===r.a);
   const label=r.a&&list[0]&&list[0].al;
   $('crumb').innerHTML=`<h2>${r.s==='all'?'Articles':r.a?`<a href="#articles/${r.s}">${esc(ATR[r.s])}</a> <em>›</em> ${esc(label||'')}`:esc(ATR[r.s])}<span>${n(list.length)} article${list.length===1?'':'s'}</span></h2>`;
@@ -580,7 +583,7 @@ function renderArticles(r){
     // Home: what you're reading, then each track's areas as one tidy list
     const reading=hist.filter(h=>h.k==='a').map(h=>all.find(x=>x.id===h.id)).filter(x=>x&&pctOf(x.id)<97).slice(0,3);
     if(reading.length)html+=`<h3 class="sec">Continue reading</h3><div class="ilist">${reading.map(x=>arow(x,true)).join('')}</div>`;
-    if(BLOG.blogs.length)html+=`<h3 class="sec" style="--c:var(--blogs)"><i class="tdot"></i><a href="#articles/blogs">Blogs</a><span>${n(BLOG.posts.length)}</span></h3><div class="ilist">${blogRows()}</div>`;
+
     for(const [s,xs] of groupBy(list,x=>x.s))
       html+=`<h3 class="sec" style="--c:var(--${s})"><i class="tdot"></i><a href="#articles/${s}">${esc(ATR[s])}</a><span>${n(xs.length)}</span></h3><div class="ilist">${areaRows(s,xs)}</div>`;
 
