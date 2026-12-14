@@ -46,6 +46,8 @@ jobs:
         run: node scripts/build-library.js
       - name: Build articles (published notes only)
         run: node scripts/build-articles.js vault
+      - name: Build blogs (feeds in site/blogs.txt)
+        run: node scripts/build-blogs.js
       - name: Remove the vault checkout
         if: always()
         run: rm -rf vault

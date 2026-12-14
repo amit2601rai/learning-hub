@@ -19,7 +19,7 @@
 :root{
   --bg:#0b0d17;--bg2:#10131f;--panel:#151929;--panel2:#1b2033;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
   --ink:#eceefe;--mute:#8d92b0;--dim:#5f6483;--acc:#8ea6ff;
-  --physics:#6b95ff;--space:#c98bff;--maths:#f7b042;--cs:#3fd69a;--ai:#ff6fae;--growth:#4cc9e6;--all:#8ea6ff;
+  --physics:#6b95ff;--space:#c98bff;--maths:#f7b042;--cs:#3fd69a;--ai:#ff6fae;--growth:#4cc9e6;--blogs:#f4a06b;--all:#8ea6ff;
   --r:14px;--pad:max(4vw,16px);--tab:64px;
 }
 *{box-sizing:border-box;min-width:0}
@@ -128,6 +128,8 @@ h3.sec a{color:inherit}
 .grp>summary span{color:var(--dim);font:500 13px Inter,sans-serif;margin-left:auto}
 .grp>.ilist{margin:4px 0 14px}
 .crumb h2 a{color:var(--mute)}
+.row .ext{color:var(--dim);font-size:14px;flex:none;width:14px;text-align:center}
+.bl-about{color:var(--mute);font-size:14px;margin:-4px 0 14px;line-height:1.5}.bl-about a{color:color-mix(in srgb,var(--blogs) 75%,#fff);font-weight:600;white-space:nowrap}
 
 /* ---------- reader ---------- */
 .reader{max-width:760px;margin:0 auto}
@@ -304,7 +306,7 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
 <script>
 {
 const SUBJ=LH.SUBJ, TOPICS=LH.TOPICS, TRACKS=Object.keys(SUBJ);
-const SHORT={physics:'Physics',space:'Space',maths:'Maths',cs:'CS',ai:'AI Research',growth:'Growth'};
+const SHORT={physics:'Physics',space:'Space',maths:'Maths',cs:'CS',ai:'AI Research',growth:'Growth',blogs:'Blogs'};
 const ATR=Object.assign({},SUBJ,{growth:'Career & Growth'});   // article tracks: the video tracks + Career & Growth
 const LABEL={};for(const s in TOPICS)for(const[k,l]of TOPICS[s])LABEL[s+':'+k]=l;
 const VIEWS=['browse','courses','articles','continue','search','settings'];
@@ -319,6 +321,7 @@ const done=LS.get('lh.done',{});          // course -> [lesson indices opened]
 let hist=LS.get('lh.hist',[]);            // [{k:'c'|'v'|'a', id, at}] newest first
 const READ=LS.get('lh.read',{});          // article -> {y: scroll fraction, at}
 let ART=LS.get('lh.art',{at:0,articles:[]}),artLoaded=false;
+let BLOG=LS.get('lh.blogs',{at:0,blogs:[],posts:[]});      // posts from blogs.txt feeds (open on the blog's site)
 let busy=false,shown=PAGE,loaded=!!lib.at,LESSONS=null,curCourse=null;
 
 const $=id=>document.getElementById(id);
@@ -341,7 +344,7 @@ function route(){
   let [v,s,a]=h.slice(1).split('/');
   if(v==='latest')v='browse';
   if(!VIEWS.includes(v))v='browse';
-  if(v==='articles'){if(!ATR[s])s='all',a=null;return{v,s,a:s!=='all'&&/^[a-z0-9-]+$/.test(a||'')?a:null}}
+  if(v==='articles'){if(s==='blogs')return{v,s,a:/^[a-z0-9-]+$/.test(a||'')?a:null};if(!ATR[s])s='all',a=null;return{v,s,a:s!=='all'&&/^[a-z0-9-]+$/.test(a||'')?a:null}}
   if(!SUBJ[s])s='all',a=null;
   if(a&&a!=='other'&&!LABEL[s+':'+a])a=null;
   return{v,s,a:a||null};
@@ -355,6 +358,9 @@ async function loadRemote(){
     if(r.ok){const remote=await r.json();if((remote.at||0)>(lib.at||0)){const ch=remote.channels||[];lib=LH.mergeLibs(remote,lib);lib.channels=ch;prep();LS.set('lh.lib',lib)}}}catch{}
   loaded=true;
 }
+async function loadBlogs(){
+  try{const r=await fetch('blogs.json',{cache:'no-store'});if(r.ok){const b=await r.json();if(b&&Array.isArray(b.posts)){BLOG=b;LS.set('lh.blogs',b)}}}catch{}
+}
 async function loadArticles(){
   try{const r=await fetch('articles.json',{cache:'no-store'});if(r.ok){const a=await r.json();if(a&&Array.isArray(a.articles)){ART=a;LS.set('lh.art',a)}}}catch{}
   artLoaded=true;
@@ -362,7 +368,7 @@ async function loadArticles(){
 async function lessonsData(){if(LESSONS)return LESSONS;try{const r=await fetch('lessons.json',{cache:'no-cache'});LESSONS=r.ok?await r.json():{}}catch{LESSONS={}}return LESSONS}
 async function refresh(){
   if(busy)return;busy=true;$('refresh').disabled=true;$('refresh').textContent='Checking…';
-  try{await Promise.all([loadRemote(),loadArticles()]);LESSONS=null;render()}finally{busy=false;$('refresh').disabled=false;$('refresh').textContent='Check for updates'}
+  try{await Promise.all([loadRemote(),loadArticles(),loadBlogs()]);LESSONS=null;render()}finally{busy=false;$('refresh').disabled=false;$('refresh').textContent='Check for updates'}
 }
 
 // ---------- filtering ----------
@@ -447,9 +453,11 @@ function render(){
     if(!q){$('v-list').innerHTML=empty('Search everything','Courses, lectures, channels and your articles.');return}
     const cset=new Set(lib.courses),cs=list.filter(x=>cset.has(x)),vs=list.filter(x=>!cset.has(x));
     const as=ART.articles.filter(x=>(r.s==='all'||x.s===r.s)&&(x.t+' '+x.al+' '+(x.g||'')+' '+(x.x||'')).toLowerCase().includes(q));
+    const bs=r.s==='all'?BLOG.posts.filter(p=>p.t.toLowerCase().includes(q)):[];
     $('crumb').querySelector('span').textContent=`${n(list.length+as.length)} result${list.length+as.length===1?'':'s'}`;
     $('v-list').innerHTML=(cs.length?`<h3 class="sec">Courses<span>${n(cs.length)}</span></h3>${strip(cs.slice(0,20),true,r)}`:'')+
       (as.length?`<h3 class="sec">Articles<span>${n(as.length)}</span></h3><div class="ilist awrap">${as.slice(0,30).map(x=>arow(x,true)).join('')}</div>`:'')+
+      (bs.length?`<h3 class="sec">Blog posts<span>${n(bs.length)}</span></h3><div class="ilist awrap">${bs.slice(0,30).map(p=>brow(p,true)).join('')}</div>`:'')+
       (vs.length?`<h3 class="sec">Videos<span>${n(vs.length)}</span></h3>${grid(vs,false,r)}`:'')||empty('No matches','Try fewer words, or a channel name.');
     return;
   }
@@ -509,13 +517,38 @@ function areaRows(s,xs){
     return folderRow(`#articles/${s}/${a}`,s,ys[0].al,subs.slice(0,4).join(' · ')+(subs.length>4?' …':''),ys.length);
   }).join('');
 }
+// ---------- blogs (external posts from blogs.txt feeds) ----------
+const fmtDate=d=>d?new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
+function brow(p,where){
+  const seen=READ['b:'+p.u],b=BLOG.blogs.find(x=>x.id===p.b);
+  return `<a class="row" style="--c:var(--blogs)" href="${esc(p.u)}" target="_blank" rel="noopener" data-post="${esc(p.u)}"><span class="rt">${esc(p.t)}<small>${where&&b?esc(b.name)+' · ':''}${fmtDate(p.d)}</small></span>${seen?'<span class="ok" aria-label="opened">✓</span>':''}<span class="ext" aria-hidden="true">↗</span></a>`;
+}
+function blogRows(){
+  return BLOG.blogs.map(b=>{const latest=BLOG.posts.find(p=>p.b===b.id);
+    return folderRow(`#articles/blogs/${b.id}`,'blogs',b.name,latest?'Latest: '+latest.t:b.about,b.n||0)}).join('');
+}
+function renderBlogs(r){
+  const b=r.a&&BLOG.blogs.find(x=>x.id===r.a);
+  const posts=b?BLOG.posts.filter(p=>p.b===b.id):[];
+  $('crumb').innerHTML=b?`<h2><a href="#articles/blogs">Blogs</a> <em>›</em> ${esc(b.name)}<span>${n(posts.length)} posts</span></h2>`:`<h2>Blogs<span>${n(BLOG.blogs.length)} blogs</span></h2>`;
+  if(!b){$('v-list').innerHTML=`<div class="awrap"><div class="ilist">${blogRows()}</div></div>`;return}
+  // newest year open; older years collapse
+  const years=groupBy(posts,p=>p.d?new Date(p.d).getFullYear():'Undated');
+  $('v-list').innerHTML=`<div class="awrap">${b.about?`<p class="bl-about">${esc(b.about)} · <a href="${esc(b.home)}" target="_blank" rel="noopener">Open blog ↗</a></p>`:''}${years.map(([y,ps],i)=>{
+    const key='blogs/'+b.id+'/'+y,open=i===0||openG.has(key);
+    return `<details class="grp" data-g="${esc(key)}"${open?' open':''}><summary>${y}<span>${n(ps.length)}</span></summary><div class="ilist">${ps.map(p=>brow(p)).join('')}</div></details>`;
+  }).join('')}</div>`;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-post]');if(!a)return;READ['b:'+a.dataset.post]={y:1,at:Date.now()};LS.set('lh.read',READ);setTimeout(render,300)});
+
 function renderArticles(r){
   const all=ART.articles;
-  const ts=['all',...Object.keys(ATR).filter(s=>all.some(x=>x.s===s))];
+  const ts=['all',...Object.keys(ATR).filter(s=>all.some(x=>x.s===s)),...(BLOG.posts.length?['blogs']:[])];
   if(r.s!=='all'&&!ts.includes(r.s))ts.push(r.s);
   $('tracks').innerHTML=ts.map(s=>[s,s==='all'?'All':SHORT[s]]).map(([s,l])=>
     `<button class="trk" style="--c:var(--${s})" data-s="${s}" aria-pressed="${r.s===s}">${s==='all'?'':'<i></i>'}${esc(l)}</button>`).join('');
   $('areas').hidden=true;
+  if(r.s==='blogs')return renderBlogs(r);
   const inT=all.filter(x=>r.s==='all'||x.s===r.s),list=inT.filter(x=>!r.a||x.a===r.a);
   const label=r.a&&list[0]&&list[0].al;
   $('crumb').innerHTML=`<h2>${r.s==='all'?'Articles':r.a?`<a href="#articles/${r.s}">${esc(ATR[r.s])}</a> <em>›</em> ${esc(label||'')}`:esc(ATR[r.s])}<span>${n(list.length)} article${list.length===1?'':'s'}</span></h2>`;
@@ -528,6 +561,7 @@ function renderArticles(r){
     if(reading.length)html+=`<h3 class="sec">Continue reading</h3><div class="ilist">${reading.map(x=>arow(x,true)).join('')}</div>`;
     for(const [s,xs] of groupBy(list,x=>x.s))
       html+=`<h3 class="sec" style="--c:var(--${s})"><i class="tdot"></i><a href="#articles/${s}">${esc(ATR[s])}</a><span>${n(xs.length)}</span></h3><div class="ilist">${areaRows(s,xs)}</div>`;
+    if(BLOG.blogs.length)html+=`<h3 class="sec" style="--c:var(--blogs)"><i class="tdot"></i><a href="#articles/blogs">Blogs</a><span>${n(BLOG.posts.length)}</span></h3><div class="ilist">${blogRows()}</div>`;
   }else if(!r.a){
     html=`<div class="ilist">${areaRows(r.s,list)}</div>`;
   }else{
@@ -678,7 +712,7 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
 addEventListener('hashchange',()=>{if($('dlg').open){$('player').innerHTML='';$('d-lessons').innerHTML='';curCourse=null;$('dlg').close()}shown=PAGE;const rv=route().v;if(rv!=='read')toTop();render();if(rv==='search')setTimeout(()=>$('q').focus(),50)});
 
 // On open (and whenever you come back to the app): load GitHub's latest build.
-async function sync(){await Promise.all([loadRemote(),loadArticles()]);render()}
+async function sync(){await Promise.all([loadRemote(),loadArticles(),loadBlogs()]);render()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lib.at>STALE)sync()});
 if(!location.hash&&ui.last)history.replaceState(null,'',ui.last);
 render();

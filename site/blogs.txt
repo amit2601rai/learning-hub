@@ -1,0 +1,6 @@
+# Blogs shown under Articles → Blogs. One per line:  <feed URL>  <short id>  # name
+# RSS 2.0 and Atom feeds both work. Posts accumulate across builds, so feeds that only
+# carry recent posts still build up an archive. Edit on GitHub; the site rebuilds.
+
+https://brooker.co.za/blog/rss.xml                   brooker   # Marc Brooker: distributed systems, databases, correctness (AWS)
+https://muratbuffalo.blogspot.com/feeds/posts/default murat    # Murat Demirbas (Metadata): distributed systems, TLA+, paper reviews
