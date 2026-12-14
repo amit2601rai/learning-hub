@@ -13,10 +13,12 @@ const UA = { 'user-agent': 'LearningHub/1.0 (+https://github.com/amit2601rai/lea
 function parseList(txt) {
   const out = [];
   for (const raw of txt.split(/\r?\n/)) {
-    const [line, name = ''] = raw.split(/\s#\s?/);
+    const [line0, name = ''] = raw.split(/\s#\s?/);
+    const author = (/\bauthor="([^"]+)"/.exec(line0) || [])[1] || null;   // only posts by this author (multi-author blogs)
+    const line = line0.replace(/\bauthor="[^"]*"/, '');
     const [url, id] = line.trim().split(/\s+/);
     if (!url || url.startsWith('#') || !/^https?:\/\//.test(url)) continue;
-    out.push({ url, id: (id || new URL(url).hostname.split('.')[0]).toLowerCase(), name: name.split(':')[0].trim() || id, about: name.includes(':') ? name.slice(name.indexOf(':') + 1).trim() : '' });
+    out.push({ url, author, id: (id || new URL(url).hostname.split('.')[0]).toLowerCase(), name: name.split(':')[0].trim() || id, about: name.includes(':') ? name.slice(name.indexOf(':') + 1).trim() : '' });
   }
   return out;
 }
@@ -39,7 +41,9 @@ function parseFeed(xml) {
     const u = atom ? altLink(b) : decode(tag(b, 'link')) || decode(tag(b, 'guid'));
     const ds = atom ? tag(b, 'published') || tag(b, 'updated') : tag(b, 'pubDate') || tag(b, 'dc:date');
     const d = Date.parse(decode(ds)) || 0;
-    return { t, u: (u || '').replace(/^http:\/\//, 'https://'), d };
+    const by = atom ? (b.match(/<author[\s>][\s\S]*?<\/author>/gi) || []).map(a => decode(tag(a, 'name')))
+      : [...(b.match(/<dc:creator[\s>][\s\S]*?<\/dc:creator>/gi) || []), ...(b.match(/<author[\s>][\s\S]*?<\/author>/gi) || [])].map(a => decode(a));
+    return { t, u: (u || '').replace(/^http:\/\//, 'https://'), d, by };
   }).filter(x => x.t && x.u);
   return { title: decode(tag(head, 'title')), home: atom ? altLink(head) : decode(tag(head, 'link')), items, total: +decode(tag(head, 'openSearch:totalResults')) || 0 };
 }
@@ -68,7 +72,8 @@ async function fetchBlog(b, log) {
     }
     if (total && items.length < total) log(`::warning::${b.id}: got ${items.length} of ${total} posts`);
   }
-  log(`${b.id}: ${items.length} posts from the feed`);
+  if (b.author) { const who = b.author.toLowerCase(); items = items.filter(i => i.by.some(n => n.toLowerCase().includes(who))); }
+  log(`${b.id}: ${items.length} posts from the feed${b.author ? ` by ${b.author}` : ''}`);
   return { title: first.title, home: first.home, items };
 }
 

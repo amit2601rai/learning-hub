@@ -1,6 +1,8 @@
-# Blogs shown under Articles → Blogs. One per line:  <feed URL>  <short id>  # name
+# Blogs shown under Articles → Blogs. One per line:  <feed URL>  <short id>  [author="Name"]  # name: about
+# author="…" keeps only that author's posts (for company blogs with many writers).
 # RSS 2.0 and Atom feeds both work. Posts accumulate across builds, so feeds that only
 # carry recent posts still build up an archive. Edit on GitHub; the site rebuilds.
 
 https://brooker.co.za/blog/rss.xml                   brooker   # Marc Brooker: distributed systems, databases, correctness (AWS)
 https://muratbuffalo.blogspot.com/feeds/posts/default murat    # Murat Demirbas (Metadata): distributed systems, TLA+, paper reviews
+https://planetscale.com/blog/feed.atom              dicken   author="Ben Dicken"   # Ben Dicken (PlanetScale): databases, storage, Postgres & MySQL internals, interactive explainers
