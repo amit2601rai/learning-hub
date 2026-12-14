@@ -23,10 +23,10 @@
     M('m05', 5, 'maths', 'MA-105', 'Derivatives', MA + 'ma-105-calculus/05-derivatives.html', ['m04'], 1, true),
     M('m08', 8, 'maths', 'MA-104', 'Vectors, dot & cross products', MA + 'ma-104-linear-algebra/08-vectors.html', ['m02'], 1, true),
     M('p01', 1, 'physics', 'PH-101', 'Kinematics & reference frames', PH + '01-kinematics.html', ['m02', 'm05', 'm08'], 1, true),
-    M('m15', 15, 'maths', 'MA-110', 'First-order ODEs', MA + 'ma-110-odes/15-first-order-odes.html', ['m05', 'm06'], 1),
-    M('p02', 2, 'physics', 'PH-101', "Newton's laws, friction & drag", PH + '02-newtons-laws.html', ['p01', 'm15'], 1),
-    M('m03', 3, 'maths', 'MA-106', 'Complex numbers & phasors', MA + 'ma-106-classical-algebra/03-complex-numbers.html', ['m02'], 2),
-    M('m06', 6, 'maths', 'MA-105', 'Integrals & the fundamental theorem', MA + 'ma-105-calculus/06-integrals.html', ['m05'], 2),
+    M('m15', 15, 'maths', 'MA-110', 'First-order ODEs', MA + 'ma-110-odes/15-first-order-odes.html', ['m05', 'm06'], 1, true),
+    M('p02', 2, 'physics', 'PH-101', "Newton's laws, friction & drag", PH + '02-newtons-laws.html', ['p01', 'm15'], 1, true),
+    M('m03', 3, 'maths', 'MA-106', 'Complex numbers & phasors', MA + 'ma-106-classical-algebra/03-complex-numbers.html', ['m02'], 2, true),
+    M('m06', 6, 'maths', 'MA-105', 'Integrals & the fundamental theorem', MA + 'ma-105-calculus/06-integrals.html', ['m05'], 2, true),
     M('m07', 7, 'maths', 'MA-105', 'Taylor series & approximation', MA + 'ma-105-calculus/07-taylor-series.html', ['m06'], 2),
     M('m11', 11, 'maths', 'MA-109', 'Partial derivatives & gradients', MA + 'ma-109-vector-calculus/11-partial-derivatives.html', ['m05', 'm08'], 2),
     M('m13', 13, 'maths', 'MA-109', 'Vector fields, line integrals & curl', MA + 'ma-109-vector-calculus/13-vector-fields.html', ['m11', 'm06'], 2),
@@ -147,10 +147,13 @@
   // Accepts numbers and simple expressions: 2*pi/3, sqrt(2)*9.8, 1.2e3, 3^2, ln(2)
   function num(s) {
     s = String(s).trim().toLowerCase().replace(/×/g, '*').replace(/−/g, '-').replace(/,/g, '').replace(/π/g, 'pi').replace(/\^/g, '**');
-    if (!s || !/^[0-9+\-*/().\se]*$/.test(s.replace(/\b(pi|sqrt|asin|acos|atan|sin|cos|tan|ln|log|exp|abs)\b/g, ''))) return NaN;
+    // log = natural log (as in mathematics); log10 and log2 for the others
+    const FN = ['pi', 'sqrt', 'cbrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'ln', 'log', 'log10', 'log2', 'exp', 'abs', 'e'];
+    const VAL = [Math.PI, Math.sqrt, Math.cbrt, Math.sin, Math.cos, Math.tan, Math.asin, Math.acos, Math.atan, Math.sinh, Math.cosh, Math.tanh, Math.asinh, Math.acosh, Math.atanh, Math.log, Math.log, Math.log10, Math.log2, Math.exp, Math.abs, Math.E];
+    if (!s || !/^[0-9+\-*/().\se]*$/.test(s.replace(/\b(pi|sqrt|cbrt|asinh|acosh|atanh|sinh|cosh|tanh|asin|acos|atan|sin|cos|tan|ln|log10|log2|log|exp|abs)\b/g, ''))) return NaN;
     try {
-      const f = new Function('pi', 'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'ln', 'log', 'exp', 'abs', 'e', `return (${s});`);
-      const v = f(Math.PI, Math.sqrt, Math.sin, Math.cos, Math.tan, Math.asin, Math.acos, Math.atan, Math.log, Math.log10, Math.exp, Math.abs, Math.E);
+      const f = new Function(...FN, `return (${s});`);
+      const v = f(...VAL);
       return typeof v === 'number' ? v : NaN;
     } catch { return NaN; }
   }
