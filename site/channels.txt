@@ -1,4 +1,4 @@
-# What LectureHub pulls from. One entry per line; '#' starts a comment.
+# What Learning Hub pulls from. One entry per line; '#' starts a comment.
 #
 #   @handle [hint]          a channel, by its handle          e.g.  @mitocw
 #   UCxxxxxxxx [hint]       a channel, by its channel ID      (use if a handle fails to resolve)
@@ -9,7 +9,7 @@
 #   areas:  physics: mechanics em thermo quantum qinfo relativity particle condensed
 #           space:   cosmology galaxies stars blackholes planets telescopes missions
 #           maths:   logic linalg algebra analysis geometry numbers probability de discrete
-#           cs:      algorithms theory distributed databases streaming os networking languages security
+#           cs:      algorithms theory formal distributed databases streaming os networking languages security
 #           ai:      llm foundations math generative rl vision interp scaling
 #   e.g.  @CMUDatabaseGroup cs:databases     (old "systems" hints still work and mean cs)
 # Give a channel a hint only if it is almost entirely one track (or one area).
@@ -84,6 +84,12 @@ UC_7WrbZTCODu1o_kfUMq88g cs:distributed   # MIT 6.824 Distributed Systems (Rober
 @Confluent cs:streaming      # Apache Kafka / event streaming
 @Databricks cs:streaming     # Apache Spark / lakehouse
 
+# --- Formal methods & verification (TLA+, model checking, proof assistants) ---
+UCajiu4Cj_GHOX0if3Up-eRA cs:formal   # TLA+ Video Course: mirror of Leslie Lamport's TLA+ lectures
+UCP2eLEql4tROYmIYm5mA27A cs:formal   # Verification Corner (Rustan Leino): Dafny, loop invariants, refinement
+@DafnyVideos cs:formal               # Dafny verification-aware language
+UCX3XfA9qjWjymue2I_hcW1A cs          # Michael Ryan Clarkson (Cornell): Software Foundations in Coq, OCaml
+
 # --- AI Research: foundations, models, the maths ---
 @AndrejKarpathy ai:llm       # Neural Networks: Zero to Hero, nanoGPT
 @umarjamilai ai:llm          # transformers, diffusion, LLMs implemented from scratch
@@ -143,6 +149,7 @@ PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB cs:distributed       # MIT 6.824 Distributed 
 PLeKd45zvjcDFUEv_ohr_HdUFe97RItdiB cs:distributed       # Cambridge Distributed Systems (Martin Kleppmann)
 PLNPUF5QyWU8O0Wd8QDh9KaM1ggsxspJ31 cs:distributed       # UC Santa Cruz CSE138 Distributed Systems (Lindsey Kuper)
 PLYp4IGUhNFmw8USiYMJvCUjZe79fvyYge cs:databases         # UC Berkeley CS186 Database Systems
+PLWLcqZLzY8u9d78Ey5KUCMFLgNgYoFgCX cs:formal           # TLA+ Conference 2024 talks (industry & research)
 
 # --- AI Research ---
 PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ ai:llm               # Karpathy: Neural Networks: Zero to Hero

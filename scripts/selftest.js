@@ -12,6 +12,8 @@ const cases = [
   ['#05 - Buffer Pools (CMU Intro to Database Systems)', ['cs']],
   ['Distributed Systems 6.2: Raft', ['cs']],
   ['Introduction to Stream Processing with Apache Flink', ['cs']],
+  ['Model Checking with TLA+ and PlusCal', ['cs']],
+  ['Software Foundations in Coq: Induction', ['cs']],
   ['Apache Kafka internals explained', ['cs']],
   ['Spark vs MapReduce for batch processing', ['cs']],
   ['Query Optimizer Implementation 3', ['cs']],
@@ -46,6 +48,8 @@ const tp = (t, s) => LH.topicsFor(t, s);
 assert.deepStrictEqual(tp('Lecture 6: Raft (MIT 6.824 Distributed Systems)', ['cs']), ['cs:distributed']);
 assert.deepStrictEqual(tp('#05 - Buffer Pools (CMU Intro to Database Systems)', ['cs']), ['cs:databases']);
 assert.deepStrictEqual(tp('Introduction to Stream Processing with Apache Flink', ['cs']), ['cs:streaming']);
+assert.deepStrictEqual(tp('Lamport TLA+ Course Lecture 10: Implementation with Refinement', ['cs']), ['cs:formal']);
+assert.deepStrictEqual(tp('Verification Corner: Loop Invariants in Dafny', ['cs']), ['cs:formal']);
 assert.deepStrictEqual(tp('8.04 Quantum Physics I, Spring 2013', ['physics']), ['physics:quantum']);
 assert.deepStrictEqual(tp('Quantum computing with superconducting qubits', ['physics']), ['physics:quantum', 'physics:qinfo']);
 assert.deepStrictEqual(tp('Webb spots a supernova in a distant galaxy', ['space']), ['space:galaxies', 'space:stars', 'space:telescopes']);
@@ -94,4 +98,21 @@ const txt = '@CMUDatabaseGroup cs:databases\n@hnasr systems\nPLeKd45zvjcDFUEv_oh
 assert.deepStrictEqual(LH.parseChannels(txt), [['@CMUDatabaseGroup', 'cs:databases'], ['@hnasr', 'cs']]);
 assert.deepStrictEqual(LH.parsePlaylists(txt), [['PLeKd45zvjcDFUEv_ohr_HdUFe97RItdiB', 'cs:distributed'], ['PLFE3074A4CB751B2B', 'physics']]);
 
-console.log(`selftest ok (${cases.length} classifier cases, playlist parser, channels.txt parser)`);
+// Blog feeds: RSS 2.0 and Atom (Blogger)
+{
+  const { parseFeed, parseList } = require('./build-blogs.js');
+  const rss = parseFeed(`<?xml version="1.0"?><rss version="2.0"><channel><title>Marc's Blog</title><link>https://brooker.co.za/blog/</link>
+    <item><title>Building Correct Systems Software</title><link>http://brooker.co.za/blog/2026/11/30/correctness.html</link><pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate><description>&lt;p&gt;x&lt;/p&gt;</description></item>
+    <item><title><![CDATA[Traffic mix & matters]]></title><link>http://brooker.co.za/blog/2026/11/18/workload-mix.html</link><pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate></item></channel></rss>`);
+  assert.strictEqual(rss.items.length, 2);
+  assert.deepStrictEqual(rss.items[0].u, 'https://brooker.co.za/blog/2026/11/30/correctness.html');
+  assert.strictEqual(rss.items[1].t, 'Traffic mix & matters');
+  assert(rss.items[0].d > rss.items[1].d);
+  const atom = parseFeed(`<feed xmlns="http://www.w3.org/2005/Atom"><title type="text">Metadata</title><link rel="alternate" type="text/html" href="https://muratbuffalo.blogspot.com/"/>
+    <entry><published>2026-12-06T20:44:42.206-05:00</published><title type="text">TLA+'s sudden rise to stardom</title><link rel="replies" href="https://x/comments"/><link rel="alternate" type="text/html" href="https://muratbuffalo.blogspot.com/2026/12/tlas-sudden-rise-to-stardom.html" title="t"/></entry></feed>`);
+  assert.strictEqual(atom.home, 'https://muratbuffalo.blogspot.com/');
+  assert.deepStrictEqual(atom.items.map(i => [i.t, i.u]), [["TLA+'s sudden rise to stardom", 'https://muratbuffalo.blogspot.com/2026/12/tlas-sudden-rise-to-stardom.html']]);
+  const bl = parseList(require('fs').readFileSync(require('path').join(__dirname, '../site/blogs.txt'), 'utf8'));
+  assert.deepStrictEqual(bl.map(b => [b.id, b.name]), [['brooker', 'Marc Brooker'], ['murat', 'Murat Demirbas (Metadata)']]);
+}
+console.log(`selftest ok (${cases.length} classifier cases, playlist parser, channels.txt parser, feed parser)`);
