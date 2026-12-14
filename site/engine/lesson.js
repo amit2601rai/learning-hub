@@ -51,8 +51,8 @@
     M('p12', 12, 'physics', 'PH-102', 'Hamiltonian mechanics & phase space', PH + '12-hamiltonian.html', ['p11', 'm18', 'm19'], 4, true),
     M('p13', 13, 'physics', 'PH-102', 'Canonical transformations & Hamilton–Jacobi', PH + '13-hamilton-jacobi.html', ['p12'], 4, true),
     M('p14', 14, 'physics', 'PH-102', 'Small oscillations & normal modes', PH + '14-normal-modes.html', ['p10', 'm10', 'm17'], 4, true),
-    M('p15', 15, 'physics', 'PH-102', 'Nonlinear dynamics & chaos', PH + '15-chaos.html', ['p12', 'm17'], 4),
-    M('p16', 16, 'physics', 'PH-102', 'Capstone: continuum waves & a solar-system simulator', PH + '16-capstone.html', ['p14', 'm18', 'm20'], 4),
+    M('p15', 15, 'physics', 'PH-102', 'Nonlinear dynamics & chaos', PH + '15-chaos.html', ['p12', 'm17'], 4, true),
+    M('p16', 16, 'physics', 'PH-102', 'Capstone: continuum waves & a solar-system simulator', PH + '16-capstone.html', ['p14', 'm18', 'm20'], 4, true),
   ];
   const STAGES = {
     1: ['Foundations → motion', 'Functions, limits, derivatives and vectors, then describing and causing motion.'],
