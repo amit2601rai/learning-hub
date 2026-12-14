@@ -128,6 +128,13 @@ h3.sec a{color:inherit}
 .grp>summary span{color:var(--dim);font:500 13px Inter,sans-serif;margin-left:auto}
 .grp>.ilist{margin:4px 0 14px}
 .crumb h2 a{color:var(--mute)}
+.jump{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(156px,200px);gap:10px;overflow-x:auto;margin:0 calc(-1*var(--pad)) 24px;padding:0 var(--pad) 2px;scrollbar-width:none;scroll-snap-type:x proximity}
+.jump::-webkit-scrollbar{display:none}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:84px;padding:14px 14px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);overflow:hidden;scroll-snap-align:start}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.tile:hover{background:var(--panel2)}
+.tile b{font:600 15px/1.3 "Space Grotesk",sans-serif}
+.tile span{font-size:12.5px;color:var(--dim)}
 .row .ext{color:var(--dim);font-size:14px;flex:none;width:14px;text-align:center}
 .bl-about{color:var(--mute);font-size:14px;margin:-4px 0 14px;line-height:1.5}.bl-about a{color:color-mix(in srgb,var(--blogs) 75%,#fff);font-weight:600;white-space:nowrap}
 
@@ -470,7 +477,7 @@ function render(){
   const cs=lib.courses.filter(c=>inTrack(c,r.s)&&inArea(c,r.s,r.a)&&matchQ(c,q));
   const top=[...cs.filter(started),...cs.filter(c=>!started(c))].slice(0,12);
   const topHead=r.s==='all'?'Featured courses':`Courses in ${esc(r.a&&r.a!=='other'?LABEL[r.s+':'+r.a]:SHORT[r.s])}`;
-  $('v-list').innerHTML=(top.length&&ui.fmt!=='talk'?`<h3 class="sec">${topHead}<span>${n(cs.length)}</span><a class="link" href="${href('courses',r.s,r.a)}" style="margin-left:auto">See all</a></h3>${strip(top,true,r)}<h3 class="sec">Latest<span>${n(list.length)}</span></h3>`:'')+
+  $('v-list').innerHTML=(r.s==='all'&&!q?jumpTiles():'')+(top.length&&ui.fmt!=='talk'?`<h3 class="sec">${topHead}<span>${n(cs.length)}</span><a class="link" href="${href('courses',r.s,r.a)}" style="margin-left:auto">See all</a></h3>${strip(top,true,r)}<h3 class="sec">Latest<span>${n(list.length)}</span></h3>`:'')+
     (list.length?grid(list,false,r):empty('Nothing here yet',lib.at?'Try another area, or switch the format to All.':'The library hasn’t been built yet.'));
 }
 
@@ -517,6 +524,20 @@ function areaRows(s,xs){
     return folderRow(`#articles/${s}/${a}`,s,ys[0].al,subs.slice(0,4).join(' · ')+(subs.length>4?' …':''),ys.length);
   }).join('');
 }
+// ---------- home shortcuts: the places that aren't a track chip away ----------
+function jumpTiles(){
+  const vids=(s,a)=>lib.videos.filter(x=>x.tg.includes(s+':'+a)).length+lib.courses.filter(x=>x.tg.includes(s+':'+a)).length;
+  const t=[
+    ['#articles','cs','Your notes',ART.articles.length,'articles'],
+    ['#articles/blogs','blogs','Blogs',BLOG.posts.length,'posts'],
+    ['#browse/cs/formal','cs','Formal Methods & TLA+',vids('cs','formal'),'videos'],
+    ['#browse/cs/distributed','cs','Distributed Systems',vids('cs','distributed'),'videos'],
+    ['#browse/cs/databases','cs','Databases & Storage',vids('cs','databases'),'videos'],
+    ['#browse/ai','ai','AI Research',lib.videos.filter(x=>inTrack(x,'ai')).length,'videos'],
+  ].filter(x=>x[3]>0);
+  return t.length?`<h3 class="sec">Explore</h3><div class="jump">${t.map(([h,c,l,k,u])=>`<a class="tile" style="--c:var(--${c})" href="${h}"><b>${esc(l)}</b><span>${n(k)} ${u}</span></a>`).join('')}</div>`:'';
+}
+
 // ---------- blogs (external posts from blogs.txt feeds) ----------
 const fmtDate=d=>d?new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
 function brow(p,where){
@@ -559,9 +580,10 @@ function renderArticles(r){
     // Home: what you're reading, then each track's areas as one tidy list
     const reading=hist.filter(h=>h.k==='a').map(h=>all.find(x=>x.id===h.id)).filter(x=>x&&pctOf(x.id)<97).slice(0,3);
     if(reading.length)html+=`<h3 class="sec">Continue reading</h3><div class="ilist">${reading.map(x=>arow(x,true)).join('')}</div>`;
+    if(BLOG.blogs.length)html+=`<h3 class="sec" style="--c:var(--blogs)"><i class="tdot"></i><a href="#articles/blogs">Blogs</a><span>${n(BLOG.posts.length)}</span></h3><div class="ilist">${blogRows()}</div>`;
     for(const [s,xs] of groupBy(list,x=>x.s))
       html+=`<h3 class="sec" style="--c:var(--${s})"><i class="tdot"></i><a href="#articles/${s}">${esc(ATR[s])}</a><span>${n(xs.length)}</span></h3><div class="ilist">${areaRows(s,xs)}</div>`;
-    if(BLOG.blogs.length)html+=`<h3 class="sec" style="--c:var(--blogs)"><i class="tdot"></i><a href="#articles/blogs">Blogs</a><span>${n(BLOG.posts.length)}</span></h3><div class="ilist">${blogRows()}</div>`;
+
   }else if(!r.a){
     html=`<div class="ilist">${areaRows(r.s,list)}</div>`;
   }else{
