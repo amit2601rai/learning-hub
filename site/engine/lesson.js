@@ -17,11 +17,11 @@
   const M = (id, n, kind, course, t, path, pre, stage, ready) => ({ id, n, kind, course, t, path, pre, stage, ready: !!ready });
   const MA = '02-mathematics/', PH = '03-physics/classical-mechanics/';
   const COURSE = [
-    M('m01', 1, 'maths', 'MA-106', 'Functions, exponentials & logarithms', MA + 'ma-106-classical-algebra/01-functions.html', [], 1),
-    M('m02', 2, 'maths', 'MA-106', 'Trigonometry & polar coordinates', MA + 'ma-106-classical-algebra/02-trigonometry-polar.html', ['m01'], 1),
-    M('m04', 4, 'maths', 'MA-105', 'Limits & continuity', MA + 'ma-105-calculus/04-limits.html', ['m01'], 1),
+    M('m01', 1, 'maths', 'MA-106', 'Functions, exponentials & logarithms', MA + 'ma-106-classical-algebra/01-functions.html', [], 1, true),
+    M('m02', 2, 'maths', 'MA-106', 'Trigonometry & polar coordinates', MA + 'ma-106-classical-algebra/02-trigonometry-polar.html', ['m01'], 1, true),
+    M('m04', 4, 'maths', 'MA-105', 'Limits & continuity', MA + 'ma-105-calculus/04-limits.html', ['m01'], 1, true),
     M('m05', 5, 'maths', 'MA-105', 'Derivatives', MA + 'ma-105-calculus/05-derivatives.html', ['m04'], 1, true),
-    M('m08', 8, 'maths', 'MA-104', 'Vectors, dot & cross products', MA + 'ma-104-linear-algebra/08-vectors.html', ['m02'], 1),
+    M('m08', 8, 'maths', 'MA-104', 'Vectors, dot & cross products', MA + 'ma-104-linear-algebra/08-vectors.html', ['m02'], 1, true),
     M('p01', 1, 'physics', 'PH-101', 'Kinematics & reference frames', PH + '01-kinematics.html', ['m02', 'm05', 'm08'], 1, true),
     M('m15', 15, 'maths', 'MA-110', 'First-order ODEs', MA + 'ma-110-odes/15-first-order-odes.html', ['m05', 'm06'], 1),
     M('p02', 2, 'physics', 'PH-101', "Newton's laws, friction & drag", PH + '02-newtons-laws.html', ['p01', 'm15'], 1),
