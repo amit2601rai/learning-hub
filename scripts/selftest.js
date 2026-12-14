@@ -12,6 +12,8 @@ const cases = [
   ['#05 - Buffer Pools (CMU Intro to Database Systems)', ['cs']],
   ['Distributed Systems 6.2: Raft', ['cs']],
   ['Introduction to Stream Processing with Apache Flink', ['cs']],
+  ['Model Checking with TLA+ and PlusCal', ['cs']],
+  ['Software Foundations in Coq: Induction', ['cs']],
   ['Apache Kafka internals explained', ['cs']],
   ['Spark vs MapReduce for batch processing', ['cs']],
   ['Query Optimizer Implementation 3', ['cs']],
@@ -46,6 +48,8 @@ const tp = (t, s) => LH.topicsFor(t, s);
 assert.deepStrictEqual(tp('Lecture 6: Raft (MIT 6.824 Distributed Systems)', ['cs']), ['cs:distributed']);
 assert.deepStrictEqual(tp('#05 - Buffer Pools (CMU Intro to Database Systems)', ['cs']), ['cs:databases']);
 assert.deepStrictEqual(tp('Introduction to Stream Processing with Apache Flink', ['cs']), ['cs:streaming']);
+assert.deepStrictEqual(tp('Lamport TLA+ Course Lecture 10: Implementation with Refinement', ['cs']), ['cs:formal']);
+assert.deepStrictEqual(tp('Verification Corner: Loop Invariants in Dafny', ['cs']), ['cs:formal']);
 assert.deepStrictEqual(tp('8.04 Quantum Physics I, Spring 2013', ['physics']), ['physics:quantum']);
 assert.deepStrictEqual(tp('Quantum computing with superconducting qubits', ['physics']), ['physics:quantum', 'physics:qinfo']);
 assert.deepStrictEqual(tp('Webb spots a supernova in a distant galaxy', ['space']), ['space:galaxies', 'space:stars', 'space:telescopes']);
