@@ -35,7 +35,7 @@ function walk(dir, rel = '', out = []) {
     if (e.name.startsWith('.') || e.name === 'node_modules') continue;   // .git, .github, .scripts, .idea, .assets …
     const r = rel ? rel + '/' + e.name : e.name;
     if (e.isDirectory()) walk(path.join(dir, e.name), r, out);
-    else if (e.isFile() && /\.md$/i.test(e.name)) out.push(r);
+    else if (e.isFile() && /\.(md|html)$/i.test(e.name)) out.push(r);
   }
   return out;
 }
@@ -91,7 +91,7 @@ function resolve(fromRel, url) {
 }
 const isExternal = url => /^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//');
 const safeSeg = p => p.split('/').map(s => s.replace(/^\./, '_')).join('/');   // .assets -> _assets
-const idOf = rel => rel.replace(/\.md$/i, '');
+const idOf = rel => rel.replace(/\.(md|html)$/i, '');
 
 function rewrite(md, rel, ctx) {
   const target = (url) => {
@@ -157,12 +157,37 @@ function snippet(body) {
   return '';
 }
 
+// Interactive lessons (.html): published as-is, with {{ROOT}} pointing back at the site root so they
+// can load the shared engine (site/engine/). Metadata comes from <title> and <meta name="lh-…"> tags.
+function lesson(rel, vault, list) {
+  const html = fs.readFileSync(path.join(vault, rel), 'utf8');
+  const meta = n => { const m = new RegExp(`<meta\\s+name=["']${n}["']\\s+content=(["'])([\\s\\S]*?)\\1`, 'i').exec(html); return m ? m[2] : ''; };
+  const parts = rel.split('/');
+  const s = (meta('lh-track') || TRACK_OF[parts[0]] || '').toLowerCase();
+  if (!TRACKS.has(s)) return null;
+  const inner = parts.slice(1, -1);
+  const a = meta('lh-area-id') || inner[0] || 'general';
+  const al = meta('lh-area') || (inner[0] ? LN.humanize(inner[0]) : 'General');
+  const ent = x => x.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const t = ent(((/<title>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || LN.humanize(parts[parts.length - 1])).trim());
+  const out = 'notes/' + safeSeg(rel);
+  const root = '../'.repeat(out.split('/').length - 1);
+  if (!list) {
+    const f = path.join(OUT, safeSeg(rel));
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, html.replace(/\{\{ROOT\}\}/g, root));
+  }
+  const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
+  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, t, s, a, al, w: (text.match(/\S+/g) || []).length, x: ent(meta('description')) };
+}
+
 function build(vault, { list = false } = {}) {
   const picked = select(vault);
   const ctx = { vault, list, published: new Set(picked), images: new Set(), dropped: 0 };
   if (!list) { fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); }
   const items = [], skipped = [];
   for (const rel of picked) {
+    if (/\.html$/i.test(rel)) { const it = lesson(rel, vault, list); it ? items.push(it) : skipped.push(`${rel} (no track)`); continue; }
     const raw = fs.readFileSync(path.join(vault, rel), 'utf8');
     const { data, body } = LN.frontMatter(raw);
     const parts = rel.split('/');
