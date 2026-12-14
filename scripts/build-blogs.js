@@ -15,10 +15,11 @@ function parseList(txt) {
   for (const raw of txt.split(/\r?\n/)) {
     const [line0, name = ''] = raw.split(/\s#\s?/);
     const author = (/\bauthor="([^"]+)"/.exec(line0) || [])[1] || null;   // only posts by this author (multi-author blogs)
-    const line = line0.replace(/\bauthor="[^"]*"/, '');
+    const pages = (/\bpages="([^"]+)"/.exec(line0) || [])[1] || null;     // listing pages to crawl for the archive; {n} = 1, 2, …
+    const line = line0.replace(/\b(author|pages)="[^"]*"/g, '');
     const [url, id] = line.trim().split(/\s+/);
     if (!url || url.startsWith('#') || !/^https?:\/\//.test(url)) continue;
-    out.push({ url, author, id: (id || new URL(url).hostname.split('.')[0]).toLowerCase(), name: name.split(':')[0].trim() || id, about: name.includes(':') ? name.slice(name.indexOf(':') + 1).trim() : '' });
+    out.push({ url, author, pages, id: (id || new URL(url).hostname.split('.')[0]).toLowerCase(), name: name.split(':')[0].trim() || id, about: name.includes(':') ? name.slice(name.indexOf(':') + 1).trim() : '' });
   }
   return out;
 }
@@ -48,6 +49,47 @@ function parseFeed(xml) {
   return { title: decode(tag(head, 'title')), home: atom ? altLink(head) : decode(tag(head, 'link')), items, total: +decode(tag(head, 'openSearch:totalResults')) || 0 };
 }
 
+// A blog's listing page (e.g. planetscale.com/blog?page=3) -> [{ t, u, d, text }] in page order.
+// Each post is the stretch of HTML from its first link to the next post's first link, which holds
+// its title, byline and date.
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+function parseListing(html, pageUrl) {
+  const base = new URL(pageUrl);
+  const prefix = base.pathname.replace(/\/$/, '');                     // e.g. /blog
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`<a\\b[^>]*href=["']((?:${esc(base.origin)})?${esc(prefix)}/([a-z0-9][a-z0-9-]*))["'][^>]*>([\\s\\S]*?)</a>`, 'gi');
+  const seen = new Map();                                                 // slug -> { start, title }
+  let m;
+  while ((m = re.exec(html))) {
+    const slug = m[2], text = decode(m[3]);
+    if (/^(page|feed|rss|atom|tag|tags)$/.test(slug)) continue;
+    if (!seen.has(slug)) seen.set(slug, { start: m.index, title: '' });
+    const e = seen.get(slug);
+    if (!e.title && text && text !== '→' && text.length > 2) e.title = text;
+  }
+  const list = [...seen.entries()].sort((a, b) => a[1].start - b[1].start);
+  return list.map(([slug, e], i) => {
+    const chunk = html.slice(e.start, i + 1 < list.length ? list[i + 1][1].start : e.start + 4000);
+    const text = decode(chunk);
+    const dt = (/<time[^>]*datetime=["']([^"']+)["']/i.exec(chunk) || [])[1] || (new RegExp(`(?:${MONTHS}) \\d{1,2}, \\d{4}`).exec(text) || [])[0];
+    return { t: e.title || slug.replace(/-/g, ' '), u: `${base.origin}${prefix}/${slug}`, d: Date.parse(dt || '') || 0, text };
+  });
+}
+
+async function crawlPages(b, log) {
+  const out = [];
+  for (let n = 1; n <= 60; n++) {
+    let html;
+    try { html = await get(b.pages.replace('{n}', n)); } catch (e) { if (n > 1) break; throw e; }
+    const posts = parseListing(html, b.pages.replace('{n}', n));
+    const fresh = posts.filter(p => !out.some(o => o.u === p.u));
+    if (!fresh.length) break;                                            // past the last page
+    out.push(...fresh);
+  }
+  log(`${b.id}: ${out.length} posts on the listing pages`);
+  return out;
+}
+
 async function get(url) {
   const r = await fetch(url, { headers: UA });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -73,6 +115,10 @@ async function fetchBlog(b, log) {
     if (total && items.length < total) log(`::warning::${b.id}: got ${items.length} of ${total} posts`);
   }
   if (b.author) { const who = b.author.toLowerCase(); items = items.filter(i => i.by.some(n => n.toLowerCase().includes(who))); }
+  if (b.pages) {
+    const who = (b.author || '').toLowerCase();
+    for (const p of await crawlPages(b, log)) if (!who || p.text.toLowerCase().includes(who)) if (!items.some(i => i.u === p.u)) items.push({ t: p.t, u: p.u, d: p.d, by: [] });
+  }
   log(`${b.id}: ${items.length} posts from the feed${b.author ? ` by ${b.author}` : ''}`);
   return { title: first.title, home: first.home, items };
 }
@@ -100,4 +146,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { parseFeed, parseList };
+module.exports = { parseFeed, parseList, parseListing };

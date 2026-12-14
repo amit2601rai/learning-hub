@@ -119,5 +119,18 @@ assert.deepStrictEqual(LH.parsePlaylists(txt), [['PLeKd45zvjcDFUEv_ohr_HdUFe97RI
     <entry><title>Retiring P-256</title><link href="https://planetscale.com/blog/retiring-p-256-post-quantum-tls"/><published>2026-12-01T00:00:00Z</published><author><name>Travis Cole</name></author><author><name>Nick Van Wiggeren</name></author></entry></feed>`);
   assert.deepStrictEqual(ps.items.map(i => i.by), [['Ben Dicken'], ['Travis Cole', 'Nick Van Wiggeren']]);
   assert.strictEqual(ps.items[0].u, 'https://planetscale.com/blog/elliptic-curve-cryptography');
+  const { parseListing } = require('./build-blogs.js');
+  const card = (slug, title, who, handle, date, desc) => `<article><a href="https://planetscale.com/blog/${slug}"><h2>${title}</h2></a><a href="/blog/category/engineering">Engineering</a>
+    <p><a href="https://planetscale.com/blog/author/${handle}">${who}</a> | ${date}</p><p>${desc}</p><a href="https://planetscale.com/blog/${slug}">→</a></article>`;
+  const html = `<nav><a href="https://planetscale.com/blog">Blog</a><a href="https://planetscale.com/blog/feed.atom">Get the RSS feed</a></nav>` +
+    card('postgres-18-is-now-available', 'Postgres 18 is now available', 'Chris Sinjakli', 'sinjo', 'December 17, 2025', 'Postgres 18 is now available on PlanetScale') +
+    card('using-motherduck-with-planetscale', 'Using MotherDuck with PlanetScale', 'Ben Dicken', 'ben', 'December 16, 2025', 'Using MotherDuck') +
+    `<a href="https://planetscale.com/blog?page=5">Next</a>`;
+  const posts = parseListing(html, 'https://planetscale.com/blog?page=4');
+  assert.deepStrictEqual(posts.map(p => p.t), ['Postgres 18 is now available', 'Using MotherDuck with PlanetScale']);
+  assert.strictEqual(posts[1].u, 'https://planetscale.com/blog/using-motherduck-with-planetscale');
+  assert(posts[1].text.includes('Ben Dicken') && !posts[0].text.includes('Ben Dicken'));
+  assert.strictEqual(new Date(posts[1].d).getUTCFullYear(), 2025);
+  assert.deepStrictEqual(parseList(require('fs').readFileSync(require('path').join(__dirname, '../site/blogs.txt'), 'utf8'))[2].pages, 'https://planetscale.com/blog?page={n}');
 }
 console.log(`selftest ok (${cases.length} classifier cases, playlist parser, channels.txt parser, feed parser)`);
