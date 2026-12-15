@@ -2,7 +2,7 @@
 :root{
   --bg:#0b0d17;--bg2:#10131f;--panel:#151929;--panel2:#1b2033;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
   --ink:#eceefe;--text:#d6d9ee;--mute:#8d92b0;--dim:#5f6483;
-  --physics:#6b95ff;--maths:#f7b042;--good:#3fd69a;--bad:#ff6b7a;--xp:#ffd166;
+  --physics:#6b95ff;--maths:#f7b042;--cs:#3fd69a;--good:#3fd69a;--bad:#ff6b7a;--xp:#ffd166;
   --c:var(--physics);--pad:max(4vw,16px);--r:14px;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }

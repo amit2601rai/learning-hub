@@ -102,7 +102,7 @@
     document.documentElement.style.setProperty('--c', `var(--${track})`);
     const back = ROOT + 'index.html#articles/' + track + '/' + ((document.querySelector('meta[name="lh-area-id"]') || {}).content || '');
     const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}">Learning Hub</a><span class="sp"></span>
-      <a class="pathlink" href="${ROOT}notes/${PH}00-learning-path.html">Path</a><div class="xpchip"></div><i class="lprog"></i>`);
+      ${!MOD || byId[MOD] ? `<a class="pathlink" href="${ROOT}notes/${PH}00-learning-path.html">Path</a>` : ''}<div class="xpchip"></div><i class="lprog"></i>`);
     document.body.prepend(bar);
     paintXP();
     addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - innerHeight; $('.lprog').style.width = (max > 0 ? 100 * scrollY / max : 0) + '%'; }, { passive: true });
