@@ -152,8 +152,9 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 .mod::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--mc)}
 .mod b{font:600 15px/1.3 "Space Grotesk",sans-serif}
 .mod small{color:var(--mute);font-size:12.5px}
+.mod small.what{color:var(--text);font-size:13px;line-height:1.4}
 .mod .st{position:absolute;right:12px;top:11px;font-size:12px}
-.mod.soon{opacity:.5}
+.mod.soon{opacity:.72}
 .mod.locked{opacity:.75}
 .mod.mastered{border-color:color-mix(in srgb,var(--good) 45%,transparent)}
 .mod .bar{height:3px;border-radius:2px;background:var(--line2);margin-top:6px;overflow:hidden}

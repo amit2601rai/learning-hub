@@ -178,7 +178,8 @@ function lesson(rel, vault, list) {
     fs.writeFileSync(f, html.replace(/\{\{ROOT\}\}/g, root));
   }
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
-  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, t, s, a, al, w: (text.match(/\S+/g) || []).length, x: ent(meta('description')) };
+  const g = meta('lh-group');
+  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, t, s, a, al: ent(al), ...(g ? { g } : {}), w: (text.match(/\S+/g) || []).length, x: ent(meta('description')) };
 }
 
 function build(vault, { list = false } = {}) {
