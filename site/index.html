@@ -540,6 +540,8 @@ function jumpTiles(){
   const vids=(s,a)=>lib.videos.filter(x=>x.tg.includes(s+':'+a)).length+lib.courses.filter(x=>x.tg.includes(s+':'+a)).length;
   const t=[
     ['#articles','cs','Your notes',ART.articles.length,'articles'],
+    ['notes/01-computer-science-and-engineering/00-interactive-paths.html','cs','Interactive CS paths',ART.articles.filter(x=>x.k==='h'&&x.s==='cs'&&x.m).length,'modules live'],
+    ['notes/03-physics/classical-mechanics/00-learning-path.html','physics','Classical Mechanics path',ART.articles.filter(x=>x.k==='h'&&x.m&&(x.s==='physics'||x.s==='maths')).length,'modules'],
     ['#blogs','blogs','Blogs',BLOG.posts.length,'posts'],
     ['#browse/cs/formal','cs','Formal Methods & TLA+',vids('cs','formal'),'videos'],
     ['#browse/cs/distributed','cs','Distributed Systems',vids('cs','distributed'),'videos'],
@@ -600,9 +602,10 @@ function renderArticles(r){
   }else{
     // Area: one collapsible section per sub-folder (notes directly in the area go under "General").
     // Sections open when remembered or when you're midway through something in them.
-    const gs=groupBy(list,x=>x.g||'').sort((p,q)=>(p[0]?1:0)-(q[0]?1:0));
+    const rank=g=>g==='Interactive modules'?-1:g?1:0;
+    const gs=groupBy(list,x=>x.g||'').sort((p,q)=>rank(p[0])-rank(q[0]));
     html=gs.length===1?`<div class="ilist">${list.map(x=>arow(x)).join('')}</div>`:gs.map(([g,xs])=>{
-      const key=r.s+'/'+r.a+'/'+g,open=openG.has(key)||xs.some(x=>pctOf(x.id)>2&&pctOf(x.id)<97);
+      const key=r.s+'/'+r.a+'/'+g,open=openG.has(key)||g==='Interactive modules'||xs.some(x=>pctOf(x.id)>2&&pctOf(x.id)<97);
       const parts=g.split(' › ');
       return `<details class="grp${parts.length>1?' sub':''}" data-g="${esc(key)}"${open?' open':''}><summary>${esc(parts[parts.length-1]||'General')}<span>${n(xs.length)}</span></summary><div class="ilist">${xs.map(x=>arow(x)).join('')}</div></details>`;
     }).join('');
