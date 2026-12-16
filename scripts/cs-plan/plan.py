@@ -8,9 +8,9 @@ PATHS = [
       stages={1: ['Logic, processors & memory', 'Bits and gates, how a CPU executes instructions, and why the memory hierarchy dominates performance.'],
               2: ['Operating system & I/O', 'Virtual memory, storage devices, file systems and the network stack.']},
       mods=[
-  ('01-bits-logic', 'Bits, Boolean algebra & logic gates', [], 1, 'Wire gates into a full adder and ALU; simplify circuits with Karnaugh maps; watch two\'s-complement overflow happen.', ['boolean-algebra']),
-  ('02-cpu-pipelines', 'The CPU: instructions, pipelines & hazards', ['cf01'], 1, 'Step a 5-stage pipeline cycle by cycle, insert stalls and forwarding, and beat a branch predictor.', ['cpu']),
-  ('03-caches', 'Memory hierarchy & caches', ['cf02'], 1, 'Cache simulator: direct-mapped vs set-associative, LRU, row- vs column-major access heatmaps, false sharing.', ['memory']),
+  ('01-bits-logic', 'Bits, Boolean algebra & logic gates', [], 1, 'Flip bits in two\'s complement and watch overflow, master bitwise tricks, prove Boolean identities and wire gates into a ripple-carry adder.', ['boolean-algebra']),
+  ('02-cpu-pipelines', 'The CPU: pipelines, branch prediction & parallelism', ['cf01'], 1, 'Step a pipeline through hazards, beat a branch predictor on sorted vs random data, and measure Amdahl\'s law and context-switch costs.', ['cpu']),
+  ('03-caches', 'Memory hierarchy & caches', ['cf02'], 1, 'Cache simulator: direct-mapped vs set-associative, LRU, row- vs column-major traversal, false sharing between cores.', ['memory']),
   ('04-virtual-memory', 'Virtual memory, paging & the TLB', ['cf03'], 2, 'Walk a multi-level page table, count TLB misses, and race FIFO, LRU and Clock page replacement (and see Belady\'s anomaly).', ['memory', 'os-file-system']),
   ('05-storage-devices', 'Storage: HDDs, SSDs & the I/O path', ['cf03'], 2, 'Seek-and-rotate disk model, SSD flash translation layer and write amplification, fsync and durability.', ['disk']),
   ('06-file-systems-syscalls', 'File systems & system calls', ['cf04', 'cf05'], 2, 'Explore inodes and extents, crash a journaling file system mid-write, and measure the cost of crossing into the kernel.', ['os-file-system', 'system-calls']),
