@@ -251,14 +251,14 @@
   }
   const close = (got, want, tol) => Math.abs(got - want) <= (want === 0 ? 1e-6 : Math.abs(want) * tol);
 
-  const TIER = { core: ['Core', 20], adv: ['Advanced', 40], boss: ['Boss problem', 100] };
+  const TIER = { core: ['Core', 20], adv: ['Advanced', 40], med: ['Medium', 40], hard: ['Hard', 70], boss: ['Boss problem', 120] };
   function problems() {
     let n = 0, lastTier = null;
     $$('.prob').forEach(p => {
       n++;
       const id = p.dataset.id || 'p' + n, tier = p.dataset.tier || 'core', [tname, pts] = TIER[tier] || TIER.core;
       if (tier !== lastTier && p.closest('.pset')) {
-        p.before(h('div', { class: 'tierh ' + tier }, `<i>${tname}</i>${tier === 'core' ? 'Build the skill' : tier === 'adv' ? 'Stretch it' : 'Prove you own it'}`));
+        p.before(h('div', { class: 'tierh ' + tier }, `<i>${tname}</i>${tier === 'core' ? 'Build the skill' : tier === 'adv' ? 'Stretch it' : tier === 'med' ? 'Multi-step: set it up from first principles' : tier === 'hard' ? 'Several ideas at once — reason it through' : 'Prove you own it'}`));
         lastTier = tier;
       }
       if (tier === 'boss') p.classList.add('boss');
@@ -539,6 +539,7 @@
   function boot() {
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
     document.head.append(fonts);
+    if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = '#161618'; document.head.append(tc); }
     chrome(); steps(); problems(); quiz(); map(); nextBox(); typeset();
     if (MOD) { const m = ms(MOD); m.last = Date.now(); save(); }
   }
