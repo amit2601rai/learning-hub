@@ -1,1 +1,1 @@
-a801bf5 Deep rewrite: DS 4 FLP, DS 5 partitioning, DS 6 replication
+511d1e3 Deep rewrite: DS 7 CRDTs, DS 8 broadcast & CDC, DS 9 Raft
