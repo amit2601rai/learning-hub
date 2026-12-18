@@ -171,3 +171,15 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
   .sim{margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad));border-radius:0;border-left:0;border-right:0}
   .steps .step{padding-left:42px}
 }
+
+/* single problem set: multiple-choice cards */
+.prob.mcq .opts{display:grid;gap:8px;margin-top:10px}
+.prob.mcq .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:15px/1.5 Inter,sans-serif;cursor:pointer;min-height:44px}
+.prob.mcq .opt b{color:var(--mute)}
+.prob.mcq .opt:hover{border-color:var(--c)}
+.prob.mcq .opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg2))}
+.prob.mcq .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg2))}
+.prob.mcq .ex{display:none;font-size:14.5px;color:var(--mute);margin-top:10px;padding:10px 12px;border-left:3px solid var(--line2);background:var(--bg2);border-radius:0 8px 8px 0}
+.prob.mcq.answered .ex{display:block}
+.psum{margin:6px 0 18px;color:var(--mute);font-size:14px}
+.ph span{display:none}
