@@ -35,7 +35,7 @@ code{font:14px var(--mono);background:var(--panel2);padding:2px 6px;border-radiu
 .xpchip .lv{color:var(--mute);font-weight:500}
 .lprog{position:absolute;left:0;bottom:-1px;height:2px;background:var(--c);width:0;transition:width .2s}
 
-main{max-width:1120px;margin:0 auto;padding:18px var(--pad) 120px}
+main{max-width:1440px;margin:0 auto;padding:18px var(--pad) 120px}
 .kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
 .lede{font-size:18px;color:var(--mute);margin-bottom:18px}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}

@@ -192,8 +192,16 @@
   function chrome() {
     const track = (document.querySelector('meta[name="lh-track"]') || {}).content || 'physics';
     document.documentElement.style.setProperty('--c', `var(--${track})`);
-    const back = ROOT + 'index.html#articles/' + track + '/' + ((document.querySelector('meta[name="lh-area-id"]') || {}).content || '');
-    const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}">Learning Hub</a><span class="sp"></span>
+    // back to this lesson's place in the hub's Modules section (path for CS, course/area otherwise)
+    let grp = (document.querySelector('meta[name="lh-area-id"]') || {}).content || '';
+    if (track === 'cs') {
+      grp = '';
+      if (MOD) { const p = MOD.replace(/\d+$/, ''); grp = p === 'tla' ? 'ds' : p; }
+      else for (const k in CS_PATHS) if (decodeURIComponent(location.pathname).endsWith(CS_PATHS[k].map)) grp = k;
+    }
+    if (!grp) { const seg = decodeURIComponent(location.pathname).split('/notes/')[1]; if (seg && track !== 'cs') grp = (seg.split('/')[1] || '').toLowerCase(); }
+    const back = ROOT + 'index.html#modules/' + track + (grp ? '/' + grp : '');
+    const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}">Modules</a><span class="sp"></span>
       ${MOD && byId[MOD] ? `<a class="pathlink" href="${mapOf(byId[MOD])}">Path</a>` : ''}<div class="xpchip"></div><i class="lprog"></i>`);
     document.body.prepend(bar);
     paintXP();
