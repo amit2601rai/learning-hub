@@ -529,7 +529,7 @@ const lessonState=()=>{try{return JSON.parse(localStorage.getItem('lh.lessons'))
 function arow(x,where){
   if(x.k==='h'){   // interactive lesson: opens its own page; ✓ once mastered
     const st=(lessonState().mods||{})[x.m]||{};
-    const mark=st.mastered?'<span class="ok" aria-label="mastered">✓</span>':st.xp?`<span class="pg" style="--p:${Math.min(100,(st.quiz||0)*10)}" aria-label="in progress"></span>`:'';
+    const mark=st.mastered?'<span class="ok" aria-label="completed">✓</span>':st.xp?`<span class="pg" style="--p:${Math.min(100,(st.quiz||0)*10)}" aria-label="in progress"></span>`:'';
     return `<a class="row" style="--c:var(--${x.s})" href="${esc(x.f)}" data-art="${esc(x.id)}"><span class="rt">${esc(x.t)}${where?`<small>${esc(SHORT[x.s])} › ${esc(x.al)}</small>`:''}</span>${mark}<span class="rm il">Interactive</span></a>`;
   }
   const p=pctOf(x.id);
@@ -618,7 +618,7 @@ function modGroups(s){
   return gs;
 }
 function mcard(s,p){
-  return `<a class="mcard" style="--c:var(--${s})" href="#modules/${s}/${p.g}"><b>${esc(p.title)}</b>${p.blurb?`<p>${esc(p.blurb)}</p>`:''}<small>${n(p.mods.length)} modules · ${p.done} mastered${p.started>p.done?` · ${p.started-p.done} in progress`:''}</small><span class="mbar"><i style="width:${p.mods.length?Math.round(100*p.done/p.mods.length):0}%"></i></span></a>`;
+  return `<a class="mcard" style="--c:var(--${s})" href="#modules/${s}/${p.g}"><b>${esc(p.title)}</b>${p.blurb?`<p>${esc(p.blurb)}</p>`:''}<small>${n(p.mods.length)} modules · ${p.done} completed${p.started>p.done?` · ${p.started-p.done} in progress`:''}</small><span class="mbar"><i style="width:${p.mods.length?Math.round(100*p.done/p.mods.length):0}%"></i></span></a>`;
 }
 function renderModules(r){
   const all=ART.articles.filter(x=>x.k==='h');
@@ -643,7 +643,7 @@ function renderModules(r){
   }
   const p=modGroups(r.s).find(p=>p.g===r.a);
   if(!p){location.hash='#modules/'+r.s;return}
-  $('crumb').innerHTML=`<h2><a href="#modules/${r.s}">${esc(ATR[r.s])} modules</a> <em>›</em> ${esc(p.title)}<span>${n(p.mods.length)} modules · ${p.done} mastered</span></h2>`;
+  $('crumb').innerHTML=`<h2><a href="#modules/${r.s}">${esc(ATR[r.s])} modules</a> <em>›</em> ${esc(p.title)}<span>${n(p.mods.length)} modules · ${p.done} completed</span></h2>`;
   $('v-list').innerHTML=`<div class="awrap">${p.blurb?`<p style="color:var(--mute);margin:0 0 14px">${esc(p.blurb)}</p>`:''}${p.map?`<div class="ilist" style="margin-bottom:14px">${arow(p.map).replace('<span class="rt">','<span class="rt">🗺 ')}</div>`:''}<div class="ilist">${p.mods.map((x,i)=>arow(x).replace('<span class="rt">',`<span class="mnum">${i+1}</span><span class="rt">`)).join('')}</div></div>`;
 }
 

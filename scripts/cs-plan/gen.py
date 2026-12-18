@@ -51,7 +51,7 @@ TPL = '''<!DOCTYPE html>
 <p class="lede">{lede}</p>
 <div id="lh-map" data-path="{id}"></div>
 <div class="box tool"><span class="bt">How each module works</span>
-<p style="margin:0">A real-world puzzle → first-principles explanations you reveal step by step → simulations you drive (inject failures, pick interleavings, tune parameters) → precise definitions, invariants and proofs, with the cases where they break → how production systems apply it → a three-tier problem set (Core, Advanced, Boss) with hints and full solutions → a 10-question mastery check. Modules marked ⏳ are planned; each card says what you'll get to play with. XP and progress are saved on this device.</p></div>
+<p style="margin:0">A real-world puzzle → first-principles explanations you reveal step by step → simulations you drive (inject failures, pick interleavings, tune parameters) → precise definitions, invariants and proofs, with the cases where they break → how production systems apply it → one problem set that runs from basic concept checks to advanced multi-step problems, with hints and full worked solutions. Modules marked ⏳ are planned; each card says what you'll get to play with. Progress is saved on this device.</p></div>
 <div class="box used"><span class="bt">Built from your notes</span>
 <p style="margin:0">{srcs}</p></div>
 </main>
@@ -61,7 +61,7 @@ TPL = '''<!DOCTYPE html>
 for P in PATHS:
     n = len([m for m in mods if m['pth'] == P['id']])
     srcs = sorted({x for m in P['mods'] for x in m[5]})
-    desc = f"Interactive learning path for {P['title']}: {n} modules with simulations, problem sets and mastery checks, built from the {P['areaLabel']} articles."
+    desc = f"Interactive learning path for {P['title']}: {n} modules with simulations and problem sets, built from the {P['areaLabel']} articles."
     out = TPL.format(title=html.escape(P['title']), area=P['area'], areaLabel=P['areaLabel'], desc=html.escape(desc), short=P['short'], lede=html.escape(P['lede']), id=P['id'],
                      srcs='Each module draws on these articles: ' + ', '.join(html.escape(s.split('/')[-1].replace('-', ' ')) for s in srcs) + '.')
     f = VAULT + P['dir'] + P['map']; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w').write(out)

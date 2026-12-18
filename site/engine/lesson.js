@@ -168,10 +168,7 @@
     if (!MOD) return;
     const m = ms(MOD);
     if (m.got[key]) return false;
-    m.got[key] = 1; m.xp += pts; const before = levelOf(S.xp); S.xp += pts; save();
-    toast(`+${pts} XP · ${why}`);
-    if (levelOf(S.xp) > before) setTimeout(() => toast(`Level up! ${LEVELS[Math.min(levelOf(S.xp), LEVELS.length - 1)]}`), 1400);
-    paintXP();
+    m.got[key] = 1; m.xp += pts; S.xp += pts; save();   // progress is tracked silently (no points shown)
     return true;
   }
   let toastT, toastQ = Promise.resolve();
@@ -183,6 +180,7 @@
     }));
   }
   function paintXP() {
+    return;
     const c = $('.xpchip'); if (!c) return;
     const lv = levelOf(S.xp);
     c.innerHTML = `<i>★ ${S.xp.toLocaleString()}</i><span class="lv">Lv ${lv + 1} · ${LEVELS[Math.min(lv, LEVELS.length - 1)]}</span>`;
@@ -202,7 +200,7 @@
     if (!grp) { const seg = decodeURIComponent(location.pathname).split('/notes/')[1]; if (seg && track !== 'cs') grp = (seg.split('/')[1] || '').toLowerCase(); }
     const back = ROOT + 'index.html#modules/' + track + (grp ? '/' + grp : '');
     const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}">Modules</a><span class="sp"></span>
-      ${MOD && byId[MOD] ? `<a class="pathlink" href="${mapOf(byId[MOD])}">Path</a>` : ''}<div class="xpchip"></div><i class="lprog"></i>`);
+      ${MOD && byId[MOD] ? `<a class="pathlink" href="${mapOf(byId[MOD])}">Path</a>` : ''}<i class="lprog"></i>`);
     document.body.prepend(bar);
     paintXP();
     addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - innerHeight; $('.lprog').style.width = (max > 0 ? 100 * scrollY / max : 0) + '%'; }, { passive: true });
@@ -265,16 +263,32 @@
     $$('.prob').forEach(p => {
       n++;
       const id = p.dataset.id || 'p' + n, tier = p.dataset.tier || 'core', [tname, pts] = TIER[tier] || TIER.core;
-      if (tier !== lastTier && p.closest('.pset')) {
-        p.before(h('div', { class: 'tierh ' + tier }, `<i>${tname}</i>${tier === 'core' ? 'Build the skill' : tier === 'adv' ? 'Stretch it' : tier === 'med' ? 'Multi-step: set it up from first principles' : tier === 'hard' ? 'Several ideas at once — reason it through' : 'Prove you own it'}`));
-        lastTier = tier;
-      }
-      if (tier === 'boss') p.classList.add('boss');
-      const head = h('div', { class: 'ph' }, `<b>${p.dataset.title ? p.dataset.title : 'Problem ' + n}</b><span>+${pts} XP</span>`);
+      const title = (p.dataset.title || '').replace(/^\s*boss\s*[·:-]\s*/i, '');
+      const head = h('div', { class: 'ph' }, `<b>Question ${n}${title ? ' · ' + title : ''}</b>`);
       p.prepend(head);
       const key = 'prob:' + id;
-      const solved = () => { p.classList.add('solved'); };
-      if (MOD && S.mods[MOD] && S.mods[MOD].got[key]) solved();
+      const solved = () => { p.classList.add('solved'); progress(); };
+      if (MOD && S.mods[MOD] && S.mods[MOD].got[key]) p.classList.add('solved');
+      if (p.classList.contains('mcq')) {
+        const ul = p.querySelector('ul'), items = ul ? $$('li', ul) : [], opts = h('div', { class: 'opts' });
+        items.forEach((li, oi) => {
+          const b = h('button', { class: 'opt', type: 'button' }, `<b>${'ABCDE'[oi]}</b><span>${li.innerHTML}</span>`);
+          b.dataset.correct = li.hasAttribute('data-correct') ? '1' : '';
+          b.onclick = () => {
+            if (p.classList.contains('answered')) return;
+            p.classList.add('answered');
+            $$('.opt', opts).forEach(x => { if (x.dataset.correct) x.classList.add('right'); });
+            if (b.dataset.correct) { award(key, pts, 'question'); solved(); } else b.classList.add('wrong');
+            const again = h('button', { class: 'btn ghost', type: 'button', style: 'margin-top:10px' }, 'Try again');
+            again.onclick = () => { p.classList.remove('answered'); $$('.opt', opts).forEach(x => x.classList.remove('right', 'wrong')); again.remove(); };
+            opts.after(again);
+          };
+          opts.append(b);
+        });
+        if (ul) ul.replaceWith(opts);
+        if (p.classList.contains('solved')) { p.classList.add('answered'); $$('.opt', opts).forEach(x => { if (x.dataset.correct) x.classList.add('right'); }); }
+        return;
+      }
       const sol = p.querySelector('.reveal.solution');
       if (p.dataset.answer != null) {
         const wants = p.dataset.answer.split('|').map(num), labels = (p.dataset.labels || '').split('|'), tol = +(p.dataset.tol || 0.01);
@@ -283,7 +297,7 @@
         const ins = wants.map((_, i) => {
           const w = h('div', { class: 'row', style: 'margin:6px 0' });
           if (labels[i]) w.append(h('span', { style: 'min-width:9em;color:var(--mute);font-size:14px' }, labels[i]));
-          const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'e.g. 2*pi/3', 'aria-label': labels[i] || 'Answer' });
+          const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'answer', 'aria-label': labels[i] || 'Answer' });
           w.append(inp); if (units[i]) w.append(h('span', { class: 'unit' }, units[i]));
           box.append(w); return inp;
         });
@@ -293,7 +307,7 @@
           const got = ins.map(i => num(i.value));
           if (got.some(isNaN)) { fb.className = 'fb no'; fb.textContent = 'Enter a number or simple expression (e.g. 9.8*2, sqrt(2), pi/4).'; return; }
           const ok = got.map((g, i) => close(g, wants[i], tol));
-          if (ok.every(Boolean)) { fb.className = 'fb ok'; fb.textContent = 'Correct.'; solved(); award(key, pts, tname); }
+          if (ok.every(Boolean)) { fb.className = 'fb ok'; fb.textContent = 'Correct.'; award(key, pts, tname); solved(); }
           else { fb.className = 'fb no'; fb.textContent = ins.length > 1 ? `Not yet: part ${ok.map((o, i) => o ? null : i + 1).filter(Boolean).join(', ')} off. Check your setup, units and signs.` : 'Not yet. Check your setup, units and signs — or open a hint.'; }
         };
         ins.forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); }));
@@ -303,7 +317,7 @@
         const btn = h('button', { class: 'btn', type: 'button', style: 'margin-top:10px' }, 'I solved it (compared with the solution)');
         btn.hidden = !(MOD && S.mods[MOD] && S.mods[MOD].got[key]) && true;
         sol.addEventListener('toggle', () => { if (sol.open) btn.hidden = false; });
-        btn.onclick = () => { solved(); award(key, Math.round(pts * 0.75), tname + ' (proof)'); btn.disabled = true; };
+        btn.onclick = () => { award(key, Math.round(pts * 0.75), tname + ' (proof)'); solved(); btn.disabled = true; };
         if (p.classList.contains('solved')) { btn.hidden = false; btn.disabled = true; }
         sol.after(btn);
       }
@@ -373,13 +387,13 @@
     const pid = el.dataset.path || 'cm', PP = PATHS[pid], LIST = COURSE.filter(m => m.pth === pid);
     const done = LIST.filter(m => statusOf(m) === 'mastered').length;
     const nextUp = LIST.find(m => m.ready && !['mastered'].includes(statusOf(m)));
-    let html = `<div class="box hook"><span class="bt">Your progress</span><p style="margin:0"><b>${done}/${LIST.length}</b> modules mastered · <b>${LIST.filter(m => m.ready).length}</b> available · <b>${S.xp.toLocaleString()}</b> XP · Level ${levelOf(S.xp) + 1} ${LEVELS[Math.min(levelOf(S.xp), LEVELS.length - 1)]}${nextUp ? `<br>Next up: <a href="${ROOT}notes/${nextUp.path}">${label(nextUp)} · ${nextUp.t}</a>` : ''}</p></div>
-      <div class="legend"><span>🏅 mastered</span><span>▶ open</span><span>🔒 prerequisites not mastered (you can still open it)</span><span>⏳ coming soon</span></div>`;
+    let html = `<div class="box hook"><span class="bt">Your progress</span><p style="margin:0"><b>${done}/${LIST.length}</b> modules completed · <b>${LIST.filter(m => m.ready).length}</b> available${nextUp ? `<br>Next up: <a href="${ROOT}notes/${nextUp.path}">${label(nextUp)} · ${nextUp.t}</a>` : ''}</p></div>
+      <div class="legend"><span>✓ completed</span><span>▶ open</span><span>🔒 prerequisites not completed (you can still open it)</span><span>⏳ coming soon</span></div>`;
     for (const s of Object.keys(PP.stages).map(Number)) {
       html += `<div class="stage"><h3>Stage ${s} · ${PP.stages[s][0]}</h3><p>${PP.stages[s][1]}</p><div class="mods">`;
       for (const m of LIST.filter(x => x.stage === s)) {
         const st = statusOf(m), mx = S.mods[m.id] || {};
-        const icon = { mastered: '🏅', open: '▶', progress: '▶', locked: '🔒', soon: '⏳' }[st];
+        const icon = { mastered: '✓', open: '▶', progress: '▶', locked: '🔒', soon: '⏳' }[st];
         const pre = m.pre.length ? 'Needs ' + m.pre.map(p => label(byId[p])).join(', ') : 'No prerequisites';
         const tag = m.ready ? 'a' : 'div';
         html += `<${tag} class="mod ${st}" style="--mc:var(--${m.kind})" ${m.ready ? `href="${ROOT}notes/${m.path}"` : ''}>
@@ -394,7 +408,7 @@
     const el = $('#lh-paths'); if (!el) return;
     el.innerHTML = '<div class="mods">' + el.dataset.paths.split(',').map(pid => {
       const PP = PATHS[pid], L = COURSE.filter(m => m.pth === pid), done = L.filter(m => statusOf(m) === 'mastered').length, rd = L.filter(m => m.ready).length;
-      return `<a class="mod ${rd ? 'open' : 'soon'}" style="--mc:var(--cs);opacity:1" href="${ROOT}notes/${PP.map}"><small>${PP.short} · ${L.length} modules</small><b>${PP.title}</b><small>${Object.values(PP.stages).map(x => x[0]).join(' → ')}</small><small>${rd} available · ${done} mastered</small><div class="bar"><i style="width:${Math.round(100 * done / L.length)}%"></i></div></a>`;
+      return `<a class="mod ${rd ? 'open' : 'soon'}" style="--mc:var(--cs);opacity:1" href="${ROOT}notes/${PP.map}"><small>${PP.short} · ${L.length} modules</small><b>${PP.title}</b><small>${Object.values(PP.stages).map(x => x[0]).join(' → ')}</small><small>${rd} available · ${done} completed</small><div class="bar"><i style="width:${Math.round(100 * done / L.length)}%"></i></div></a>`;
     }).join('') + '</div>';
   }
   function nextBox() {
@@ -544,11 +558,42 @@
   }
 
   window.LH = { stage, controls, loop, drag, fmt, award, toast, COL, COURSE, ROOT, num };
+  // One problem set: the multiple-choice questions (conceptual, first) and the worked problems (then), no tiers or points.
+  function mergeSets() {
+    const pset = $('.pset'), qz = $('.quiz');
+    const psec = pset && pset.closest('section.part');
+    if (psec) {
+      psec.dataset.short = 'Problem set';
+      const h2 = psec.querySelector('h2'); if (h2) h2.textContent = 'Problem set';
+      const tag = psec.querySelector('.tag'); if (tag) tag.textContent = tag.textContent.replace(/Problem set|Problems/i, 'Basic to advanced');
+    }
+    if (pset && qz) {
+      const first = pset.querySelector('.prob');
+      $$('.q', qz).forEach((q, i) => {
+        const card = h('div', { class: 'prob mcq', 'data-id': 'mc' + (i + 1) });
+        while (q.firstChild) card.append(q.firstChild);
+        first ? first.before(card) : pset.append(card);
+      });
+      const qsec = qz.closest('section.part');
+      if (qsec && qsec !== psec) qsec.remove(); else qz.remove();
+    }
+    if (pset) pset.before(h('div', { class: 'psum', 'aria-live': 'polite' }));
+    const n = $$('.pset .prob').length;
+    $$('.meta span').forEach(sp => { if (/problem|boss/i.test(sp.textContent)) sp.textContent = n + '-question problem set'; });
+  }
+  function progress() {
+    if (!MOD) return;
+    const all = $$('.pset .prob'), done = all.filter(p => p.classList.contains('solved')).length, m = ms(MOD);
+    m.quiz = Math.max(m.quiz || 0, Math.round(10 * done / Math.max(1, all.length)));
+    if (all.length && done >= Math.ceil(all.length * 0.8) && !m.mastered) { m.mastered = true; m.masteredAt = Date.now(); }
+    save();
+    const out = $('.psum'); if (out) out.innerHTML = `<b>${done}/${all.length}</b> answered correctly${m.mastered ? ' · module completed ✓' : ` · ${Math.ceil(all.length * 0.8)} needed to complete the module`}`;
+  }
   function boot() {
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
     document.head.append(fonts);
     if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = '#161618'; document.head.append(tc); }
-    chrome(); steps(); problems(); quiz(); map(); nextBox(); typeset();
+    mergeSets(); chrome(); steps(); problems(); map(); nextBox(); typeset(); progress();
     if (MOD) { const m = ms(MOD); m.last = Date.now(); save(); }
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
