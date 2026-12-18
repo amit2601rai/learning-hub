@@ -274,7 +274,7 @@
         const box = h('div', { class: 'ans' });
         const ins = wants.map((_, i) => {
           const w = h('div', { class: 'row', style: 'margin:6px 0' });
-          if (labels[i]) w.append(h('span', { style: 'min-width:5.5em;color:var(--mute);font-size:14px' }, labels[i]));
+          if (labels[i]) w.append(h('span', { style: 'min-width:9em;color:var(--mute);font-size:14px' }, labels[i]));
           const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'e.g. 2*pi/3', 'aria-label': labels[i] || 'Answer' });
           w.append(inp); if (units[i]) w.append(h('span', { class: 'unit' }, units[i]));
           box.append(w); return inp;
