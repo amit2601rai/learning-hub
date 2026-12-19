@@ -557,6 +557,7 @@ function jumpTiles(){
   const t=[
     ['#articles','cs','Your notes',ART.articles.length,'articles'],
     ['notes/01-computer-science-and-engineering/00-interactive-paths.html','cs','Interactive CS paths',ART.articles.filter(x=>x.k==='h'&&x.s==='cs'&&x.m).length,'modules live'],
+    ['notes/03-physics/foundations/00-learning-path.html','physics','Foundations of Physics',ART.articles.filter(x=>x.k==='h'&&x.m&&x.a==='foundations').length,'modules'],
     ['notes/03-physics/classical-mechanics/00-learning-path.html','physics','Classical Mechanics path',ART.articles.filter(x=>x.k==='h'&&x.m&&(x.s==='physics'||x.s==='maths')).length,'modules'],
     ['#blogs','blogs','Blogs',BLOG.posts.length,'posts'],
     ['#browse/cs/formal','cs','Formal Methods & TLA+',vids('cs','formal'),'videos'],
@@ -615,6 +616,7 @@ function modGroups(s){
     return{g,title,blurb,mods,map,done,started};
   });
   if(s==='cs')gs.sort((a,b)=>CS_ORDER.indexOf(a.g)-CS_ORDER.indexOf(b.g));
+  if(s==='physics')gs.sort((a,b)=>(a.g==='foundations'?-1:b.g==='foundations'?1:0));
   return gs;
 }
 function mcard(s,p){

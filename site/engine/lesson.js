@@ -148,9 +148,25 @@
     3: ['Orbits, frames & rigid bodies', 'Linear algebra and multivariable integrals for gravitation, rotating frames and spinning bodies.'],
     4: ['Analytical mechanics', 'Variational calculus, phase space and numerical integration: Lagrange, Hamilton, chaos.'],
   };
+  /* PHYSICS-FOUNDATIONS:BEGIN */
+  const PF = '03-physics/foundations/';
+  const PF_MODS = [
+    ['pf01', 1, 'Measurement, units & the SI', '01-measurement-units.html', [], 1, 'What a measurement really is, how standards went from body parts to fundamental constants, dimensional analysis, orders of magnitude and uncertainty.'],
+    ['pf02', 2, 'Space, time & mass: what are they?', '02-space-time-mass.html', ['pf01'], 1, 'Clocks from sundials to optical lattices, rulers made of light, inertial vs gravitational mass, and the Kibble balance.'],
+    ['pf03', 3, 'Temperature, heat & entropy', '03-temperature-heat.html', ['pf02'], 2, 'What hot and cold mean at the level of atoms, how thermometers and absolute zero were invented, Boltzmann’s constant and why heat flows downhill.'],
+    ['pf04', 4, 'Charge, current & fields', '04-charge-fields.html', ['pf02'], 2, 'What electric charge is, quantisation and Millikan, fields as real things, voltage and current, and light as an electromagnetic wave.'],
+    ['pf05', 5, 'Atoms: from Democritus to quantum', '05-atoms.html', ['pf03', 'pf04'], 3, 'Chemistry’s counting laws, Brownian motion and Avogadro’s number, the electron, Rutherford’s nucleus, Bohr’s spectra and the quantum atom.'],
+    ['pf06', 6, 'The landscape of physics', '06-landscape.html', ['pf05'], 3, 'A map of all of physics: scales, the four forces, the c–ħ–G cube of theories, the Standard Model, cosmology, history and open problems.'],
+  ].map(([id, n, t, f, pre, stage, x]) => ({ id, n, kind: 'physics', course: 'Foundations', t, path: PF + f, pre, stage, ready: true, x, pth: 'pf' }));
+  const PF_PATH = { title: 'Foundations of Physics', short: 'Foundations', map: PF + '00-learning-path.html', stages: {
+    1: ['Measuring the world', 'What a number with a unit means, and what space, time and mass are operationally.'],
+    2: ['Heat and electricity', 'Temperature, entropy, charge and fields: the quantities beyond mechanics.'],
+    3: ['Atoms and the whole map', 'How we learned matter is atomic, and how all of physics fits together.'] } };
+  /* PHYSICS-FOUNDATIONS:END */
   COURSE.forEach(m => { m.pth = 'cm'; });
   COURSE.push(...CS_MODS);
-  const PATHS = { cm: { title: 'Classical Mechanics', short: '', map: PH + '00-learning-path.html', stages: STAGES }, ...CS_PATHS };
+  COURSE.push(...PF_MODS);
+  const PATHS = { cm: { title: 'Classical Mechanics', short: '', map: PH + '00-learning-path.html', stages: STAGES }, ...CS_PATHS, pf: PF_PATH };
   const byId = Object.fromEntries(COURSE.map(m => [m.id, m]));
   const label = m => m.pth === 'cm' ? `${m.kind === 'maths' ? 'Maths' : 'Physics'} ${m.n}` : `${PATHS[m.pth].short} ${m.n}`;
   const mapOf = m => `${ROOT}notes/${PATHS[(m && m.pth) || 'cm'].map}`;
