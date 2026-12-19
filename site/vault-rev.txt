@@ -1,1 +1,1 @@
-b7a862b Maths 1–6: intuition-first rewrite merged with full rigour
+9ef025e Maths 7–9: intuition-first rewrite
