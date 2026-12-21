@@ -21,7 +21,7 @@
   --bg:#161618;--bg2:#1b1b1e;--panel:#222226;--panel2:#2a2a2f;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
   --ink:#ededf0;--mute:#9b9ba4;--dim:#6e6e77;--acc:#8ea6ff;
   --physics:#6b95ff;--space:#c98bff;--maths:#f7b042;--cs:#3fd69a;--ai:#ff6fae;--growth:#4cc9e6;--blogs:#f4a06b;--all:#8ea6ff;
-  --r:14px;--pad:max(4vw,16px);--tab:64px;
+  --r:14px;--pad:max(4vw,16px);--tab:0px;
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:150px}
@@ -55,6 +55,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .trk:hover{color:var(--ink)}
 .trk[aria-pressed=true]{color:var(--ink);border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 16%,var(--bg2))}
 .areas{padding-top:0}
+.kinds{padding-top:0;padding-bottom:0;gap:2px;border-top:1px solid var(--line)}
+.kd{flex:none;font-size:14px;font-weight:600;color:var(--mute);padding:10px 12px 9px;min-height:40px;display:flex;align-items:center;gap:6px;white-space:nowrap;border-bottom:2px solid transparent}
+.kd b{font-weight:500;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.kd:hover{color:var(--ink)}
+.kd[aria-current=page]{color:var(--ink);border-bottom-color:var(--c,var(--acc))}
+.icon[aria-current=page]{color:var(--ink);background:var(--panel)}
 .area{flex:none;font-size:13px;color:var(--mute);padding:6px 12px;border-radius:9px;border:1px solid transparent;min-height:36px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .area b{font-weight:500;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
 .area:hover{color:var(--ink);background:var(--panel)}
@@ -240,7 +246,7 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
 
 @media(prefers-reduced-motion:no-preference){.th{transition:box-shadow .2s,transform .2s}.card:hover .th{transform:translateY(-2px)}}
 @media(max-width:760px){
-  .tabbar{display:grid}.desk{display:none!important}
+  .desk{display:none!important}
 }
 @media(min-width:761px){main{padding-bottom:70px}}
 @media(max-width:600px){
@@ -265,19 +271,14 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
 <header class="hd">
   <div class="bar1">
     <a class="brand" href="#browse" aria-label="Learning Hub home"><span class="mark" aria-hidden="true"></span><span>Learning Hub</span></a>
-    <nav class="seg desk" aria-label="Sections">
-      <a href="#browse" data-nav="browse">Videos</a>
-      <a href="#courses" data-nav="courses">Courses</a>
-      <a href="#modules" data-nav="modules">Modules</a>
-      <a href="#articles" data-nav="articles">Notes</a>
-      <a href="#blogs" data-nav="blogs">Blogs</a>
-      <a href="#continue" data-nav="continue">Continue</a>
-    </nav>
+    <span style="flex:1"></span>
+    <a class="icon" href="#continue" data-nav="continue" aria-label="Continue where you left off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></a>
     <a class="icon" href="#search" data-nav="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
     <a class="icon" href="#settings" data-nav="settings" aria-label="Library &amp; settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a>
   </div>
   <div class="searchrow" id="searchrow" hidden><input id="q" type="search" placeholder="Search courses, lectures, channels" autocomplete="off" enterkeyhint="search" aria-label="Search"></div>
-  <div class="row" id="tracks" role="toolbar" aria-label="Tracks"></div>
+  <nav class="row" id="tracks" aria-label="Streams"></nav>
+  <nav class="row kinds" id="kinds" aria-label="Content"></nav>
   <div class="row areas" id="areas" role="toolbar" aria-label="Areas"></div>
 </header>
 
@@ -302,14 +303,6 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
   </section>
 </main>
 
-<nav class="tabbar" aria-label="Sections">
-  <a href="#browse" data-nav="browse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Videos</a>
-  <a href="#courses" data-nav="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M6 4h12"/><rect x="3" y="10" width="18" height="11" rx="2.5"/><path d="m10.5 13.5 4 2-4 2z" fill="currentColor"/></svg>Courses</a>
-  <a href="#modules" data-nav="modules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>Modules</a>
-  <a href="#articles" data-nav="articles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Notes</a>
-  <a href="#blogs" data-nav="blogs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a14 14 0 0 1 14 14"/><path d="M5 11a8 8 0 0 1 8 8"/><circle cx="6" cy="18" r="1.6" fill="currentColor"/></svg>Blogs</a>
-  <a href="#continue" data-nav="continue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Continue</a>
-</nav>
 
 <dialog id="dlg" aria-labelledby="d-title">
   <div class="player" id="player"></div>
@@ -332,13 +325,16 @@ const SUBJ=LH.SUBJ, TOPICS=LH.TOPICS, TRACKS=Object.keys(SUBJ);
 const SHORT={physics:'Physics',space:'Space',maths:'Maths',cs:'CS',ai:'AI Research',growth:'Growth',blogs:'Blogs'};
 const ATR=Object.assign({},SUBJ,{growth:'Career & Growth'});   // article tracks: the video tracks + Career & Growth
 const LABEL={};for(const s in TOPICS)for(const[k,l]of TOPICS[s])LABEL[s+':'+k]=l;
-const VIEWS=['browse','courses','modules','articles','blogs','continue','search','settings'];
+const VIEWS=['browse','talks','courses','modules','articles','blogs','continue','search','settings'];
+const KINDS=[['browse','Videos'],['talks','Talks'],['courses','Courses'],['modules','Modules'],['articles','Notes'],['blogs','Blogs']];
+const STREAMS=['all','cs','maths','physics','space','ai','growth'];
+const SNAME={all:'Home',cs:'CS',maths:'Maths',physics:'Physics',space:'Space',ai:'AI Research',growth:'Growth'};
 const PAGE=60,STALE=3*3600e3;
 
 // ---------- storage (this device only) ----------
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let lib=LH.mergeLibs(LS.get('lh.lib',{videos:[],courses:[],channels:[],at:0}),{});lib.channels=lib.channels||[];
-let ui=Object.assign({fmt:'all',last:'#browse'},LS.get('lh.ui3',{}));
+let ui=Object.assign({last:'#browse',s:'all'},LS.get('lh.ui3',{}));
 const pos=LS.get('lh.pos',{});            // course -> last lesson index
 const done=LS.get('lh.done',{});          // course -> [lesson indices opened]
 let hist=LS.get('lh.hist',[]);            // [{k:'c'|'v'|'a', id, at}] newest first
@@ -400,7 +396,6 @@ async function refresh(){
 // ---------- filtering ----------
 const inTrack=(x,s)=>s==='all'||x.s.includes(s);
 const inArea=(x,s,a)=>!a||s==='all'||(a==='other'?!x.tg.some(t=>t.startsWith(s+':')):x.tg.includes(s+':'+a));
-const okFmt=x=>ui.fmt==='all'||x.f===ui.fmt;
 const query=()=>$('q').value.trim().toLowerCase();
 const matchQ=(x,q)=>!q||x.t.toLowerCase().includes(q)||x.ch.toLowerCase().includes(q);
 const started=c=>pos[c.id]!=null;
@@ -430,29 +425,61 @@ const strip=(list,course,r)=>`<div class="strip">${list.map(x=>card(x,course,r))
 const skeleton=()=>`<div class="grid">${'<div class="card sk"><div class="th"></div><div class="t"></div><div class="m"></div></div>'.repeat(8)}</div>`;
 const empty=(t,m)=>`<div class="empty"><b>${t}</b>${m}</div>`;
 
+// ---------- navigation: stream (top level) → kind of content (sub-level) ----------
+const isTalk=x=>x.f==='talk';
+const notesIn=s=>ART.articles.filter(x=>x.k!=='h'&&(s==='all'||x.s===s));
+const modsIn=s=>ART.articles.filter(x=>x.k==='h'&&x.m&&(s==='all'||x.s===s));
+function kindCount(k,s){
+  if(k==='browse')return SUBJ[s]||s==='all'?lib.videos.filter(x=>!isTalk(x)&&inTrack(x,s)).length:0;
+  if(k==='talks')return SUBJ[s]||s==='all'?lib.videos.filter(x=>isTalk(x)&&inTrack(x,s)).length:0;
+  if(k==='courses')return SUBJ[s]||s==='all'?lib.courses.filter(x=>inTrack(x,s)).length:0;
+  if(k==='modules')return modsIn(s).length;
+  if(k==='articles')return notesIn(s).length;
+  if(k==='blogs')return s==='all'?BLOG.posts.length:0;
+  return 0;
+}
+// kinds offered in a stream: those with content (before anything has loaded, the video kinds of a subject)
+function kindsFor(s){
+  const ks=KINDS.map(k=>k[0]).filter(k=>kindCount(k,s)>0||(k==='browse'&&(s==='all'||SUBJ[s])));
+  return ks.length?ks:['browse'];
+}
+const streams=()=>STREAMS.filter(s=>s==='all'||SUBJ[s]||notesIn(s).length||modsIn(s).length);
+function navRows(r,kindView){
+  const cur=kindView||r.v==='search'?r.s:null;
+  $('tracks').innerHTML=streams().map(s=>`<button class="trk" style="--c:var(--${s==='all'?'acc':s})" data-s="${s}" aria-pressed="${cur===s}">${s==='all'?'':'<i></i>'}${esc(SNAME[s])}</button>`).join('');
+  $('kinds').hidden=!kindView;
+  if(kindView){
+    const st=r.v==='blogs'?'all':r.s;
+    $('kinds').innerHTML=kindsFor(st).map(k=>{const c=kindCount(k,st),l=KINDS.find(x=>x[0]===k)[1];
+      return `<a class="kd" style="--c:var(--${st==='all'?'acc':st})" href="${k==='blogs'?'#blogs':href(k,st)}"${k===r.v?' aria-current="page"':''}>${l}${c?` <b>${n(c)}</b>`:''}</a>`}).join('');
+  }
+  // keep the chosen stream and kind visible in their scrolling rows
+  for(const [row,sel] of [['tracks','[aria-pressed=true]'],['kinds','[aria-current]']]){const el=$(row).querySelector(sel),R=$(row);
+    if(el&&!R.hidden){const l=el.offsetLeft-R.offsetLeft,w=el.offsetWidth;if(l<R.scrollLeft||l+w>R.scrollLeft+R.clientWidth)R.scrollLeft=l-(R.clientWidth-w)/2}}
+}
+
 // ---------- rendering ----------
 function render(){
   const r=route();ui.last=r.v==='read'||r.v==='blogs'?(location.hash||'#'+r.v):href(r.v,r.s,r.a);saveUI();
-  const nav=r.v==='read'?'articles':r.v;
+  const nav=r.v;
+  const kindView=KINDS.some(k=>k[0]===r.v);
+  if(kindView){ui.s=r.v==='blogs'?'all':r.s;ui.k=r.v}
+  if(r.v!=='read')navRows(r,kindView);else $('kinds').hidden=true;
   for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const settings=r.v==='settings',search=r.v==='search',cont=r.v==='continue',read=r.v==='read';
   $('v-settings').hidden=!settings;$('v-list').hidden=settings||read;$('crumb').hidden=settings||read;$('v-read').hidden=!read;
   if(!read)$('v-read').dataset.id='';
   $('searchrow').hidden=!search;
-  $('tracks').hidden=settings||cont||read;
+  $('tracks').hidden=read;
   if(settings){$('areas').hidden=true;return renderSettings()}
   if(cont){$('areas').hidden=true;return renderContinue()}
   if(read){$('areas').hidden=true;return renderRead(r)}
   if(r.v==='modules')return renderModules(r);
   if(r.v==='articles')return renderArticles(r);
-  if(r.v==='blogs'){$('tracks').hidden=true;$('areas').hidden=true;return renderBlogs(r)}
-
-  // tracks
-  $('tracks').innerHTML=[['all','All'],...TRACKS.map(s=>[s,SHORT[s]])].map(([s,l])=>
-    `<button class="trk" style="--c:var(--${s})" data-s="${s}" aria-pressed="${r.s===s}">${s==='all'?'':'<i></i>'}${esc(l)}</button>`).join('');
+  if(r.v==='blogs'){$('areas').hidden=true;return renderBlogs(r)}
 
   const q=query();
-  const pool=r.v==='courses'?lib.courses:r.v==='browse'?lib.videos.filter(okFmt):[...lib.courses,...lib.videos];
+  const pool=r.v==='courses'?lib.courses:r.v==='browse'?lib.videos.filter(x=>!isTalk(x)):r.v==='talks'?lib.videos.filter(isTalk):[...lib.courses,...lib.videos];
   const inT=pool.filter(x=>inTrack(x,r.s)&&matchQ(x,q));
 
   // areas of the chosen track, with live counts, plus "Other"
@@ -469,11 +496,10 @@ function render(){
   const list=inT.filter(x=>inArea(x,r.s,r.a));
 
   // heading
-  const where=r.s==='all'?(r.v==='courses'?'All courses':r.v==='search'?'Search':'Latest lectures'):
+  const where=r.s==='all'?(r.v==='courses'?'All courses':r.v==='search'?'Search':r.v==='talks'?'Latest talks':'Latest lectures'):
     esc(SUBJ[r.s])+(r.a?` <em>›</em> ${esc(r.a==='other'?'Other':LABEL[r.s+':'+r.a])}`:'');
-  const noun=r.v==='courses'?'course':r.v==='search'?'result':'video';
-  $('crumb').innerHTML=`<h2>${where}<span>${n(list.length)} ${noun}${list.length===1?'':'s'}</span></h2>`+
-    (r.v==='browse'?`<div class="seg fmt" role="group" aria-label="Format">${[['all','All'],['lecture','Lectures'],['talk','Talks']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${ui.fmt===k}">${l}</button>`).join('')}</div>`:'');
+  const noun=r.v==='courses'?'course':r.v==='search'?'result':r.v==='talks'?'talk':'video';
+  $('crumb').innerHTML=`<h2>${where}<span>${n(list.length)} ${noun}${list.length===1?'':'s'}</span></h2>`;
 
   if(!loaded&&!lib.at){$('v-list').innerHTML=skeleton();return}
 
@@ -494,12 +520,13 @@ function render(){
     $('v-list').innerHTML=ordered.length?grid(ordered,true,r):empty('No courses here yet',lib.at?'Try another area or track.':'The library hasn’t been built yet.');
     return;
   }
+  if(r.v==='talks'){$('v-list').innerHTML=list.length?grid(list,false,r):empty('No talks here yet',lib.at?'Try another area or stream.':'The library hasn’t been built yet.');return}
   // browse: a strip of courses for the track/area first, then the latest videos
   const cs=lib.courses.filter(c=>inTrack(c,r.s)&&inArea(c,r.s,r.a)&&matchQ(c,q));
   const top=[...cs.filter(started),...cs.filter(c=>!started(c))].slice(0,12);
   const topHead=r.s==='all'?'Featured courses':`Courses in ${esc(r.a&&r.a!=='other'?LABEL[r.s+':'+r.a]:SHORT[r.s])}`;
-  $('v-list').innerHTML=(r.s==='all'&&!q?jumpTiles():'')+(top.length&&ui.fmt!=='talk'?`<h3 class="sec">${topHead}<span>${n(cs.length)}</span><a class="link" href="${href('courses',r.s,r.a)}" style="margin-left:auto">See all</a></h3>${strip(top,true,r)}<h3 class="sec">Latest<span>${n(list.length)}</span></h3>`:'')+
-    (list.length?grid(list,false,r):empty('Nothing here yet',lib.at?'Try another area, or switch the format to All.':'The library hasn’t been built yet.'));
+  $('v-list').innerHTML=(r.s==='all'&&!q?jumpTiles():'')+(top.length?`<h3 class="sec">${topHead}<span>${n(cs.length)}</span><a class="link" href="${href('courses',r.s,r.a)}" style="margin-left:auto">See all</a></h3>${strip(top,true,r)}<h3 class="sec">Latest<span>${n(list.length)}</span></h3>`:'')+
+    (list.length?grid(list,false,r):empty('Nothing here yet',lib.at?'Try another area or stream.':'The library hasn’t been built yet.'));
 }
 
 function renderContinue(){
@@ -555,7 +582,7 @@ function areaRows(s,xs){
 function jumpTiles(){
   const vids=(s,a)=>lib.videos.filter(x=>x.tg.includes(s+':'+a)).length+lib.courses.filter(x=>x.tg.includes(s+':'+a)).length;
   const t=[
-    ['#articles','cs','Your notes',ART.articles.length,'articles'],
+    ['#articles','cs','Your notes',ART.articles.length,'notes'],
     ['notes/01-computer-science-and-engineering/00-interactive-paths.html','cs','Interactive CS paths',ART.articles.filter(x=>x.k==='h'&&x.s==='cs'&&x.m).length,'modules live'],
     ['notes/03-physics/foundations/00-learning-path.html','physics','Foundations of Physics',ART.articles.filter(x=>x.k==='h'&&x.m&&x.a==='foundations').length,'modules'],
     ['notes/03-physics/classical-mechanics/00-learning-path.html','physics','Classical Mechanics path',ART.articles.filter(x=>x.k==='h'&&x.m&&(x.s==='physics'||x.s==='maths')).length,'modules'],
@@ -625,8 +652,6 @@ function mcard(s,p){
 function renderModules(r){
   const all=ART.articles.filter(x=>x.k==='h');
   const ts=['all',...Object.keys(ATR).filter(s=>all.some(x=>x.s===s))];
-  $('tracks').innerHTML=ts.map(s=>[s,s==='all'?'All':SHORT[s]]).map(([s,l])=>
-    `<button class="trk" style="--c:var(--${s})" data-s="${s}" aria-pressed="${r.s===s}">${s==='all'?'':'<i></i>'}${esc(l)}</button>`).join('');
   $('areas').hidden=true;
   if(!artLoaded&&!ART.at){$('crumb').innerHTML='<h2>Modules</h2>';$('v-list').innerHTML=skeleton();return}
   const nm=all.filter(x=>x.m&&(r.s==='all'||x.s===r.s)).length;
@@ -653,8 +678,6 @@ function renderArticles(r){
   const all=ART.articles.filter(x=>x.k!=='h');
   const ts=['all',...Object.keys(ATR).filter(s=>all.some(x=>x.s===s))];
   if(r.s!=='all'&&!ts.includes(r.s))ts.push(r.s);
-  $('tracks').innerHTML=ts.map(s=>[s,s==='all'?'All':SHORT[s]]).map(([s,l])=>
-    `<button class="trk" style="--c:var(--${s})" data-s="${s}" aria-pressed="${r.s===s}">${s==='all'?'':'<i></i>'}${esc(l)}</button>`).join('');
   $('areas').hidden=true;
   const inT=all.filter(x=>r.s==='all'||x.s===r.s),list=inT.filter(x=>!r.a||x.a===r.a);
   const label=r.a&&list[0]&&list[0].al;
@@ -803,9 +826,10 @@ const toTop=()=>{if(scrollY>0)scrollTo({top:0})};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const r=route();
-  if(b.dataset.s){shown=PAGE;go(r.v==='continue'?'browse':r.v,b.dataset.s,null);toTop();b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
+  if(b.dataset.s){shown=PAGE;const s=b.dataset.s;
+    if(r.v==='search')go('search',s,null);
+    else{let v=KINDS.some(k=>k[0]===r.v)?r.v:(ui.k||'browse');const av=kindsFor(s);if(!av.includes(v))v=av[0];go(v,s,null)}toTop();b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
   else if(b.dataset.a!==undefined&&b.classList.contains('area')){shown=PAGE;go(r.v,r.s,b.dataset.a||null);toTop();b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
-  else if(b.dataset.f){ui.fmt=b.dataset.f;saveUI();shown=PAGE;render()}
   else if(b.dataset.v)openVideo(b.dataset.v);
   else if(b.dataset.c)openCourse(b.dataset.c);
   else if(b.classList.contains('les'))playLesson(+b.dataset.i);
