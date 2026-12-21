@@ -42,7 +42,7 @@ function clean(src, it) {
 }
 
 async function get(url) {
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
   try { const r = await fetch(url, { headers: UA, signal: ctl.signal, redirect: 'follow' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.text(); }
   finally { clearTimeout(timer); }
 }
