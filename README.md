@@ -63,4 +63,4 @@ That's all. **Optional API key:** adding a `YT_API_KEY` repository secret switch
 - `ios/` — native SwiftUI version (see `ios/README.md`)
 
 ## Navigation
-Videos (track → area, latest lectures, format filter) · Courses · Articles (track → area → folder, with reading progress) · Continue (articles you're reading, courses in progress, recently watched) · Search (videos, courses and articles). Links like `#browse/cs/databases` open straight into an area. Each build writes a coverage report (items per area, share in "Other") to the Action's summary page.
+Navigation is by stream first (Home, CS, Maths, Physics, Space, AI Research, Growth), then by kind of content within the stream: Videos (track → area) · Talks · Courses · Modules · Notes (area → folder, with reading progress) · Blogs (Home only) · Continue (articles you're reading, courses in progress, recently watched) · Search (videos, courses and articles). Links like `#browse/cs/databases` open straight into an area. Each build writes a coverage report (items per area, share in "Other") to the Action's summary page.
