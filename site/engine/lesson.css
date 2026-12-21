@@ -1,7 +1,7 @@
 /* Learning Hub interactive lessons: shared styles (dark, matches the app). */
 :root{
   --bg:#161618;--bg2:#1b1b1e;--panel:#222226;--panel2:#2a2a2f;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
-  --ink:#ededf0;--text:#d4d4d8;--mute:#9b9ba4;--dim:#6e6e77;
+  --ink:#f0f0f3;--text:#dcdce1;--mute:#a8a8b1;--dim:#7c7c85;
   --physics:#6b95ff;--maths:#f7b042;--cs:#3fd69a;--good:#3fd69a;--bad:#ff6b7a;--xp:#ffd166;
   --c:var(--physics);--pad:max(4vw,16px);--r:14px;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
