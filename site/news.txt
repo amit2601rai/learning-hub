@@ -10,7 +10,6 @@
 https://rss.arxiv.org/rss/cs.DB                          arxiv-db     stream=cs  kind=paper  max=80   # arXiv cs.DB: new database papers
 https://rss.arxiv.org/rss/cs.DC                          arxiv-dc     stream=cs  kind=paper  max=80   # arXiv cs.DC: new distributed & parallel computing papers
 https://rss.arxiv.org/rss/cs.OS                          arxiv-os     stream=cs  kind=paper  max=40   # arXiv cs.OS: new operating systems papers
-https://queue.acm.org/rss/feeds/queuecontent.xml         acmqueue     stream=cs  kind=essay           # ACM Queue: practitioner articles from the ACM
 https://www.quantamagazine.org/computer-science/feed/    quanta-cs    stream=cs  kind=news            # Quanta Magazine: computer science
 https://www.allthingsdistributed.com/atom.xml               vogels       stream=cs  kind=launch          # Werner Vogels (All Things Distributed): AWS architecture and launches
 https://scottaaronson.blog/?feed=rss2                    aaronson     stream=cs  kind=essay           # Scott Aaronson (Shtetl-Optimized): complexity and quantum computing
