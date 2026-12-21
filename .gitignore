@@ -3,4 +3,5 @@ site/library.json
 site/notes/
 site/articles.json
 site/blogs.json
+site/news.json
 __pycache__/

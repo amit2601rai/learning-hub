@@ -47,10 +47,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .icon svg{width:20px;height:20px}
 .searchrow{padding:4px var(--pad) 8px;max-width:1320px;margin:0 auto}
 .searchrow input{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:11px 14px}
-.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px var(--pad) 8px;max-width:1320px;margin:0 auto;
+.hd .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px var(--pad) 8px;max-width:1320px;margin:0 auto;
   --ml:#000;--mr:#000;-webkit-mask-image:linear-gradient(90deg,var(--ml) 0,#000 22px,#000 calc(100% - 22px),var(--mr));mask-image:linear-gradient(90deg,var(--ml) 0,#000 22px,#000 calc(100% - 22px),var(--mr))}
-.row.fl{--ml:transparent}.row.fr{--mr:transparent}
-.row::-webkit-scrollbar{display:none}
+.hd .row.fl{--ml:transparent}.hd .row.fr{--mr:transparent}
+.hd .row::-webkit-scrollbar{display:none}
 .trk{flex:none;display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;color:var(--mute);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);min-height:40px;white-space:nowrap}
 .trk i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .trk:hover{color:var(--ink)}
@@ -156,6 +156,19 @@ h3.sec a{color:inherit}
 .tile span{font-size:12.5px;color:var(--dim)}
 .row .il{font-size:11.5px;font-weight:600;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:2px 8px}
 .row .ext{color:var(--dim);font-size:14px;flex:none;width:14px;text-align:center}
+.ilist.news{margin-bottom:18px}
+.nrow{display:grid;gap:4px;padding:12px 16px 13px;border-top:1px solid var(--line);color:var(--ink)}
+.nrow:first-child{border-top:0}.nrow:hover{background:var(--panel2)}
+.nrow .nt{font-size:15px;line-height:1.4;font-weight:500}
+.nrow.seen .nt{color:var(--mute)}
+.nrow .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin:0 7px 2px 0;vertical-align:middle}
+.nrow .nm{font-size:12.5px;line-height:1.6;color:var(--dim)}
+.nrow .nx{font-size:13.5px;line-height:1.5;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nk{display:inline-block;margin-right:7px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;padding:1px 7px;border-radius:999px;border:1px solid currentColor}
+.nk-paper{color:var(--acc)}.nk-news{color:var(--growth)}.nk-launch{color:var(--ai)}.nk-essay{color:var(--maths)}
+.ns{color:var(--c);font-weight:600;margin-right:7px}
+.kd .nn{font-style:normal;font-size:11px;font-weight:700;color:#111;background:var(--c,var(--acc));border-radius:999px;padding:1px 6px;line-height:1.4}
+.more{display:block;margin:0 auto 24px}
 .bl-about{color:var(--mute);font-size:14px;margin:-4px 0 14px;line-height:1.5}.bl-about a{color:color-mix(in srgb,var(--blogs) 75%,#fff);font-weight:600;white-space:nowrap}
 
 /* ---------- reader ---------- */
@@ -328,8 +341,8 @@ const SUBJ=LH.SUBJ, TOPICS=LH.TOPICS, TRACKS=Object.keys(SUBJ);
 const SHORT={physics:'Physics',space:'Space',maths:'Maths',cs:'CS',ai:'AI Research',growth:'Growth',blogs:'Blogs'};
 const ATR=Object.assign({},SUBJ,{growth:'Career & Growth'});   // article tracks: the video tracks + Career & Growth
 const LABEL={};for(const s in TOPICS)for(const[k,l]of TOPICS[s])LABEL[s+':'+k]=l;
-const VIEWS=['browse','talks','courses','modules','articles','blogs','continue','search','settings'];
-const KINDS=[['browse','Videos'],['talks','Talks'],['courses','Courses'],['modules','Modules'],['articles','Notes'],['blogs','Blogs']];
+const VIEWS=['browse','talks','courses','modules','articles','news','blogs','continue','search','settings'];
+const KINDS=[['browse','Videos'],['talks','Talks'],['courses','Courses'],['modules','Modules'],['articles','Notes'],['news','News'],['blogs','Blogs']];
 const STREAMS=['all','cs','maths','physics','space','ai','growth'];
 const SNAME={all:'Home',cs:'CS',maths:'Maths',physics:'Physics',space:'Space',ai:'AI Research',growth:'Growth'};
 const PAGE=60,STALE=3*3600e3;
@@ -343,6 +356,7 @@ const done=LS.get('lh.done',{});          // course -> [lesson indices opened]
 let hist=LS.get('lh.hist',[]);            // [{k:'c'|'v'|'a', id, at}] newest first
 const READ=LS.get('lh.read',{});          // article -> {y: scroll fraction, at}
 let ART=LS.get('lh.art',{at:0,articles:[]}),artLoaded=false;
+let NEWS=LS.get('lh.news',{at:0,sources:[],items:[]});   // papers, launches and research news from news.txt feeds
 let BLOG=LS.get('lh.blogs',{at:0,blogs:[],posts:[]});      // posts from blogs.txt feeds (open on the blog's site)
 let busy=false,shown=PAGE,loaded=!!lib.at,LESSONS=null,curCourse=null;
 
@@ -368,6 +382,7 @@ function route(){
   if(!VIEWS.includes(v))v='browse';
   if(v==='articles'&&s==='blogs')v='blogs',s=a,a=null;            // old #articles/blogs links
   if(v==='blogs')return{v,s:'all',a:/^[a-z0-9-]+$/.test(s||'')?s:null};
+  if(v==='news'){if(!NEWS_STREAMS.includes(s))s='all';return{v,s,a:NKIND[a]?a:null}}
   if(v==='modules'){if(!ATR[s])s='all',a=null;return{v,s,a:s!=='all'&&/^[a-z0-9-]+$/.test(a||'')?a:null}}
   if(v==='articles'){if(!ATR[s])s='all',a=null;return{v,s,a:s!=='all'&&/^[a-z0-9-]+$/.test(a||'')?a:null}}
   if(!SUBJ[s])s='all',a=null;
@@ -386,6 +401,9 @@ async function loadRemote(){
 async function loadBlogs(){
   try{const r=await fetch('blogs.json',{cache:'no-store'});if(r.ok){const b=await r.json();if(b&&Array.isArray(b.posts)){BLOG=b;LS.set('lh.blogs',b)}}}catch{}
 }
+async function loadNews(){
+  try{const r=await fetch('news.json',{cache:'no-store'});if(r.ok){const b=await r.json();if(b&&Array.isArray(b.items)){NEWS=b;LS.set('lh.news',b)}}}catch{}
+}
 async function loadArticles(){
   try{const r=await fetch('articles.json',{cache:'no-store'});if(r.ok){const a=await r.json();if(a&&Array.isArray(a.articles)){ART=a;LS.set('lh.art',a)}}}catch{}
   artLoaded=true;
@@ -393,7 +411,7 @@ async function loadArticles(){
 async function lessonsData(){if(LESSONS)return LESSONS;try{const r=await fetch('lessons.json',{cache:'no-cache'});LESSONS=r.ok?await r.json():{}}catch{LESSONS={}}return LESSONS}
 async function refresh(){
   if(busy)return;busy=true;$('refresh').disabled=true;$('refresh').textContent='Checking…';
-  try{await Promise.all([loadRemote(),loadArticles(),loadBlogs()]);LESSONS=null;render()}finally{busy=false;$('refresh').disabled=false;$('refresh').textContent='Check for updates'}
+  try{await Promise.all([loadRemote(),loadArticles(),loadBlogs(),loadNews()]);LESSONS=null;render()}finally{busy=false;$('refresh').disabled=false;$('refresh').textContent='Check for updates'}
 }
 
 // ---------- filtering ----------
@@ -438,6 +456,7 @@ function kindCount(k,s){
   if(k==='courses')return SUBJ[s]||s==='all'?lib.courses.filter(x=>inTrack(x,s)).length:0;
   if(k==='modules')return modsIn(s).length;
   if(k==='articles')return notesIn(s).length;
+  if(k==='news')return newsIn(s).length;
   if(k==='blogs')return s==='all'?BLOG.posts.length:0;
   return 0;
 }
@@ -454,7 +473,8 @@ function navRows(r,kindView){
   if(kindView){
     const st=r.v==='blogs'?'all':r.s;
     $('kinds').innerHTML=kindsFor(st).map(k=>{const c=kindCount(k,st),l=KINDS.find(x=>x[0]===k)[1];
-      return `<a class="kd" style="--c:var(--${st==='all'?'acc':st})" href="${k==='blogs'?'#blogs':href(k,st)}"${k===r.v?' aria-current="page"':''}>${l}${c?` <b>${n(c)}</b>`:''}</a>`}).join('');
+      const nn=k==='news'&&k!==r.v?newsNew(st):0;
+      return `<a class="kd" style="--c:var(--${st==='all'?'acc':st})" href="${k==='blogs'?'#blogs':href(k,st)}"${k===r.v?' aria-current="page"':''}>${l}${nn?` <i class="nn">${nn>99?'99+':nn}</i>`:c?` <b>${n(c)}</b>`:''}</a>`}).join('');
   }
   // keep the chosen stream and kind visible in their scrolling rows
   for(const [row,sel] of [['tracks','[aria-pressed=true]'],['kinds','[aria-current]']]){const el=$(row).querySelector(sel),R=$(row);
@@ -467,6 +487,7 @@ function render(){
   const nav=r.v;
   const kindView=KINDS.some(k=>k[0]===r.v);
   if(kindView){ui.s=r.v==='blogs'?'all':r.s;ui.k=r.v}
+  if(r.v!=='news')newsStream=null;
   if(r.v!=='read')navRows(r,kindView);else $('kinds').hidden=true;
   for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   const settings=r.v==='settings',search=r.v==='search',cont=r.v==='continue',read=r.v==='read';
@@ -480,6 +501,7 @@ function render(){
   if(r.v==='modules')return renderModules(r);
   if(r.v==='articles')return renderArticles(r);
   if(r.v==='blogs'){$('areas').hidden=true;return renderBlogs(r)}
+  if(r.v==='news')return renderNews(r);
 
   const q=query();
   const pool=r.v==='courses'?lib.courses:r.v==='browse'?lib.videos.filter(x=>!isTalk(x)):r.v==='talks'?lib.videos.filter(isTalk):[...lib.courses,...lib.videos];
@@ -592,6 +614,7 @@ function jumpTiles(){
     ['notes/01-computer-science-and-engineering/00-interactive-paths.html','cs','Interactive CS paths',ART.articles.filter(x=>x.k==='h'&&x.s==='cs'&&x.m).length,'modules live'],
     ['notes/03-physics/foundations/00-learning-path.html','physics','Foundations of Physics',ART.articles.filter(x=>x.k==='h'&&x.m&&x.a==='foundations').length,'modules'],
     ['notes/03-physics/classical-mechanics/00-learning-path.html','physics','Classical Mechanics path',ART.articles.filter(x=>x.k==='h'&&x.m&&(x.s==='physics'||x.s==='maths')).length,'modules'],
+    ['#news','ai','What’s new',NEWS.items.filter(x=>x.d>Date.now()-7*864e5).length,'items this week'],
     ['#blogs','blogs','Blogs',BLOG.posts.length,'posts'],
     ['#browse/cs/formal','cs','Formal Methods & TLA+',vids('cs','formal'),'videos'],
     ['#browse/cs/distributed','cs','Distributed Systems',vids('cs','distributed'),'videos'],
@@ -600,6 +623,50 @@ function jumpTiles(){
   ].filter(x=>x[3]>0);
   return t.length?`<h3 class="sec">Explore</h3><div class="jump">${t.map(([h,c,l,k,u])=>`<a class="tile" style="--c:var(--${c})" href="${h}"><b>${esc(l)}</b><span>${n(k)} ${u}</span></a>`).join('')}</div>`:'';
 }
+
+// ---------- news: papers, launches and research news (news.txt feeds) ----------
+const NEWS_STREAMS=['cs','maths','physics','space','ai'];
+const NKIND={paper:'Papers',news:'News',launch:'Launches',essay:'Essays'};
+const NKIND1={paper:'Paper',news:'News',launch:'Launch',essay:'Essay'};
+const nsrc=id=>NEWS.sources.find(x=>x.id===id)||{};
+const newsIn=s=>NEWS.items.filter(x=>s==='all'||nsrc(x.src).stream===s);
+const newsSeen=s=>(ui.newsSeen||{})[s]||Date.now()-3*864e5;
+const newsNew=s=>newsIn(s).filter(x=>x.d>newsSeen(s)&&!READ['n:'+x.u]).length;
+let newsShown=60,newsKey='',newsStream=null,newsBase=0;
+const nago=d=>{const m=(Date.now()-d)/6e4;return m<60?Math.max(1,Math.round(m))+'m ago':m<1440?Math.round(m/60)+'h ago':m<2880?'yesterday':fmtDate(d)};
+const dayLabel=d=>{const a=new Date(d),t=new Date(),y=new Date(Date.now()-864e5),same=(x,z)=>x.toDateString()===z.toDateString();
+  return same(a,t)?'Today':same(a,y)?'Yesterday':Date.now()-d<6*864e5?a.toLocaleDateString(undefined,{weekday:'long'}):Date.now()-d<14*864e5?'Last week':Date.now()-d<31*864e5?'Earlier this month':'Older'};
+function nrow(x,fresh,showStream){
+  const src=nsrc(x.src),seen=READ['n:'+x.u],st=src.stream;
+  return `<a class="nrow${seen?' seen':''}" style="--c:var(--${st||'acc'})" href="${esc(x.u)}" target="_blank" rel="noopener" data-news="${esc(x.u)}">
+    <span class="nt">${fresh&&!seen?'<i class="dot" aria-label="new"></i>':''}${esc(x.t)}</span>
+    <span class="nm"><em class="nk nk-${esc(src.kind||'news')}">${NKIND1[src.kind]||'News'}</em>${showStream&&st?`<span class="ns">${esc(SHORT[st]||st)}</span>`:''}${esc(src.name||x.src)}${x.a?' · '+esc(x.a):''} · ${nago(x.d)}</span>
+    ${x.s?`<span class="nx">${esc(x.s)}</span>`:''}</a>`;
+}
+function renderNews(r){
+  if(r.s!==newsStream){newsStream=r.s;newsBase=newsSeen(r.s)}   // “new” = newer than the previous visit to this stream's news
+  const all=newsIn(r.s),seen=newsBase;
+  const key=r.s+'/'+(r.a||'');if(key!==newsKey){newsKey=key;newsShown=60}
+  const kinds=Object.keys(NKIND).map(k=>[k,all.filter(x=>nsrc(x.src).kind===k).length]).filter(x=>x[1]);
+  $('areas').hidden=!kinds.length;
+  $('areas').innerHTML=`<a class="area" style="--c:var(--${r.s==='all'?'acc':r.s})" href="${href('news',r.s)}" aria-pressed="${!r.a}">All ${n(all.length)}</a>`+
+    kinds.map(([k,c])=>`<a class="area" style="--c:var(--${r.s==='all'?'acc':r.s})" href="#news/${r.s}/${k}" aria-pressed="${r.a===k}">${NKIND[k]} <span>${n(c)}</span></a>`).join('');
+  const list=r.a?all.filter(x=>nsrc(x.src).kind===r.a):all;
+  const fresh=list.filter(x=>x.d>seen&&!READ['n:'+x.u]).length;
+  $('crumb').innerHTML=`<h2>${r.s==='all'?'What’s new':esc(SUBJ[r.s])+' <em>›</em> News'}<span>${fresh?n(fresh)+' new · ':''}${n(list.length)} items</span></h2>`;
+  if(!list.length){$('v-list').innerHTML=empty('No news yet',NEWS.at?'Nothing from these sources in the last 60 days.':'News appears after the next build. Sources are listed in site/news.txt.');return}
+  const shownList=list.slice(0,newsShown);
+  const srcs=[...new Set(all.map(x=>x.src))].map(nsrc).filter(x=>x.id);
+  $('v-list').innerHTML=`<div class="awrap">${groupBy(shownList,x=>dayLabel(x.d)).map(([d,xs])=>`<h3 class="sec">${d}<span>${n(xs.length)}</span></h3><div class="ilist news">${xs.map(x=>nrow(x,x.d>seen,r.s==='all')).join('')}</div>`).join('')}
+    ${list.length>newsShown?`<button class="btn more" type="button" data-more-news>Show ${n(Math.min(60,list.length-newsShown))} more</button>`:''}
+    <p class="bl-about">Sources (${srcs.length}): ${srcs.map(x=>`<a href="${esc(x.home)}" target="_blank" rel="noopener" title="${esc(x.about)}">${esc(x.name)}</a>`).join(' · ')}. Updated ${NEWS.at?nago(NEWS.at):'—'}; edit <code>site/news.txt</code> to change sources.</p></div>`;
+  // everything listed now counts as seen next time
+  ui.newsSeen=Object.assign({},ui.newsSeen,{[r.s]:Date.now()});saveUI();
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-news]');if(a){READ['n:'+a.dataset.news]={y:1,at:Date.now()};LS.set('lh.read',READ);a.classList.add('seen');const d=a.querySelector('.dot');if(d)d.remove();return}
+  if(e.target.closest('[data-more-news]')){newsShown+=60;render()}
+});
 
 // ---------- blogs (external posts from blogs.txt feeds) ----------
 const fmtDate=d=>d?new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
@@ -829,8 +896,8 @@ function closeDlg(){$('player').innerHTML='';$('d-lessons').innerHTML='';curCour
 
 // ---------- events ----------
 const rowEdges=el=>{el.classList.toggle('fl',el.scrollLeft>2);el.classList.toggle('fr',el.scrollLeft+el.clientWidth<el.scrollWidth-2)};
-const allEdges=()=>document.querySelectorAll('.row').forEach(rowEdges);
-document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('row'))rowEdges(e.target)},true);
+const allEdges=()=>document.querySelectorAll('.hd .row').forEach(rowEdges);
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('row')&&e.target.closest('.hd'))rowEdges(e.target)},true);
 addEventListener('resize',allEdges);
 new MutationObserver(()=>requestAnimationFrame(allEdges)).observe(document.querySelector('.hd'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 const toTop=()=>{if(scrollY>0)scrollTo({top:0})};
@@ -857,7 +924,7 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
 addEventListener('hashchange',()=>{if($('dlg').open){$('player').innerHTML='';$('d-lessons').innerHTML='';curCourse=null;$('dlg').close()}shown=PAGE;const rv=route().v;if(rv!=='read')toTop();render();if(rv==='search')setTimeout(()=>$('q').focus(),50)});
 
 // On open (and whenever you come back to the app): load GitHub's latest build.
-async function sync(){await Promise.all([loadRemote(),loadArticles(),loadBlogs()]);render()}
+async function sync(){await Promise.all([loadRemote(),loadArticles(),loadBlogs(),loadNews()]);render()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lib.at>STALE)sync()});
 if(!location.hash&&ui.last)history.replaceState(null,'',ui.last);
 render();

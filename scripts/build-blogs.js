@@ -44,7 +44,8 @@ function parseFeed(xml) {
     const d = Date.parse(decode(ds)) || 0;
     const by = atom ? (b.match(/<author[\s>][\s\S]*?<\/author>/gi) || []).map(a => decode(tag(a, 'name')))
       : [...(b.match(/<dc:creator[\s>][\s\S]*?<\/dc:creator>/gi) || []), ...(b.match(/<author[\s>][\s\S]*?<\/author>/gi) || [])].map(a => decode(a));
-    return { t, u: (u || '').replace(/^http:\/\//, 'https://'), d, by };
+    const sum = decode(tag(b, 'description') || tag(b, 'summary') || tag(b, 'content') || tag(b, 'content:encoded')).slice(0, 600);
+    return { t, u: (u || '').replace(/^http:\/\//, 'https://'), d, by, s: sum };
   }).filter(x => x.t && x.u);
   return { title: decode(tag(head, 'title')), home: atom ? altLink(head) : decode(tag(head, 'link')), items, total: +decode(tag(head, 'openSearch:totalResults')) || 0 };
 }
