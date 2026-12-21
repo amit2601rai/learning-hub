@@ -11,8 +11,8 @@ https://rss.arxiv.org/rss/cs.DB                          arxiv-db     stream=cs 
 https://rss.arxiv.org/rss/cs.DC                          arxiv-dc     stream=cs  kind=paper  max=80   # arXiv cs.DC: new distributed & parallel computing papers
 https://rss.arxiv.org/rss/cs.OS                          arxiv-os     stream=cs  kind=paper  max=40   # arXiv cs.OS: new operating systems papers
 https://queue.acm.org/rss/feeds/queuecontent.xml         acmqueue     stream=cs  kind=essay           # ACM Queue: practitioner articles from the ACM
-https://cacm.acm.org/feed/                               cacm         stream=cs  kind=news            # Communications of the ACM: news and research highlights
 https://www.quantamagazine.org/computer-science/feed/    quanta-cs    stream=cs  kind=news            # Quanta Magazine: computer science
+https://www.allthingsdistributed.com/atom.xml               vogels       stream=cs  kind=launch          # Werner Vogels (All Things Distributed): AWS architecture and launches
 https://scottaaronson.blog/?feed=rss2                    aaronson     stream=cs  kind=essay           # Scott Aaronson (Shtetl-Optimized): complexity and quantum computing
 
 # ---- Mathematics ----
@@ -24,9 +24,8 @@ https://gilkalai.wordpress.com/feed/                     kalai        stream=mat
 # ---- Physics ----
 https://feeds.aps.org/rss/recent/physics.xml             aps          stream=physics kind=news        # Physics (APS): research highlights from the Physical Review journals
 https://www.quantamagazine.org/physics/feed/             quanta-phys  stream=physics kind=news        # Quanta Magazine: physics
-https://home.cern/api/news/news/feed.rss                 cern         stream=physics kind=news        # CERN: news from the particle physics lab
-https://www.symmetrymagazine.org/feed                    symmetry     stream=physics kind=news        # Symmetry (Fermilab/SLAC): particle physics magazine
-https://www.nature.com/nphys.rss                         nphys        stream=physics kind=paper       # Nature Physics: new papers
+
+https://physicsworld.com/feed/                           physicsworld stream=physics kind=news        # Physics World (IOP Publishing): physics news and research
 
 # ---- Space ----
 https://www.nasa.gov/news-release/feed/                  nasa         stream=space kind=launch        # NASA: news releases, missions and launches
@@ -40,6 +39,8 @@ https://deepmind.google/blog/rss.xml                     deepmind     stream=ai 
 https://openai.com/news/rss.xml                          openai       stream=ai kind=launch           # OpenAI: research and product launches
 https://research.google/blog/rss/                        google-res   stream=ai kind=news             # Google Research blog
 https://huggingface.co/blog/feed.xml                     hf           stream=ai kind=launch           # Hugging Face: open models and tools
+https://jack-clark.net/feed/                             importai     stream=ai kind=essay            # Import AI (Jack Clark): weekly digest of notable AI research
 https://bair.berkeley.edu/blog/feed.xml                  bair         stream=ai kind=essay            # Berkeley AI Research blog
 https://rss.arxiv.org/rss/cs.CL                          arxiv-cl     stream=ai kind=paper max=60     # arXiv cs.CL: new language-model papers
 https://rss.arxiv.org/rss/cs.LG                          arxiv-lg     stream=ai kind=paper max=60     # arXiv cs.LG: new machine-learning papers
+
