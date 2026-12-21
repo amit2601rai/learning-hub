@@ -48,6 +48,8 @@ jobs:
         run: node scripts/build-articles.js vault
       - name: Build blogs (feeds in site/blogs.txt)
         run: node scripts/build-blogs.js
+      - name: Build news (feeds in site/news.txt)
+        run: node scripts/build-news.js
       - name: Remove the vault checkout
         if: always()
         run: rm -rf vault

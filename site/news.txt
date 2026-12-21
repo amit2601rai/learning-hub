@@ -1,0 +1,45 @@
+# News: new papers, launches and research news, shown under each stream → News.
+# One feed per line:  <feed URL>  <short id>  stream=<cs|maths|physics|space|ai>  [kind=paper|news|launch|essay]  [max=N]  # Name: about
+#   kind   labels items (default news); arXiv feeds are papers.
+#   max    keeps at most N items from this source (default 60), so busy feeds can't drown quiet ones.
+# RSS 2.0 and Atom both work. Items older than 60 days drop out; a feed that fails keeps its last items.
+# Only primary or editorially reviewed sources: journals and preprint servers, labs and agencies,
+# and science magazines with professional editors. Edit on GitHub; the site rebuilds.
+
+# ---- Computer science: databases, distributed systems, systems research ----
+https://rss.arxiv.org/rss/cs.DB                          arxiv-db     stream=cs  kind=paper  max=80   # arXiv cs.DB: new database papers
+https://rss.arxiv.org/rss/cs.DC                          arxiv-dc     stream=cs  kind=paper  max=80   # arXiv cs.DC: new distributed & parallel computing papers
+https://rss.arxiv.org/rss/cs.OS                          arxiv-os     stream=cs  kind=paper  max=40   # arXiv cs.OS: new operating systems papers
+https://queue.acm.org/rss/feeds/queuecontent.xml         acmqueue     stream=cs  kind=essay           # ACM Queue: practitioner articles from the ACM
+https://cacm.acm.org/feed/                               cacm         stream=cs  kind=news            # Communications of the ACM: news and research highlights
+https://www.quantamagazine.org/computer-science/feed/    quanta-cs    stream=cs  kind=news            # Quanta Magazine: computer science
+https://scottaaronson.blog/?feed=rss2                    aaronson     stream=cs  kind=essay           # Scott Aaronson (Shtetl-Optimized): complexity and quantum computing
+
+# ---- Mathematics ----
+https://www.quantamagazine.org/mathematics/feed/         quanta-math  stream=maths kind=news          # Quanta Magazine: mathematics
+https://terrytao.wordpress.com/feed/                     tao          stream=maths kind=essay         # Terence Tao: research and expository mathematics
+https://rss.arxiv.org/rss/math.HO                        arxiv-ho     stream=maths kind=paper max=30  # arXiv math.HO: history and overview papers
+https://gilkalai.wordpress.com/feed/                     kalai        stream=maths kind=essay         # Gil Kalai (Combinatorics and more): combinatorics news
+
+# ---- Physics ----
+https://feeds.aps.org/rss/recent/physics.xml             aps          stream=physics kind=news        # Physics (APS): research highlights from the Physical Review journals
+https://www.quantamagazine.org/physics/feed/             quanta-phys  stream=physics kind=news        # Quanta Magazine: physics
+https://home.cern/api/news/news/feed.rss                 cern         stream=physics kind=news        # CERN: news from the particle physics lab
+https://www.symmetrymagazine.org/feed                    symmetry     stream=physics kind=news        # Symmetry (Fermilab/SLAC): particle physics magazine
+https://www.nature.com/nphys.rss                         nphys        stream=physics kind=paper       # Nature Physics: new papers
+
+# ---- Space ----
+https://www.nasa.gov/news-release/feed/                  nasa         stream=space kind=launch        # NASA: news releases, missions and launches
+https://www.esa.int/rssfeed/Our_Activities/Space_Science esa          stream=space kind=news          # ESA: space science
+https://www.eso.org/public/news/feed/                    eso          stream=space kind=news          # ESO: European Southern Observatory press releases
+https://spacenews.com/feed/                              spacenews    stream=space kind=launch        # SpaceNews: the space industry and launches
+https://rss.arxiv.org/rss/astro-ph.EP                    arxiv-ep     stream=space kind=paper max=40  # arXiv astro-ph.EP: planets and exoplanets
+
+# ---- AI research ----
+https://deepmind.google/blog/rss.xml                     deepmind     stream=ai kind=launch           # Google DeepMind: research and model launches
+https://openai.com/news/rss.xml                          openai       stream=ai kind=launch           # OpenAI: research and product launches
+https://research.google/blog/rss/                        google-res   stream=ai kind=news             # Google Research blog
+https://huggingface.co/blog/feed.xml                     hf           stream=ai kind=launch           # Hugging Face: open models and tools
+https://bair.berkeley.edu/blog/feed.xml                  bair         stream=ai kind=essay            # Berkeley AI Research blog
+https://rss.arxiv.org/rss/cs.CL                          arxiv-cl     stream=ai kind=paper max=60     # arXiv cs.CL: new language-model papers
+https://rss.arxiv.org/rss/cs.LG                          arxiv-lg     stream=ai kind=paper max=60     # arXiv cs.LG: new machine-learning papers
