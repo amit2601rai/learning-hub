@@ -312,7 +312,7 @@
         const box = h('div', { class: 'ans' });
         const ins = wants.map((_, i) => {
           const w = h('div', { class: 'row', style: 'margin:6px 0' });
-          if (labels[i]) w.append(h('span', { style: 'min-width:9em;color:var(--mute);font-size:14px' }, labels[i]));
+          if (labels[i]) w.append(h('span', { style: 'min-width:9em;color:var(--mute);font-size:14px' }, labels[i].replace(/<(?!\/?(?:sub|sup|em|i|b|code|strong)\b)/g, '&lt;')));
           const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'answer', 'aria-label': labels[i] || 'Answer' });
           w.append(inp); if (units[i]) w.append(h('span', { class: 'unit' }, units[i]));
           box.append(w); return inp;
