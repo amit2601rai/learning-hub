@@ -1,1 +1,1 @@
-d9ef54a Classical Mechanics: deeper sections, 79 diagrams, 96 multi-part problems
+6e8b964 Classical Mechanics: first-principles stories with diagrams
