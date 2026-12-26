@@ -183,3 +183,18 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 .prob.mcq.answered .ex{display:block}
 .psum{margin:6px 0 18px;color:var(--mute);font-size:14px}
 .ph span{display:none}
+
+/* static diagrams and multi-part problems */
+.fig{margin:18px 0;padding:14px 14px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
+.fig>svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.fig>svg text{font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg2);stroke-width:3px;stroke-linejoin:round}
+.fig figcaption{font-size:14px;line-height:1.55;color:var(--mute);margin:10px auto 0;max-width:640px}
+.fig figcaption b{color:var(--ink);font-weight:600}
+.prob .parts{margin:10px 0 4px;padding-left:24px}
+.prob .parts li{margin:6px 0;padding-left:4px}
+.prob .parts li::marker{color:var(--mute);font-weight:600}
+.prob .ans .row{flex-wrap:nowrap}.prob .ans .row input{flex:1 1 60px;min-width:0;max-width:220px}
+.prob .fig{background:var(--bg)}
+.prob .fig>svg text{stroke:var(--bg)}
+main pre{overflow-x:auto;max-width:100%;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);-webkit-overflow-scrolling:touch}
+main pre code{display:block;width:max-content;min-width:100%;background:none;padding:0;font-size:13px;line-height:1.6;white-space:pre}
