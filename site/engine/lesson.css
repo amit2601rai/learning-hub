@@ -22,7 +22,7 @@ li{margin:4px 0}
 strong{color:var(--ink)}
 code{font:14px var(--mono);background:var(--panel2);padding:2px 6px;border-radius:6px}
 .katex{font-size:1.06em}
-.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:10px 0}
+.katex-display{position:relative;overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:10px 0}
 
 /* top bar */
 .lbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px var(--pad);padding-top:max(10px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -198,3 +198,4 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 .prob .fig>svg text{stroke:var(--bg)}
 main pre{overflow-x:auto;max-width:100%;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);-webkit-overflow-scrolling:touch}
 main pre code{display:block;width:max-content;min-width:100%;background:none;padding:0;font-size:13px;line-height:1.6;white-space:pre}
+main :not(pre)>code{overflow-wrap:anywhere}
