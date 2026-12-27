@@ -1,1 +1,1 @@
-826261a AI Research modules, stage 3: language models
+d152ed7 AI Research modules, stage 4: generative models and reinforcement learning
