@@ -614,6 +614,7 @@ function jumpTiles(){
     ['notes/01-computer-science-and-engineering/00-interactive-paths.html','cs','Interactive CS paths',ART.articles.filter(x=>x.k==='h'&&x.s==='cs'&&x.m).length,'modules live'],
     ['notes/03-physics/foundations/00-learning-path.html','physics','Foundations of Physics',ART.articles.filter(x=>x.k==='h'&&x.m&&x.a==='foundations').length,'modules'],
     ['notes/03-physics/classical-mechanics/00-learning-path.html','physics','Classical Mechanics path',ART.articles.filter(x=>x.k==='h'&&x.m&&(x.s==='physics'||x.s==='maths')).length,'modules'],
+    ['notes/06-ai-research/00-learning-path.html','ai','AI Research path',ART.articles.filter(x=>x.k==='h'&&x.m&&x.s==='ai').length,'modules'],
     ['#news','ai','What’s new',NEWS.items.filter(x=>x.d>Date.now()-7*864e5).length,'items this week'],
     ['#blogs','blogs','Blogs',BLOG.posts.length,'posts'],
     ['#browse/cs/formal','cs','Formal Methods & TLA+',vids('cs','formal'),'videos'],
@@ -695,7 +696,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-post]');i
 
 
 // ---------- interactive modules: learning paths and courses ----------
-const CS_PATH={cf:['Computer Foundations','Bits to processors, the memory hierarchy, the OS and the network stack.'],da:['Data Structures & Algorithms','Complexity and recursion through graphs, dynamic programming and number theory.'],ds:['Distributed Systems','Time, impossibility results, replication, consensus, transactions and TLA+.'],db:['Database Internals','Indexes, storage engines, logging, isolation, query plans and recovery.'],sd:['System Design','Building blocks, design problems and how real systems implement them.'],ld:['Concurrency & Low-Level Design','Object design, races, locks, pools, lock-free structures and case studies.'],pl:['Programming Languages: C++, Go & Java','Ownership, schedulers, memory models and garbage collectors.']};
+const CS_PATH={cf:['Computer Foundations','Bits to processors, the memory hierarchy, the OS and the network stack.'],da:['Data Structures & Algorithms','Complexity and recursion through graphs, dynamic programming and number theory.'],ds:['Distributed Systems','Time, impossibility results, replication, consensus, transactions and TLA+.'],db:['Database Internals','Indexes, storage engines, logging, isolation, query plans and recovery.'],sd:['System Design','Building blocks, design problems and how real systems implement them.'],ld:['Concurrency & Low-Level Design','Object design, races, locks, pools, lock-free structures and case studies.'],pl:['Programming Languages: C++, Go & Java','Ownership, schedulers, memory models and garbage collectors.'],'ai-research':['AI Research from first principles','Backpropagation and information theory through transformers, scaling laws, diffusion, RL and interpretability.']};
 const CS_ORDER=['cf','da','ds','db','sd','ld','pl'];
 function modGroup(x){
   if(x.s!=='cs')return x.a;
@@ -712,7 +713,7 @@ function modGroups(s){
   const gs=groupBy(xs,modGroup).map(([g,ys])=>{
     const mods=ys.filter(y=>y.m).sort((a,b)=>modKey(a)<modKey(b)?-1:1),map=ys.find(y=>!y.m);
     const st=lessonState().mods||{},done=mods.filter(y=>(st[y.m]||{}).mastered).length,started=mods.filter(y=>(st[y.m]||{}).xp).length;
-    const [title,blurb]=s==='cs'&&CS_PATH[g]?CS_PATH[g]:[ys[0].al,''];
+    const [title,blurb]=(s==='cs'||s==='ai')&&CS_PATH[g]?CS_PATH[g]:[ys[0].al,''];
     return{g,title,blurb,mods,map,done,started};
   });
   if(s==='cs')gs.sort((a,b)=>CS_ORDER.indexOf(a.g)-CS_ORDER.indexOf(b.g));

@@ -2,7 +2,7 @@
 :root{
   --bg:#161618;--bg2:#1b1b1e;--panel:#222226;--panel2:#2a2a2f;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
   --ink:#f0f0f3;--text:#dcdce1;--mute:#a8a8b1;--dim:#7c7c85;
-  --physics:#6b95ff;--maths:#f7b042;--cs:#3fd69a;--good:#3fd69a;--bad:#ff6b7a;--xp:#ffd166;
+  --physics:#6b95ff;--maths:#f7b042;--cs:#3fd69a;--ai:#ff6fae;--good:#3fd69a;--bad:#ff6b7a;--xp:#ffd166;
   --c:var(--physics);--pad:max(4vw,16px);--r:14px;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
@@ -199,3 +199,11 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 main pre{overflow-x:auto;max-width:100%;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);-webkit-overflow-scrolling:touch}
 main pre code{display:block;width:max-content;min-width:100%;background:none;padding:0;font-size:13px;line-height:1.6;white-space:pre}
 main :not(pre)>code{overflow-wrap:anywhere}
+
+/* Wide tables scroll inside their own box */
+.tw{position:relative;overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
+.tw table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;line-height:1.5}
+.tw th,.tw td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tw th{color:var(--ink);background:var(--panel)}
+.tw tr:last-child td{border-bottom:0}
+.steps+.row{margin-bottom:18px}
