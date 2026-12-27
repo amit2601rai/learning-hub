@@ -1,1 +1,1 @@
-df0f176 AI Research modules, stage 1: the mathematics
+25a4a0e AI Research modules, stage 2: why deep learning works
