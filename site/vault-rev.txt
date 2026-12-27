@@ -1,1 +1,1 @@
-d152ed7 AI Research modules, stage 4: generative models and reinforcement learning
+7ed0318 AI Research modules, stage 5: the science of models
