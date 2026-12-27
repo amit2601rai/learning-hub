@@ -143,3 +143,36 @@ PATHS = [
   ('06-java-collections', 'Java: collections, generics & modern Java', ['pl05'], 3, 'HashMap internals and resizing, generics variance, streams and records.', ['java/part-01-core-language-features', 'java/part-02-object-oriented-programming', 'java/part-03-generics-and-type-system', 'java/part-04-collections-framework', 'java/part-05-modern-java-features', 'java/part-08-ordering-and-sorting-patterns']),
  ]),
 ]
+
+# ---------------------------------------------------------------- AI Research (its own track, same machinery)
+AI = '06-ai-research/'
+AI_PATHS = [
+ dict(id='ai', short='AI', title='AI Research from first principles', track='ai', area='ai-research', areaLabel='AI Research from first principles',
+      dir=AI, map='00-learning-path.html',
+      lede='The mathematics, theory and science behind foundation models: why they work, what is still unexplained, and how new results are found. Not a course on using AI.',
+      stages={1: ['The mathematics', 'Gradients through a trillion weights, information, high-dimensional geometry and optimisation.'],
+              2: ['Why deep learning works', 'Generalisation beyond the classical bounds, and how signals survive a hundred layers.'],
+              3: ['Language models', 'The transformer derived piece by piece, positions and long context, scaling laws and training across thousands of chips.'],
+              4: ['Generative models & reinforcement learning', 'The ELBO, diffusion and flows, policy gradients, and training from preferences and verifiable rewards.'],
+              5: ['The science of models', 'In-context learning, circuits and superposition, measuring and overseeing models, and doing research yourself.']},
+      mods=[
+  ('01-matrix-calculus-backprop', 'Matrix calculus & backpropagation', ['m09', 'm11'], 1, 'Trace blame through a live graph, race forward against reverse mode, and train a network whose gradients you derived.', ['AR-101']),
+  ('02-information-likelihood', 'Probability, likelihood & information', ['m01', 'm06'], 1, 'Turn surprise into bits, see why training a model is compressing data, and why the direction of a KL divergence matters.', ['AR-105']),
+  ('03-high-dimensions-svd', 'High dimensions, the SVD & random matrices', ['m10', 'ai02'], 1, 'Watch angles collapse to 90° in high dimensions, cut a matrix down to its rank, and tell signal from noise by its spectrum.', ['AR-102', 'AR-103']),
+  ('04-optimisation', 'Optimisation: from gradient descent to Adam & Muon', ['ai01', 'ai03'], 1, 'Race optimisers down a ravine, find the edge of stability, and derive what each term of Adam repairs.', ['AR-104', 'AR-503']),
+  ('05-generalisation', 'Generalisation: why big networks don’t overfit', ['ai03', 'ai04'], 2, 'Fit pure noise, then push past the interpolation peak and watch the test error fall a second time.', ['AR-201', 'AR-202', 'AR-203', 'AR-204']),
+  ('06-signal-propagation', 'Signal propagation, infinite width & μP', ['ai01', 'ai03'], 2, 'Send a signal through a hundred layers, find the edge of chaos, and see why learning rates can be tuned on a small model.', ['AR-301', 'AR-302', 'AR-303', 'AR-304']),
+  ('07-transformer', 'The transformer, derived', ['ai01', 'ai06'], 3, 'Build attention from a soft dictionary lookup, drive the softmax by hand, and count every parameter and every operation.', ['AR-401']),
+  ('08-tokens-positions-context', 'Tokens, positions & long context', ['ai07', 'm03'], 3, 'Run byte-pair merges, turn rotary clocks, and find out what a KV cache really costs.', ['AR-402', 'AR-403', 'AR-405']),
+  ('09-scaling-laws', 'Scaling laws & the science of pretraining', ['ai02', 'ai04', 'ai07'], 3, 'Spend a compute budget on size or data, derive the optimal split, and see how extrapolation goes wrong.', ['AR-501', 'AR-502']),
+  ('10-training-at-scale', 'Training at scale: parallelism, precision & experts', ['ai07', 'ai09'], 3, 'Cut a model across thousands of chips along three axes, balance the messages, and route tokens to experts.', ['AR-404', 'AR-504', 'AR-505']),
+  ('11-latent-variables', 'Latent variables, the ELBO & energy models', ['ai02'], 4, 'Squeeze a lower bound against a likelihood nobody can compute, and see what a VAE trades away.', ['AR-601', 'AR-604']),
+  ('12-diffusion-flows', 'Diffusion, score matching & flow matching', ['ai11', 'm15'], 4, 'Dissolve a shape into noise, then run time backwards with nothing but a score field.', ['AR-106', 'AR-107', 'AR-602', 'AR-603']),
+  ('13-reinforcement-learning', 'Reinforcement learning: Bellman to PPO', ['ai02', 'ai04'], 4, 'Watch values spread through a maze, prove that they must converge, and tame the variance of a policy gradient.', ['AR-701', 'AR-702']),
+  ('14-preferences-reasoning', 'Learning from preferences & rewards: RLHF, DPO, GRPO', ['ai07', 'ai13'], 4, 'Derive DPO from a tilted distribution, over-optimise a flawed reward, and train on answers that can be checked.', ['AR-703', 'AR-704']),
+  ('15-in-context-learning', 'What transformers can compute: in-context learning', ['ai07', 'ai09'], 5, 'Assemble an induction head by hand, compare it with Bayes and with gradient descent, and find what one pass can’t do.', ['AR-305', 'AR-705']),
+  ('16-interpretability', 'Interpretability: circuits, superposition & sparse autoencoders', ['ai03', 'ai07'], 5, 'Pack five features into two dimensions, take them apart again, and test a claim by patching activations.', ['AR-801', 'AR-802']),
+  ('17-evaluation-alignment', 'The science of evaluation & alignment', ['ai14', 'ai16'], 5, 'Put honest error bars on a benchmark, break a metric by optimising it, and ask how weak judges can check strong models.', ['AR-803', 'AR-804']),
+  ('18-research-capstone', 'Doing research: a language model from scratch', ['ai07', 'ai09'], 5, 'Train a small language model in your browser, run a fair ablation with seeds, and write one sharp claim.', ['AR-901', 'AR-902', 'AR-903']),
+ ]),
+]

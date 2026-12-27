@@ -1,20 +1,20 @@
 # Regenerate the CS learning-path registry and map pages: python3 scripts/cs-plan/gen.py ../knowledge-vault
 import json, os, re, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from plan import PATHS, CS
+from plan import PATHS, CS, AI_PATHS
 VAULT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../../knowledge-vault')) + '/'
 LH = os.path.join(HERE, '../../site/engine/lesson.js')
 
 # ------------------------------------------------ registry for lesson.js
 mods, paths = [], {}
-for P in PATHS:
-    pre = P.get('prefix', '')
-    paths[P['id']] = dict(title=P['title'], short=P['short'], kind='cs', map=P['dir'] + P['map'], stages={str(k): v for k, v in P['stages'].items()})
+for P in PATHS + AI_PATHS:
+    pre, kind = P.get('prefix', ''), P.get('track', 'cs')
+    paths[P['id']] = dict(title=P['title'], short=P['short'], kind=kind, map=P['dir'] + P['map'], stages={str(k): v for k, v in P['stages'].items()})
     for i, (slug, t, req, st, x, src) in enumerate(P['mods'], 1):
         mid = f"{P['id']}{i:02d}"
         path = P['dir'] + pre + slug + '.html'
         ready = os.path.exists(VAULT + path)
-        mods.append(dict(id=mid, n=i, kind='cs', course=P['short'], t=t, path=path, pre=req, stage=st, ready=ready, x=x, pth=P['id']))
+        mods.append(dict(id=mid, n=i, kind=kind, course=P['short'], t=t, path=path, pre=req, stage=st, ready=ready, x=x, pth=P['id']))
 # the existing TLA+ module joins the distributed-systems path
 mods.append(dict(id='tla1', n=15, kind='cs', course='DS', t='Specifying & model-checking protocols with TLA+', path=CS + 'formal-methods/tla-plus.html', pre=['ds09'], stage=4, ready=True,
                  x='Write specs, play the scheduler and run a model checker in the browser.', pth='ds'))
@@ -36,7 +36,7 @@ TPL = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}: learning path</title>
-<meta name="lh-track" content="cs">
+<meta name="lh-track" content="{track}">
 <meta name="lh-area-id" content="{area}">
 <meta name="lh-area" content="{areaLabel}">
 <meta name="lh-group" content="Interactive modules">
@@ -46,27 +46,31 @@ TPL = '''<!DOCTYPE html>
 </head>
 <body>
 <main>
-<div class="kicker">CS · Interactive path · {short}</div>
+<div class="kicker">{kick}</div>
 <h1>{title}: learning path</h1>
 <p class="lede">{lede}</p>
 <div id="lh-map" data-path="{id}"></div>
 <div class="box tool"><span class="bt">How each module works</span>
 <p style="margin:0">A real-world puzzle → first-principles explanations you reveal step by step → simulations you drive (inject failures, pick interleavings, tune parameters) → precise definitions, invariants and proofs, with the cases where they break → how production systems apply it → one problem set that runs from basic concept checks to advanced multi-step problems, with hints and full worked solutions. Modules marked ⏳ are planned; each card says what you'll get to play with. Progress is saved on this device.</p></div>
-<div class="box used"><span class="bt">Built from your notes</span>
+<div class="box used"><span class="bt">{srct}</span>
 <p style="margin:0">{srcs}</p></div>
 </main>
 </body>
 </html>
 '''
-for P in PATHS:
+for P in PATHS + AI_PATHS:
+    ai = P.get('track') == 'ai'
     n = len([m for m in mods if m['pth'] == P['id']])
     srcs = sorted({x for m in P['mods'] for x in m[5]})
-    desc = f"Interactive learning path for {P['title']}: {n} modules with simulations and problem sets, built from the {P['areaLabel']} articles."
+    desc = f"Interactive learning path for {P['title']}: {n} modules with simulations and problem sets, " + ('from matrix calculus to alignment research.' if ai else f"built from the {P['areaLabel']} articles.")
     out = TPL.format(title=html.escape(P['title']), area=P['area'], areaLabel=P['areaLabel'], desc=html.escape(desc), short=P['short'], lede=html.escape(P['lede']), id=P['id'],
-                     srcs='Each module draws on these articles: ' + ', '.join(html.escape(s.split('/')[-1].replace('-', ' ')) for s in srcs) + '.')
+                     track=P.get('track', 'cs'), kick='AI Research · Interactive path' if ai else f"CS · Interactive path · {P['short']}",
+                     srct='Matches your roadmap' if ai else 'Built from your notes',
+                     srcs=f'The modules cover the AI Research track of the roadmap ({srcs[0]} to {srcs[-1]}). Each one names its courses at the top and links the original papers at the end. Stage 1 assumes linear algebra and multivariable calculus: Maths 9 to 11.' if ai else 'Each module draws on these articles: ' + ', '.join(html.escape(s.split('/')[-1].replace('-', ' ')) for s in srcs) + '.')
     f = VAULT + P['dir'] + P['map']; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w').write(out)
 
 # ------------------------------------------------ overview of all CS paths
+cs_mods = [m for m in mods if m['kind'] == 'cs']
 ov = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -76,7 +80,7 @@ ov = f'''<!DOCTYPE html>
 <meta name="lh-track" content="cs">
 <meta name="lh-area-id" content="interactive">
 <meta name="lh-area" content="Interactive paths">
-<meta name="description" content="Every computer-science article series turned into an interactive learning path: {len(PATHS)} paths and {len(mods)} modules covering foundations, algorithms, databases, distributed systems, system design, concurrency and languages.">
+<meta name="description" content="Every computer-science article series turned into an interactive learning path: {len(PATHS)} paths and {len(cs_mods)} modules covering foundations, algorithms, databases, distributed systems, system design, concurrency and languages.">
 <link rel="stylesheet" href="{{{{ROOT}}}}engine/lesson.css">
 <script src="{{{{ROOT}}}}engine/lesson.js"></script>
 </head>
@@ -84,7 +88,7 @@ ov = f'''<!DOCTYPE html>
 <main>
 <div class="kicker">CS · Interactive</div>
 <h1>Interactive computer science</h1>
-<p class="lede">Your notes, rebuilt as {len(mods)} hands-on modules in {len(PATHS)} paths. Each path follows one article series; prerequisites cross between paths where one idea builds on another.</p>
+<p class="lede">Your notes, rebuilt as {len(cs_mods)} hands-on modules in {len(PATHS)} paths. Each path follows one article series; prerequisites cross between paths where one idea builds on another.</p>
 <div id="lh-paths" data-paths="{",".join(p["id"] for p in PATHS)}"></div>
 <div class="box tool"><span class="bt">Suggested order</span>
 <p style="margin:0">Start with Computer Foundations and the first DSA stage. Database Internals and Distributed Systems build on both, System Design draws on everything, and Concurrency & LLD and Languages can be taken in parallel once you've done the caches module.</p></div>
@@ -95,7 +99,7 @@ ov = f'''<!DOCTYPE html>
 open(VAULT + CS + '00-interactive-paths.html', 'w').write(ov)
 print(len(PATHS), 'paths', len(mods), 'modules,', sum(m['ready'] for m in mods), 'ready')
 # sanity: prerequisites exist and point backwards in no cycle
-ids = {m['id'] for m in mods}
+ids = {m['id'] for m in mods} | {f'm{i:02d}' for i in range(1, 21)}   # maths modules live in lesson.js
 for m in mods:
     for p in m['pre']:
         assert p in ids, (m['id'], p)

@@ -26,7 +26,7 @@ const TRACK_OF = {
   '02-mathematics': 'maths',
   '03-physics': 'physics',
   '04-career-and-personal-growth': 'growth',
-  '05-ai': 'ai', '05-ai-research': 'ai', 'ai': 'ai', 'ai-research': 'ai', 'space': 'space',
+  '06-ai-research': 'ai', '05-ai': 'ai', '05-ai-research': 'ai', 'ai': 'ai', 'ai-research': 'ai', 'space': 'space',
 };
 const TRACKS = new Set(['physics', 'space', 'maths', 'cs', 'ai', 'growth']);
 
