@@ -1,1 +1,1 @@
-25a4a0e AI Research modules, stage 2: why deep learning works
+826261a AI Research modules, stage 3: language models
