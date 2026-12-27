@@ -110,6 +110,7 @@ PATHS = [
   ('17-relational-scale', 'Real systems: InnoDB, PostgreSQL, Aurora, Vitess & CockroachDB', ['db06', 'ds09'], 4, 'Compare MVCC implementations, storage-compute separation, sharding proxies and distributed SQL.', ['tech-deep-dives/innodb', 'tech-deep-dives/postgresql', 'tech-deep-dives/aurora', 'tech-deep-dives/vitess', 'tech-deep-dives/cockroach-db', 'tech-deep-dives/berkeley-db']),
   ('18-analytics-search', 'Real systems: analytics, search & big data', ['sd08', 'db04'], 4, 'Columnar scans in ClickHouse and Pinot, Elasticsearch scoring, MapReduce/Spark/Flink jobs, GFS and Hudi.', ['tech-deep-dives/click-house', 'tech-deep-dives/pinot', 'tech-deep-dives/elastic-search', 'tech-deep-dives/spark', 'tech-deep-dives/flink', 'tech-deep-dives/mapreduce', 'tech-deep-dives/gfs', 'tech-deep-dives/hudi']),
   ('19-coordination-systems', 'Real systems: ZooKeeper, etcd & Consul', ['ds11'], 4, 'Recipes for locks, leader election and service discovery on a coordination service.', ['tech-deep-dives/zookeeper', 'tech-deep-dives/consul-etcd']),
+  ('20-scaling-case-studies', 'Case studies: ten systems at their breaking point', ['sd17', 'sd15', 'ds14'], 4, 'OpenAI, Figma, Slack, Shopify, Discord, Stripe, Spotify and GitHub: what saturated first, what they changed and what got harder.', ['scaling-reads', 'scaling-writes']),
  ]),
  dict(id='ld', short='LLD', title='Concurrency & Low-Level Design', area='low-level-design', areaLabel='Low Level Design',
       dir=CS+'low-level-design/interactive/', map='00-learning-path.html',
