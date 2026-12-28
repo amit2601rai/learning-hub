@@ -62,6 +62,9 @@ That's all. **Optional API key:** adding a `YT_API_KEY` repository secret switch
 - `scripts/build-library.js` — the builder the Action runs (`YT_API_KEY=… node scripts/build-library.js` locally)
 - `ios/` — native SwiftUI version (see `ios/README.md`)
 
+## Videos
+Videos is one entry in the sidebar and one tab on each subject page. It holds three sections, **Courses · Lectures · Talks**, with counts for the chosen topic; the topic stays chosen when you switch. Each section keeps its address (`#courses`, `#browse`, `#talks`, e.g. `#talks/cs/databases`), and `#videos` opens the one you used last.
+
 ## My learning
 The top of the sidebar (Home, To-do, Favourites, Continue, Progress) is about your own study, all built from `site/engine/me.js` and `site/index.html`:
 
