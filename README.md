@@ -63,9 +63,10 @@ That's all. **Optional API key:** adding a `YT_API_KEY` repository secret switch
 - `ios/` — native SwiftUI version (see `ios/README.md`)
 
 ## My learning
-The "My learning" chip next to Home (`#me`) has four tabs, all built from `site/engine/me.js` and `site/index.html`:
+The top of the sidebar (Home, To-do, Favourites, Continue, Progress) is about your own study, all built from `site/engine/me.js` and `site/index.html`:
 
-- **Overview**: study time over the last 14 days, where you left off, due tasks, the next module of each path you've started, and progress by subject.
+- **Home** (`#home`): tasks due today, what you were in the middle of, the next module of each path you've started, and new lectures.
+- **Progress** (`#me`): study time over the last 14 days, totals, learning paths, progress by subject and what you finished recently.
 - **To-do**: tasks with an optional date. A task linked to a module, note or course ticks itself off when you finish that item. Tasks due today also show on Home.
 - **Favourites**: anything starred in a list, in a note, in the player or on a module page. The title and link are kept even after the item leaves the news or video list.
 - **Continue**: what you were reading and watching.
@@ -75,4 +76,6 @@ A module is completed at 80% of its questions, or with "mark as completed" above
 Everything is in the browser's localStorage (`lh.*` keys), so it doesn't sync between devices. Settings → Your learning data saves a backup file and merges one back in. The date and merge rules are tested by `scripts/me-selftest.js`.
 
 ## Navigation
-Navigation is by stream first (Home, CS, Maths, Physics, Space, AI Research, Growth), then by kind of content within the stream: Videos (track → area) · Talks · Courses · Modules · Notes (area → folder, with reading progress) · News (new papers, launches and research news from the trusted feeds in `site/news.txt`, rebuilt every 3 hours, with a "new since last visit" badge) · Blogs (Home only) · Search (videos, courses and articles). Links like `#browse/cs/databases` open straight into an area. Each build writes a coverage report (items per area, share in "Other") to the Action's summary page.
+The sidebar holds every destination: your own pages, the subjects (Computer Science, Maths, Physics, Space, AI Research, Career & Growth) and the library across all subjects (Modules, Notes, Courses, Videos, News, Blogs). From 1000px wide it is always visible; below that it is a drawer behind the menu button.
+
+A page has one bar and at most one row of tabs. A subject's tabs are the kinds of content it has, and it reopens on the tab you used last. Topics (and news kinds, and kinds of favourites) are a single picker rather than a row of chips. Notes, learning paths and note folders replace the menu button with a back arrow, which returns to the page you came from, at the same scroll position. News comes from the trusted feeds in `site/news.txt`, rebuilt every 3 hours; a dot marks items newer than your last visit. Links like `#browse/cs/databases` open straight into an area. Each build writes a coverage report (items per area, share in "Other") to the Action's summary page.
