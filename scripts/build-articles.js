@@ -203,7 +203,10 @@ function lesson(rel, vault, list) {
   }
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
   const g = meta('lh-group');
-  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, ...(STAGE[meta('lh-module')] ? { sn: STAGE[meta('lh-module')][0], st: STAGE[meta('lh-module')][1] } : {}), t, s, a, al: ent(al), ...(g ? { g } : {}), w: (text.match(/\S+/g) || []).length, x: ent(meta('description')) };
+  // the module's own table of contents, for the app's Contents view and for search
+  const sc = [...html.matchAll(/<section class="part" id="([\w-]+)"(?:[^>]*?data-short="([^"]*)")?[^>]*>([\s\S]*?)(?=<section class="part"|<\/main>)/g)].map(m => [m[1], ent(m[2] || ((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(m[3]) || [])[1] || m[1]).replace(/<[^>]+>/g, ''))]);
+  if (sc.some(x => x[0] === 'problems')) { const i = sc.findIndex(x => x[0] === 'mastery'); if (i >= 0) sc.splice(i, 1); }
+  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, ...(STAGE[meta('lh-module')] ? { sn: STAGE[meta('lh-module')][0], st: STAGE[meta('lh-module')][1] } : {}), t, s, a, al: ent(al), ...(g ? { g } : {}), w: (text.match(/\S+/g) || []).length, x: ent(meta('description')), ...(sc.length ? { sc } : {}) };
 }
 
 function build(vault, { list = false } = {}) {

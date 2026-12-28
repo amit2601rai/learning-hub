@@ -249,23 +249,69 @@
     if (!grp) { const seg = decodeURIComponent(location.pathname).split('/notes/')[1]; if (seg && track !== 'cs') grp = (seg.split('/')[1] || '').toLowerCase(); }
     const back = ROOT + 'index.html#modules/' + track + (grp ? '/' + grp : '');
     const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}"><b>${me && me.pth !== 'cm' && PATHS[me.pth] ? (track === 'ai' ? 'AI Research' : PATHS[me.pth].title) : meta('lh-area').replace(/^MA-\d+ · /, '') || 'Modules'}</b></a><span class="sp"></span>
-      ${MOD && byId[MOD] ? `<a class="pathlink" href="${mapOf(byId[MOD])}">Path</a>` : ''}<i class="lprog"></i>`);
+      <i class="lprog"></i>`);
     document.body.prepend(bar);
     paintXP();
     addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - innerHeight; $('.lprog').style.width = (max > 0 ? 100 * scrollY / max : 0) + '%'; }, { passive: true });
-    // section rail
-    const parts = $$('section.part[id]');
-    if (parts.length && !$('.toc')) {
-      const toc = h('nav', { class: 'toc', 'aria-label': 'Sections' }, parts.map(p => `<a href="#${p.id}" data-p="${p.id}">${p.dataset.short || p.querySelector('h2')?.textContent || p.id}</a>`).join(''));
-      (parts[0].before ? parts[0] : document.body).before(toc);
-      const io = new IntersectionObserver(es => es.forEach(e => {
-        if (!e.isIntersecting) return;
-        const a = toc.querySelector(`[data-p="${e.target.id}"]`); if (a) a.classList.add('done');
-        if (MOD) { const m = ms(MOD); m.seen = m.seen || {}; if (!m.seen[e.target.id]) { m.seen[e.target.id] = 1; save(); } }
-      }), { rootMargin: '0px 0px -70% 0px' });
-      parts.forEach(p => io.observe(p));
-      if (MOD && S.mods[MOD] && S.mods[MOD].seen) for (const id in S.mods[MOD].seen) toc.querySelector(`[data-p="${id}"]`)?.classList.add('done');
-    }
+    contents();
+  }
+
+  // ---------------------------------------------------------------- contents: a side panel on wide screens, a sheet on phones
+  const plain = el => { const c = el.cloneNode(true); $$('.katex-mathml,button', c).forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+  function contents() {
+    const parts = $$('section.part[id]'); if (!parts.length || $('.toc')) return;
+    const me = MOD && byId[MOD], seen = () => (MOD && S.mods[MOD] && S.mods[MOD].seen) || {};
+    // headings and simulations inside a section become its sub-entries
+    const subs = parts.map((p, n) => p.id === 'problems' ? [] : $$('h3, .sim .st > b', p).filter(x => !x.closest('.prob,.quiz,details')).map((x, k) => {
+      const sim = !x.matches('h3'), el = sim ? x.closest('.sim') : x; if (!el.id) el.id = `${p.id}-${k + 1}`; el.style.scrollMarginTop = '76px';
+      return { id: el.id, el, t: plain(x), sim };
+    }));
+    const name = p => p.dataset.short || plain(p.querySelector('h2') || p);
+    const rows = parts.map((p, i) => `<li data-i="${i}"><div class="tr"><a href="#${p.id}"><i>${i + 1}</i><span>${name(p)}</span></a>${subs[i].length ? `<button type="button" class="tx" aria-expanded="false" aria-label="Show what’s in ${name(p).replace(/"/g, '')}"></button>` : ''}</div>${subs[i].length ? `<ul>${subs[i].map(s => `<li><a href="#${s.id}"${s.sim ? ' class="sm"' : ''}>${s.t}</a></li>`).join('')}</ul>` : ''}</li>`).join('');
+    const L = me ? COURSE.filter(x => x.pth === me.pth && x.ready) : [], k = L.indexOf(me), pv = L[k - 1], nx = me && L[k + 1];
+    const mod = m => `<li><a href="${ROOT}notes/${m.path}"${m === me ? ' aria-current="page"' : ''}><i>${statusOf(m) === 'mastered' ? '✓' : m.pth === 'cm' ? (m.kind === 'maths' ? 'M' : 'P') + m.n : m.n}</i><span>${m.t}</span></a></li>`;
+    const side = h('aside', { class: 'toc', id: 'toc', 'aria-label': 'Contents' }, `<div class="th"><b>Contents</b><button type="button" class="tc" aria-label="Close contents"></button></div>
+      <p class="tp"><span></span><i><u></u></i></p><ol class="ts">${rows}</ol>
+      ${me ? `<details class="tm"><summary>All ${L.length} modules in ${PATHS[me.pth].title}</summary><ol>${L.map(mod).join('')}</ol></details><a class="tl" href="${mapOf(me)}">Learning path</a>` : ''}`);
+    const back = h('div', { class: 'tb' }), btn = h('button', { type: 'button', class: 'tbtn', 'aria-controls': 'toc', 'aria-expanded': 'false' }, '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"/></svg><span></span>');
+    $('.lbar').append(btn); document.body.append(back, side); document.body.classList.add('has-toc');
+    const wide = matchMedia('(min-width:1180px)'), li = $$('.ts>li', side);
+    let cur = -1, sub = '', hid = false; try { hid = localStorage.getItem('lh.toc') === '0'; } catch {}
+    const shown = () => wide.matches ? !hid : document.body.classList.contains('toc-open');
+    const paintBtn = () => { document.body.classList.toggle('toc-hid', hid); btn.setAttribute('aria-expanded', shown()); side.inert = !shown(); $('span', btn).textContent = `${cur + 1} / ${parts.length}`; btn.setAttribute('aria-label', `Contents, section ${cur + 1} of ${parts.length}`); };
+    const open = on => {
+      if (wide.matches) { hid = !on; try { localStorage.setItem('lh.toc', on ? '1' : '0'); } catch {} paintBtn(); return; }
+      document.body.classList.toggle('toc-open', on); paintBtn();
+      if (on) { li[cur] && li[cur].scrollIntoView({ block: 'center' }); $('.tc', side).focus({ preventScroll: true }); } else btn.focus({ preventScroll: true });
+    };
+    btn.onclick = () => open(!shown()); back.onclick = () => open(false); $('.tc', side).onclick = () => open(false);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !wide.matches && shown()) open(false); });
+    wide.addEventListener('change', () => { document.body.classList.remove('toc-open'); paintBtn(); });
+    side.addEventListener('click', e => {
+      const x = e.target.closest('.tx'); if (x) { const l = x.closest('li'), on = l.classList.toggle('op'); x.setAttribute('aria-expanded', on); return; }
+      if (e.target.closest('.ts a') && !wide.matches) { document.body.classList.remove('toc-open'); paintBtn(); }
+    });
+    const marks = () => { const s = seen(), d = parts.filter(p => s[p.id]).length; li.forEach((l, i) => l.classList.toggle('done', !!s[parts[i].id] && i !== cur)); $('.tp span', side).textContent = `${d} of ${parts.length} sections opened`; $('.tp u', side).style.width = 100 * d / parts.length + '%'; };
+    const spy = () => {
+      let c = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * 0.3) c = i; });
+      if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) c = parts.length - 1;
+      let s = ''; for (const x of subs[c]) if (x.el.getBoundingClientRect().top < innerHeight * 0.3) s = x.id;
+      if (c !== cur) {
+        if (li[cur]) { li[cur].classList.remove('on'); $('a', li[cur]).removeAttribute('aria-current'); }
+        cur = c; li[c].classList.add('on'); $('a', li[c]).setAttribute('aria-current', 'true');
+        if (wide.matches) { const a = li[c].offsetTop; if (a < side.scrollTop + 90 || a > side.scrollTop + side.clientHeight - 120) side.scrollTop = a - side.clientHeight / 3; }
+        if (MOD && scrollY > 200) { const m = ms(MOD); m.seen = m.seen || {}; m.seen[parts[c].id] = 1; m.at = parts[c].id; save(); }
+        marks(); paintBtn();
+      }
+      if (s !== sub) { sub = s; $$('ul a', side).forEach(a => a.classList.toggle('on', a.hash === '#' + s)); }
+    };
+    // come back to where you stopped
+    const at = MOD && S.mods[MOD] && S.mods[MOD].at, ai = parts.findIndex(p => p.id === at);
+    if (ai > 0 && !location.hash && !S.mods[MOD].mastered) { const m = $('.meta') || $('.lede'); if (m) m.after(h('p', { class: 'resume' }, `<a href="#${at}">Continue at ${ai + 1} · ${name(parts[ai])}</a>`)); }
+    let tick = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; spy(); }); }, { passive: true });
+    spy(); marks(); paintBtn();
+    // previous and next module at the end of the page
+    if (pv || nx) $('main').append(h('nav', { class: 'pn', 'aria-label': 'Previous and next module' }, [[pv, 'Previous'], [nx, 'Next']].map(([m, w]) => m ? `<a class="${w.toLowerCase()}" href="${ROOT}notes/${m.path}"><small>${w} · ${label(m)}</small><b>${m.t}</b></a>` : '<span></span>').join('')));
   }
 
   // ---------------------------------------------------------------- step-by-step derivations
