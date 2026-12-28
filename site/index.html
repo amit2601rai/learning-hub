@@ -1181,14 +1181,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-post]');i
 
 
 // ---------- interactive modules: learning paths and courses ----------
-const CS_PATH={cf:['Computer Foundations','Bits to processors, the memory hierarchy, the OS and the network stack.'],da:['Data Structures & Algorithms','Complexity and recursion through graphs, dynamic programming and number theory.'],ds:['Distributed Systems','Time, impossibility results, replication, consensus, transactions and TLA+.'],db:['Database Internals','Indexes, storage engines, logging, isolation, query plans and recovery.'],sd:['System Design','Building blocks, design problems and how real systems implement them.'],ld:['Concurrency & Low-Level Design','Object design, races, locks, pools, lock-free structures and case studies.'],pl:['Programming Languages: C++, Go & Java','Ownership, schedulers, memory models and garbage collectors.'],'ai-research':['AI Research from first principles','Backpropagation and information theory through transformers, scaling laws, diffusion, RL and interpretability.']};
-const CS_ORDER=['cf','da','ds','db','sd','ld','pl'];
+const CS_PATH={cf:['Computer Foundations','Bits to processors, the memory hierarchy, the OS and the network stack.'],da:['Data Structures & Algorithms','Complexity and recursion through graphs, dynamic programming and number theory.'],ds:['Distributed Systems','Time, impossibility results, replication, consensus, transactions and TLA+.'],db:['Database Internals','Indexes, storage engines, logging, isolation and recovery, down to latches, version chains, optimisers and vectorised execution.'],sd:['System Design','Building blocks, design problems and how real systems implement them.'],dp:['Data Processing','Batch engines, lake tables, event time, state, exactly-once results and incremental views.'],ld:['Concurrency & Low-Level Design','Object design, races, locks, pools, lock-free structures and case studies.'],pl:['Programming Languages: C++, Go & Java','Ownership, schedulers, memory models and garbage collectors.'],'ai-research':['AI Research from first principles','Backpropagation and information theory through transformers, scaling laws, diffusion, RL and interpretability.']};
+const CS_ORDER=['cf','da','ds','db','sd','dp','ld','pl'];
 function modGroup(x){
   if(x.s!=='cs')return x.a;
   if(x.m){const p=x.m.replace(/\d+$/,'');return p==='tla'?'ds':p}
   const f=x.f;
   if(/00-interactive-paths/.test(f))return'overview';
-  if(/databases-path/.test(f))return'db';if(/distributed-systems-path/.test(f))return'ds';if(/system-design-path/.test(f))return'sd';
+  if(/databases-path/.test(f))return'db';if(/data-processing-path/.test(f))return'dp';if(/distributed-systems-path/.test(f))return'ds';if(/system-design-path/.test(f))return'sd';
   if(/core-concepts/.test(f))return'cf';if(/ds-and-algo/.test(f))return'da';if(/low-level-design/.test(f))return'ld';if(/programming-languages/.test(f))return'pl';
   return'other';
 }
