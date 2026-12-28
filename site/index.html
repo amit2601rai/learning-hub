@@ -509,6 +509,7 @@ function route(){
   if(v==='latest')v='browse';
   if(v==='videos')v=vidIn(SUBJ[s]?s:'all');                        // #videos opens the section you used last
   if(v==='continue')v='me',s='continue';                           // old #continue links
+  if(v==='me'&&a==='courses')a='videos';                           // old #me/favourites/courses links
   if(v==='me'){const tab=TABS.some(t=>t[0]===s)?s:'overview';return{v,s:'all',tab,a:tab==='favourites'&&FKIND[a]?a:null}}
   if(!VIEWS.includes(v))v='home';
   if(v==='home'||v==='settings')return{v,s:'all',a:null};
@@ -778,7 +779,7 @@ function renderContinue(){
 }
 
 // ---------- my learning: overview, to-do, favourites, continue ----------
-const FKIND={modules:'Modules',notes:'Notes',courses:'Courses',videos:'Videos',posts:'Posts & news'};
+const FKIND={modules:'Modules',notes:'Notes',videos:'Videos',posts:'Posts & news'};
 const TRK=['cs','maths','physics','ai'];
 const artOf=id=>ART.articles.find(x=>x.id===id);
 // What gets stored with a favourite or a task, so it still has a name when the item has left the library.
@@ -883,15 +884,20 @@ function todayStrip(){
 }
 
 // ---------- favourites ----------
-const favKind=f=>f.k==='a'?(artOf(f.id)||{}).k==='h'||/^notes\//.test(f.u||'')?'modules':'notes':f.k==='c'?'courses':f.k==='v'?'videos':'posts';
+const favKind=f=>f.k==='a'?(artOf(f.id)||{}).k==='h'||/^notes\//.test(f.u||'')?'modules':'notes':f.k==='c'||f.k==='v'?'videos':'posts';
+// courses first, then single videos; a course that has left the library stays as a plain row
+function favVideos(xs,R){
+  const C=f=>lib.courses.find(c=>c.id===f.id),gone=xs.filter(f=>f.k==='c'&&!C(f)),cs=xs.filter(f=>f.k==='c'&&C(f)),vs=xs.filter(f=>f.k==='v');
+  return(cs.length+vs.length?`<div class="grid" style="margin:8px 0 ${gone.length?18:38}px">${cs.map(f=>card(C(f),true,R)).join('')}${vs.map(f=>card(lib.videos.find(v=>v.id===f.id)||savedVideo(f.id),false,R)).join('')}</div>`:'')+
+    (gone.length?`<div class="ilist awrap">${gone.map(anyRow).join('')}</div>`:'');
+}
 function renderFavs(r){
   const all=ME.favs(),by=Object.keys(FKIND).map(k=>[k,all.filter(f=>favKind(f)===k)]).filter(x=>x[1].length),one=r.a&&by.some(x=>x[0]===r.a)?r.a:null;
   head('Favourites',{sum:all.length?`${n(all.length)} saved`:'',pick:by.length>1?picker('Show',[['#me/favourites','Everything',all.length],...by.map(([k,xs])=>['#me/favourites/'+k,FKIND[k],xs.length,LOOK.cat(k==='posts'?'blogs':k)])],'#me/favourites'+(one?'/'+one:'')):''});
   if(!all.length){$('v-list').innerHTML=empty('No favourites yet','Tap the star on any module, note, course, video or post and it’s kept here, even after it has left the news or the video list.');return}
   const R={s:'all',a:null};
   $('v-list').innerHTML=by.filter(x=>!one||x[0]===one).map(([k,xs])=>sec(k==='posts'?'blogs':k,FKIND[k],xs.length)+
-    (k==='videos'?`<div class="grid" style="margin:8px 0 38px">${xs.map(f=>card(lib.videos.find(v=>v.id===f.id)||savedVideo(f.id),false,R)).join('')}</div>`
-    :k==='courses'&&xs.every(f=>lib.courses.some(c=>c.id===f.id))?`<div class="grid" style="margin:8px 0 38px">${xs.map(f=>card(lib.courses.find(c=>c.id===f.id),true,R)).join('')}</div>`
+    (k==='videos'?favVideos(xs,R)
     :`<div class="ilist awrap">${xs.map(anyRow).join('')}</div>`)).join('');
 }
 
