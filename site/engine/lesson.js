@@ -182,10 +182,22 @@
     2: ['Heat and electricity', 'Temperature, entropy, charge and fields: the quantities beyond mechanics.'],
     3: ['Atoms and the whole map', 'How we learned matter is atomic, and how all of physics fits together.'] } };
   /* PHYSICS-FOUNDATIONS:END */
+  /* FURTHER-PATHS:BEGIN (maths and physics beyond classical mechanics) */
+  const FURTHER_MODS = [...[{"id": "mx01", "n": 1, "kind": "maths", "course": "MA-203", "t": "Probability: conditioning, expectation & the great distributions", "path": "02-mathematics/ma-203-probability/01-probability.html", "pre": ["m06", "m07"], "stage": 1, "ready": true, "x": "Flip a coin ten thousand times, see what a positive medical test really means, and watch the binomial turn into the Poisson law.", "pth": "mx"}, {"id": "mx02", "n": 2, "kind": "maths", "course": "MA-203", "t": "The bell curve, random walks & diffusion", "path": "02-mathematics/ma-203-probability/02-bell-curve-diffusion.html", "pre": ["mx01", "m12"], "stage": 1, "ready": true, "x": "Add up dice until any shape becomes a bell, release 600 random walkers, and meet the averages that never settle.", "pth": "mx"}, {"id": "mx03", "n": 3, "kind": "maths", "course": "MA-112", "t": "Partial differential equations: heat, waves & Laplace", "path": "02-mathematics/ma-112-methods-2/01-pdes.html", "pre": ["m11", "m14", "m20"], "stage": 2, "ready": true, "x": "Melt a temperature profile, pluck a string, let a plate relax, and check Kelvin’s age of the Earth.", "pth": "mx"}], ...[{"id": "px01", "n": 1, "kind": "physics", "course": "PH-202", "t": "Electric fields, Gauss’s law & potential", "path": "03-physics/electromagnetism/01-electrostatics.html", "pre": ["p03", "m14"], "stage": 1, "ready": true, "x": "Drag charges and draw their field lines, look inside a charged ball, and hold a charge above a metal mirror.", "pth": "px"}, {"id": "px02", "n": 2, "kind": "physics", "course": "PH-202", "t": "Magnetism, induction & Maxwell’s equations: light", "path": "03-physics/electromagnetism/02-maxwell-light.html", "pre": ["px01", "m13", "mx03"], "stage": 1, "ready": true, "x": "Send a charge through crossed fields, turn a generator, and solve Maxwell’s equations live as a pulse hits glass.", "pth": "px"}, {"id": "px03", "n": 3, "kind": "physics", "course": "PH-501", "t": "Special relativity: space, time & E = mc²", "path": "03-physics/relativity/01-special-relativity.html", "pre": ["px02", "p04"], "stage": 2, "ready": true, "x": "Race two light clocks, send birthday messages between twins, and push an electron toward the speed of light.", "pth": "px"}]];
+  const FURTHER_PATHS = {
+    mx: { title: 'Further Mathematics', short: 'Further Maths', map: '02-mathematics/ma-203-probability/00-learning-path.html', stages: {
+      1: ['Chance', 'Reasoning with uncertainty, and why sums of random things always look alike.'],
+      2: ['Shapes that change', 'The three equations behind heat, waves and equilibrium.'] } },
+    px: { title: 'Fields & Relativity', short: 'Fields', map: '03-physics/electromagnetism/00-learning-path.html', stages: {
+      1: ['Electromagnetism', 'From the force between two charges to light.'],
+      2: ['Spacetime', 'What follows if light has the same speed for everybody.'] } },
+  };
+  /* FURTHER-PATHS:END */
   COURSE.forEach(m => { m.pth = 'cm'; });
   COURSE.push(...CS_MODS);
   COURSE.push(...PF_MODS);
-  const PATHS = { cm: { title: 'Classical Mechanics', short: '', map: PH + '00-learning-path.html', stages: STAGES }, ...CS_PATHS, pf: PF_PATH };
+  COURSE.push(...FURTHER_MODS);
+  const PATHS = { cm: { title: 'Classical Mechanics', short: '', map: PH + '00-learning-path.html', stages: STAGES }, ...CS_PATHS, pf: PF_PATH, ...FURTHER_PATHS };
   const byId = Object.fromEntries(COURSE.map(m => [m.id, m]));
   const label = m => m.pth === 'cm' ? `${m.kind === 'maths' ? 'Maths' : 'Physics'} ${m.n}` : `${PATHS[m.pth].short} ${m.n}`;
   const mapOf = m => `${ROOT}notes/${PATHS[(m && m.pth) || 'cm'].map}`;
