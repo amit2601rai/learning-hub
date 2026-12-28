@@ -47,7 +47,7 @@ window.LOOK = (() => {
     'ai/1': 'ai/math', 'ai/2': 'ai/foundations', 'ai/3': 'ai/llm', 'ai/4': 'ai/generative', 'ai/5': 'ai/interp' };
   const svg = i => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[i] || ''}</svg>`;
   // cat('cs/databases') -> {c: 'var(--h-teal)', i: '<svg…>'}; an unknown category looks like its subject
-  const cat = key => { const e = C[SAME[key] || key] || C[String(key).split('/')[0]] || ['blue', 'notes']; return { c: `var(--h-${e[0]})`, i: svg(e[1]), known: !!C[SAME[key] || key] }; };
+  const cat = key => { const e = C[SAME[key] || key] || C[String(key).split('/')[0]] || ['blue', 'notes']; return { c: `var(--h-${e[0]})`, i: svg(e[1]), known: !!C[SAME[key] || key], key: SAME[key] || key }; };
   // the category of a module, from its id, subject, folder and stage in the path (AI Research is one path in five stages)
   const module = (id, s, area, stage) => (s === 'cs' && id ? 'cs/' + id.replace(/\d+$/, '') : s === 'ai' ? 'ai/' + (stage || [4, 6, 10, 14, 99].findIndex(n => +String(id).replace(/\D/g, '') <= n) + 1) : s + '/' + area);
 
