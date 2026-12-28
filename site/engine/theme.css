@@ -1,0 +1,22 @@
+/* Colours for the app and every module page.
+   Twelve soft hues of nearly equal lightness (OKLCH L≈.77, C≈.10), so no category shouts louder than another and all of
+   them read at 7:1 or better on the page. The greys stop short of black and white to keep glare down.
+   Which category gets which hue: engine/look.js. Tone and text size: html[data-tone], html[data-size], set there too. */
+:root{
+  --bg:#19191b;--bg2:#1f1f22;--panel:#26262a;--panel2:#2f2f34;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
+  --ink:#e8e8ea;--text:#d2d2d7;--mute:#acacb3;--dim:#8d8d95;--pri:#4b5d99;
+  --h-coral:#eb958e;--h-orange:#e7a77c;--h-amber:#e0c07b;--h-lime:#b6cb85;--h-green:#81caa0;--h-teal:#77c8c3;
+  --h-cyan:#75c5dc;--h-blue:#85a9ec;--h-indigo:#a19fe4;--h-violet:#c09ce1;--h-pink:#e599c4;--h-rose:#eb91a2;
+  --cs:var(--h-green);--maths:var(--h-amber);--physics:var(--h-blue);--space:var(--h-violet);--ai:var(--h-pink);--growth:var(--h-cyan);--blogs:var(--h-orange);
+  --acc:var(--h-blue);--all:var(--acc);--good:var(--h-green);--bad:var(--h-coral);--xp:var(--h-amber);
+  --fs:1;
+}
+/* Warm: brown-greys and less blue light, for the evening */
+html[data-tone=warm]{
+  --bg:#1c1916;--bg2:#231f1b;--panel:#2b2621;--panel2:#352f29;--line:rgba(255,236,210,.08);--line2:rgba(255,236,210,.15);
+  --ink:#ebe3d7;--text:#d8cfc2;--mute:#b8ad9e;--dim:#978c7d;--pri:#6d5637;
+  --h-coral:#e79a88;--h-orange:#e4a878;--h-amber:#dfbd78;--h-lime:#bcc584;--h-green:#97c297;--h-teal:#92c0af;
+  --h-cyan:#96bdc0;--h-blue:#a3aecb;--h-indigo:#b5a8c6;--h-violet:#c7a5c6;--h-pink:#e0a0b1;--h-rose:#e69798;
+}
+html[data-size="1"]{--fs:1.1}
+html[data-size="2"]{--fs:1.22}

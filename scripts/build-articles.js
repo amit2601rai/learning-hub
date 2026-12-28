@@ -159,6 +159,30 @@ function snippet(body) {
 
 // Interactive lessons (.html): published as-is, with {{ROOT}} pointing back at the site root so they
 // can load the shared engine (site/engine/). Metadata comes from <title> and <meta name="lh-…"> tags.
+// Diagrams were drawn in brighter colours than the app now uses. Markup gets the theme's variables, so diagrams follow the
+// warm tone too; scripts (canvas simulations) get the same soft colours as fixed values.
+const SOFT = { '3fd69a': 'green', '6f9bff': 'blue', '6b95ff': 'blue', '6ea8fe': 'blue', 'f7b042': 'amber', 'ffd166': 'amber', 'ff6b7a': 'coral', 'ff6b6b': 'coral', 'c98bff': 'violet', '4cc9e6': 'cyan', '66d9ef': 'cyan', 'ff6fae': 'pink', 'ff9f5a': 'orange' };
+const HUE = Object.fromEntries([...fs.readFileSync(path.join(SITE, 'engine', 'theme.css'), 'utf8').split('html[data-tone=warm]')[0].matchAll(/--h-(\w+):#([0-9a-f]{6})/g)].map(m => [m[1], m[2]]));
+const RGB = Object.fromEntries(Object.entries(SOFT).map(([h, n]) => [[0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(','), [0, 2, 4].map(i => parseInt(HUE[n].slice(i, i + 2), 16)).join(',')]));
+function soften(html) {
+  const rgb = s => s.replace(/rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,/g, (all, r, g, b) => (RGB[[r, g, b].join(',')] ? `rgba(${RGB[[r, g, b].join(',')]},` : all));
+  return html.split(/(<script[\s\S]*?<\/script>)/i).map((part, i) => rgb(i % 2
+    ? part.replace(/#([0-9a-f]{6})\b/gi, (all, h) => { h = h.toLowerCase(); return SOFT[h] ? '#' + HUE[SOFT[h]] : h === '1b1b1d' ? '#1f1f22' : all; })
+    : part.replace(/#([0-9a-f]{6})\b/gi, (all, h) => { h = h.toLowerCase(); return SOFT[h] ? `var(--h-${SOFT[h]})` : h === '1b1b1d' ? 'var(--bg2)' : all; }))).join('');
+}
+// module id -> [stage number, stage name], from the learning paths declared in the lesson engine
+const STAGE = (() => {
+  const src = fs.readFileSync(path.join(SITE, 'engine', 'lesson.js'), 'utf8'), out = {};
+  const paths = JSON.parse(/const CS_PATHS = (\{.*\});/.exec(src)[1]);
+  const names = Object.fromEntries(Object.entries(paths).map(([k, p]) => [k, p.stages || {}]));
+  for (const m of src.matchAll(/\{"id": "([a-z]+)(\d+)".*?"stage": (\d+)/g)) { const s = (names[m[1] === 'tla' ? 'ds' : m[1]] || {})[m[3]]; if (s) out[m[1] + m[2]] = [+m[3], s[0]]; }
+  // classical mechanics and foundations of physics are declared in the engine's own shorthand
+  const titles = b => Object.fromEntries([...b.matchAll(/^\s*(\d): \['([^']+)'/gm)].map(m => [m[1], m[2]]));
+  const cm = titles(src.slice(src.indexOf('const STAGES = {'), src.indexOf('/* PHYSICS-FOUNDATIONS:BEGIN'))), pf = titles(src.slice(src.indexOf('const PF_PATH')));
+  for (const m of src.matchAll(/M\('(p\d+)'.*\], (\d), true\)/g)) out[m[1]] = [+m[2], cm[m[2]]];
+  for (const m of src.matchAll(/\['(pf\d+)', \d+, .*?\], (\d), /g)) out[m[1]] = [+m[2], pf[m[2]]];
+  return out;
+})();
 function lesson(rel, vault, list) {
   const html = fs.readFileSync(path.join(vault, rel), 'utf8');
   const meta = n => { const m = new RegExp(`<meta\\s+name=["']${n}["']\\s+content=(["'])([\\s\\S]*?)\\1`, 'i').exec(html); return m ? m[2] : ''; };
@@ -175,11 +199,11 @@ function lesson(rel, vault, list) {
   if (!list) {
     const f = path.join(OUT, safeSeg(rel));
     fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, html.replace(/\{\{ROOT\}\}/g, root));
+    fs.writeFileSync(f, soften(html).replace('<script src="{{ROOT}}engine/lesson.js">', '<script src="{{ROOT}}engine/look.js"></script>$&').replace(/\{\{ROOT\}\}/g, root));
   }
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
   const g = meta('lh-group');
-  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, t, s, a, al: ent(al), ...(g ? { g } : {}), w: (text.match(/\S+/g) || []).length, x: ent(meta('description')) };
+  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, ...(STAGE[meta('lh-module')] ? { sn: STAGE[meta('lh-module')][0], st: STAGE[meta('lh-module')][1] } : {}), t, s, a, al: ent(al), ...(g ? { g } : {}), w: (text.match(/\S+/g) || []).length, x: ent(meta('description')) };
 }
 
 function build(vault, { list = false } = {}) {
