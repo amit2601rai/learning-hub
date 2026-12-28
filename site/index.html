@@ -502,7 +502,7 @@ const HUES=['orange','teal','violet','amber','blue','rose','lime','cyan'];
 const LABEL={};for(const s in TOPICS)for(const[k,l]of TOPICS[s])LABEL[s+':'+k]=l;
 const VIEWS=['home','browse','courses','modules','articles','news','blogs','me','search','settings'];
 const TABS=[['overview','Progress'],['todo','To-do'],['favourites','Favourites'],['continue','Continue']];
-const VID=[['courses','Courses'],['browse','Lectures & talks']];   // the two sections of Videos; each keeps its own address
+const VID=[['courses','Courses'],['browse','Talks']];   // the two sections of Videos; each keeps its own address
 const kindOf=v=>VID.some(k=>k[0]===v)?'videos':v;
 const KINDS=[['modules','Modules'],['articles','Notes'],['videos','Videos'],['news','News'],['blogs','Blogs']];
 const STREAMS=['cs','maths','physics','space','ai','growth'];
@@ -716,7 +716,7 @@ function sheet(title,rows,sel){
 const topicSheet=()=>sheet(PICK.name,PICK.opts.map(([h,l,c,cat])=>`<li><a href="${esc(h)}"${cat?` style="--c:${cat.c}"`:''}${h===PICK.cur?' aria-current="true"':''}>${cat?tile(cat):''}<span>${esc(l)}</span>${c!=null?`<small>${n(c)}</small>`:''}</a></li>`).join(''),true);
 const many=(c,one)=>`${n(c)} ${one}${c===1?'':'s'}`;
 
-// Videos: Courses beside Lectures & talks, with counts for the chosen topic, which stays chosen when you switch.
+// Videos: Courses beside Talks (lectures and talks together), with counts for the chosen topic, which stays chosen when you switch.
 function vidSeg(r){
   const has=VID.filter(([k])=>k===r.v||kindCount(k,r.s));if(has.length<2)return'';
   return`<nav class="vseg" aria-label="Kinds of video">${has.map(([k,l])=>{
