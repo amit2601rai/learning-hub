@@ -75,7 +75,16 @@ A module is completed at 80% of its questions, or with "mark as completed" above
 
 Everything is in the browser's localStorage (`lh.*` keys), so it doesn't sync between devices. Settings → Your learning data saves a backup file and merges one back in. The date and merge rules are tested by `scripts/me-selftest.js`.
 
-## Navigation
-The sidebar holds every destination: your own pages, the subjects (Computer Science, Maths, Physics, Space, AI Research, Career & Growth) and the library across all subjects (Modules, Notes, Courses, Videos, News, Blogs). From 1000px wide it is always visible; below that it is a drawer behind the menu button.
+## Colours and comfort
+Colour means category. Every subject, learning path, topic and content type has one soft hue and one icon, the same wherever it appears; a module path, its notes folder and its video topic share an entry (Database Internals is always teal with a cylinder).
 
-A page has one bar and at most one row of tabs. A subject's tabs are the kinds of content it has, and it reopens on the tab you used last. Topics (and news kinds, and kinds of favourites) are a single picker rather than a row of chips. Notes, learning paths and note folders replace the menu button with a back arrow, which returns to the page you came from, at the same scroll position. News comes from the trusted feeds in `site/news.txt`, rebuilt every 3 hours; a dot marks items newer than your last visit. Links like `#browse/cs/databases` open straight into an area. Each build writes a coverage report (items per area, share in "Other") to the Action's summary page.
+- `site/engine/theme.css` holds the palette (twelve hues of nearly equal lightness, each at least 7:1 on the page), the greys, the warm tone and the text sizes.
+- `site/engine/look.js` says which category gets which hue and icon, and stores the display settings (`lh.look`).
+- `scripts/build-articles.js` maps the brighter colours drawn into module diagrams to the same palette, and adds each module's stage name.
+
+Settings → Display has the tone (charcoal, warm, or warm at night) and text size. Both apply to the app and to every module page.
+
+## Navigation
+The sidebar holds every destination: your own pages, the subjects (Computer Science, Maths, Physics, Space, AI Research, Career & Growth) and the library across all subjects (Modules, Notes, Courses, Videos, News, Blogs). From 1000px wide it is always visible (and can be folded away); below that it is a drawer behind **Browse** in the bottom bar, which also has Home, Search, To-do and Saved. The bottom bar hides while you scroll down.
+
+A page has one bar and at most one row of tabs. A subject's tabs are the kinds of content it has, and it reopens on the tab you used last. Topics (and news kinds, and kinds of favourites) are chosen from one list that slides up. A learning path starts with the module to do next and groups the rest by stage. Notes have a contents list and a progress line. `/` or Ctrl/Cmd+K opens search. Notes, learning paths and note folders have a back arrow, which returns to the page you came from, at the same scroll position. News comes from the trusted feeds in `site/news.txt`, rebuilt every 3 hours; a dot marks items newer than your last visit. Links like `#browse/cs/databases` open straight into an area. Each build writes a coverage report (items per area, share in "Other") to the Action's summary page.

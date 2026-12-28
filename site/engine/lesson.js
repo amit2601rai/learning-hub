@@ -225,7 +225,8 @@
   // ---------------------------------------------------------------- page chrome
   function chrome() {
     const track = (document.querySelector('meta[name="lh-track"]') || {}).content || 'physics';
-    document.documentElement.style.setProperty('--c', `var(--${track})`);
+    const meta = n => (document.querySelector(`meta[name="${n}"]`) || {}).content || '', me = MOD && byId[MOD];
+    document.documentElement.style.setProperty('--c', window.LOOK && me ? LOOK.cat(LOOK.module(MOD, track, meta('lh-area-id'), me.stage)).c : `var(--${track})`);   // the module's category colour, as in the app
     // back to this lesson's place in the hub's Modules section (path for CS, course/area otherwise)
     let grp = (document.querySelector('meta[name="lh-area-id"]') || {}).content || '';
     if (track === 'cs') {
@@ -235,7 +236,7 @@
     }
     if (!grp) { const seg = decodeURIComponent(location.pathname).split('/notes/')[1]; if (seg && track !== 'cs') grp = (seg.split('/')[1] || '').toLowerCase(); }
     const back = ROOT + 'index.html#modules/' + track + (grp ? '/' + grp : '');
-    const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}">Modules</a><span class="sp"></span>
+    const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}"><b>${me && me.pth !== 'cm' && PATHS[me.pth] ? (track === 'ai' ? 'AI Research' : PATHS[me.pth].title) : meta('lh-area').replace(/^MA-\d+ · /, '') || 'Modules'}</b></a><span class="sp"></span>
       ${MOD && byId[MOD] ? `<a class="pathlink" href="${mapOf(byId[MOD])}">Path</a>` : ''}<i class="lprog"></i>`);
     document.body.prepend(bar);
     paintXP();
@@ -456,7 +457,7 @@
 
   // ---------------------------------------------------------------- simulation toolkit
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const COL = () => ({ ink: css('--ink'), text: css('--text'), mute: css('--mute'), dim: css('--dim'), line: 'rgba(255,255,255,.08)', line2: 'rgba(255,255,255,.18)', physics: css('--physics'), maths: css('--maths'), good: css('--good'), bad: css('--bad'), xp: css('--xp'), violet: '#c98bff', cyan: '#4cc9e6', pink: '#ff6fae' });
+  const COL = () => ({ ink: css('--ink'), text: css('--text'), mute: css('--mute'), dim: css('--dim'), line: 'rgba(255,255,255,.08)', line2: 'rgba(255,255,255,.18)', physics: css('--physics'), maths: css('--maths'), good: css('--good'), bad: css('--bad'), xp: css('--xp'), violet: css('--h-violet'), cyan: css('--h-cyan'), pink: css('--h-pink') });
 
   // A canvas sized to its container with a math-coordinate view. Returns helpers.
   function stage(canvas, { aspect = 0.6, view = [-1, 1, -1, 1], pad = 28, equal = false } = {}) {
@@ -640,7 +641,7 @@
   function boot() {
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
     document.head.append(fonts);
-    if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = '#161618'; document.head.append(tc); }
+    if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = document.documentElement.dataset.tone === 'warm' ? '#1c1916' : '#19191b'; document.head.append(tc); }
     mergeSets(); chrome(); steps(); problems(); map(); nextBox(); typeset(); progress(); mine();
     if (MOD) { const m = ms(MOD); m.last = Date.now(); save(); }
   }
