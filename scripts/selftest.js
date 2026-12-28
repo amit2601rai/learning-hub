@@ -134,3 +134,4 @@ assert.deepStrictEqual(LH.parsePlaylists(txt), [['PLeKd45zvjcDFUEv_ohr_HdUFe97RI
   assert.deepStrictEqual(parseList(require('fs').readFileSync(require('path').join(__dirname, '../site/blogs.txt'), 'utf8'))[2].pages, 'https://planetscale.com/blog?page={n}');
 }
 console.log(`selftest ok (${cases.length} classifier cases, playlist parser, channels.txt parser, feed parser)`);
+require('./me-selftest.js');

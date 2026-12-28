@@ -204,6 +204,7 @@
     const m = ms(MOD);
     if (m.got[key]) return false;
     m.got[key] = 1; m.xp += pts; S.xp += pts; save();   // progress is tracked silently (no points shown)
+    document.dispatchEvent(new CustomEvent('lh:award', { detail: { mod: MOD, key } }));   // me.js counts answered questions per day
     return true;
   }
   let toastT, toastQ = Promise.resolve();
@@ -622,13 +623,25 @@
     m.quiz = Math.max(m.quiz || 0, Math.round(10 * done / Math.max(1, all.length)));
     if (all.length && done >= Math.ceil(all.length * 0.8) && !m.mastered) { m.mastered = true; m.masteredAt = Date.now(); }
     save();
-    const out = $('.psum'); if (out) out.innerHTML = `<b>${done}/${all.length}</b> answered correctly${m.mastered ? ' · module completed ✓' : ` · ${Math.ceil(all.length * 0.8)} needed to complete the module`}`;
+    const out = $('.psum'); if (!out) return;
+    out.innerHTML = `<b>${done}/${all.length}</b> answered correctly${m.mastered ? ' · module completed ✓' : ` · ${Math.ceil(all.length * 0.8)} needed to complete the module`}` +
+      (!m.mastered || m.manual ? `<br><button type="button" class="btn ghost" style="margin:10px 0 0">${m.mastered ? 'Mark as not completed' : 'I know this: mark as completed'}</button>` : '');
+    const b = out.querySelector('button');
+    if (b) b.onclick = () => { if (m.mastered) { m.mastered = false; m.manual = false; delete m.masteredAt; } else { m.mastered = true; m.manual = true; m.masteredAt = Date.now(); } save(); progress(); };
+  }
+  // Favourites, to-do list, history and study time (engine/me.js, shared with the app)
+  function mine() {
+    const id = decodeURIComponent(location.pathname.split('/notes/')[1] || '').replace(/\.html$/, ''); if (!MOD || !id) return;
+    const meta = n => (document.querySelector(`meta[name="${n}"]`) || {}).content || '';
+    const e = document.createElement('script'); e.src = ROOT + 'engine/me.js';
+    e.onload = () => window.ME && ME.lesson({ id, title: byId[MOD] ? byId[MOD].t : document.title, track: meta('lh-track') || 'physics', area: 'Module · ' + (byId[MOD] ? label(byId[MOD]) : meta('lh-area')) });
+    document.head.append(e);
   }
   function boot() {
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
     document.head.append(fonts);
     if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = '#161618'; document.head.append(tc); }
-    mergeSets(); chrome(); steps(); problems(); map(); nextBox(); typeset(); progress();
+    mergeSets(); chrome(); steps(); problems(); map(); nextBox(); typeset(); progress(); mine();
     if (MOD) { const m = ms(MOD); m.last = Date.now(); save(); }
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
