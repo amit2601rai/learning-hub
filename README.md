@@ -68,7 +68,8 @@ Videos is one entry in the sidebar and one tab on each subject page. It holds tw
 ## My learning
 The top of the sidebar (Home, To-do, Favourites, Continue, Progress) is about your own study, all built from `site/engine/me.js` and `site/index.html`:
 
-- **Home** (`#home`): tasks due today, what you were in the middle of, the next module of each path you've started, and new lectures.
+- **Home** (`#home`): what you were in the middle of, up next, the last 7 days, tasks due today, four daily picks (a video, a note, a blog post, a paper or news item) and new lectures and talks. Picks and new videos are ranked by the topics you've opened, starred and planned lately; picks change daily or with Shuffle.
+- **Logo**: `site/icons/` (browser tab, bookmark, Home Screen) and `site/manifest.webmanifest`.
 - **Progress** (`#me`): study time over the last 14 days, totals, learning paths, progress by subject and what you finished recently.
 - **To-do**: tasks with an optional date. A task linked to a module, note or course ticks itself off when you finish that item. Tasks due today also show on Home.
 - **Favourites**: anything starred in a list, in a note, in the player or on a module page. The title and link are kept even after the item leaves the news or video list.

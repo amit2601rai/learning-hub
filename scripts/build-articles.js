@@ -199,7 +199,7 @@ function lesson(rel, vault, list) {
   if (!list) {
     const f = path.join(OUT, safeSeg(rel));
     fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, soften(html).replace('<script src="{{ROOT}}engine/lesson.js">', '<script src="{{ROOT}}engine/look.js"></script>$&').replace(/\{\{ROOT\}\}/g, root));
+    fs.writeFileSync(f, soften(html).replace('<script src="{{ROOT}}engine/lesson.js">', '<link rel="icon" href="{{ROOT}}icons/icon.svg" type="image/svg+xml">\n<link rel="icon" href="{{ROOT}}icons/favicon-32.png" sizes="32x32" type="image/png">\n<link rel="apple-touch-icon" href="{{ROOT}}icons/apple-touch-icon.png">\n<script src="{{ROOT}}engine/look.js"></script>$&').replace(/\{\{ROOT\}\}/g, root));
   }
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
   const g = meta('lh-group');

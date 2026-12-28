@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-title" content="Learning Hub">
 <meta name="theme-color" content="#19191b">
 <title>Learning Hub</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="engine/theme.css">
@@ -42,8 +46,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .nav .scrim{opacity:1;visibility:visible;transition:opacity .22s}
 .nav{overflow:hidden}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);font:700 18px/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;padding:20px 0 14px 24px;white-space:nowrap}
-.mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:conic-gradient(from 210deg,var(--physics),var(--space),var(--ai),var(--maths),var(--cs),var(--physics))}
-.mark::after{content:"";width:11px;height:11px;border-radius:4px;background:var(--bg2)}
+.mark{width:30px;height:30px;border-radius:7px;margin:-2px;background:url(icons/icon.svg) center/cover}
 .side nav{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 14px;scrollbar-width:none}
 .side nav::-webkit-scrollbar{display:none}
 .side h2{margin:18px 12px 4px;font:500 13px Inter,sans-serif;color:var(--dim)}
@@ -312,6 +315,39 @@ h3.stage{margin-bottom:2px}h3.stage i{flex:none;align-self:center;width:9px;heig
 a.tt:hover,button.tt:hover{color:#fff}
 .td.done .tt{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--line2)}.td.done .tt small{text-decoration:none}
 @media(min-width:1240px){.mecols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* ---------- home ---------- */
+.home{display:grid;gap:0 40px}
+.home>div{min-width:0}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:16px 18px;width:100%;text-align:left;margin:4px 0 30px;padding:22px;border-radius:20px;color:var(--ink);
+  background:radial-gradient(120% 160% at 100% 0,color-mix(in srgb,var(--c) 30%,var(--bg2)),color-mix(in srgb,var(--c) 9%,var(--bg2)) 70%)}
+.hero .bg{position:absolute;right:-14px;top:-22px;color:var(--c);opacity:.2}.hero .bg svg{width:150px;height:150px;stroke-width:1}
+.hero .hth{position:relative;flex:none;width:132px;aspect-ratio:16/9;border-radius:10px;background:var(--panel) center/cover}
+.hero .hb{position:relative;flex:1 1 230px;display:grid;gap:4px}
+.hero small{color:var(--c);font-weight:600;font-size:calc(13px*var(--fs))}
+.hero b{font:600 calc(21px*var(--fs))/1.25 "Space Grotesk",sans-serif;letter-spacing:-.01em}
+.hero .hb>span:not(.tb){color:var(--mute);font-size:calc(14px*var(--fs))}
+.hero .tb{height:5px;border-radius:5px;background:var(--line2);overflow:hidden;margin-top:8px}.hero .tb i{display:block;height:100%;border-radius:5px;background:var(--c)}
+.hero .go{position:relative;flex:none;padding:11px 20px;border-radius:999px;background:var(--c);color:var(--bg);font-weight:600;font-size:14.5px}
+.week{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:4px 0 30px;padding:16px 18px;border-radius:18px;background:var(--bg2);color:var(--ink)}
+.wt b{display:block;font:600 calc(20px*var(--fs))/1.2 "Space Grotesk",sans-serif;white-space:nowrap}
+.wt small{display:block;margin-top:3px;color:var(--mute);font-size:13px;line-height:1.35}
+.wb{flex:none;display:grid;grid-template-columns:repeat(7,16px);gap:6px}
+.wb>span{display:grid;justify-items:center;gap:5px;font-size:11px;color:var(--mute)}
+.wb .now{color:var(--ink);font-weight:700}
+.wb i{display:flex;flex-direction:column-reverse;width:10px;height:44px;border-radius:5px;background:var(--line);overflow:hidden}
+.wb u{display:block;background:var(--c)}.wb u.d{height:10px;border-radius:5px;background:var(--dim)}
+.why{margin:-2px 0 12px;color:var(--mute);font-size:calc(13.5px*var(--fs))}.why em{font-style:normal;font-weight:600;color:var(--c)}
+.pks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 0 38px}
+.pks:not(:has(>:nth-child(4))){grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.pk{display:flex;flex-direction:column;gap:9px;min-height:158px;padding:16px;border-radius:16px;text-align:left;color:var(--ink);background:color-mix(in srgb,var(--c) 11%,var(--bg2));transition:background .15s,transform .15s}
+.ph{display:flex;align-items:center;gap:8px;color:var(--c);font-weight:600;font-size:13px}.ph svg{width:19px;height:19px}.ph i{margin-left:auto;font-style:normal;color:var(--mute)}
+.pk b{font-weight:600;font-size:calc(15px*var(--fs));line-height:1.38;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pk small{margin-top:auto;color:var(--mute);font-size:calc(12.5px*var(--fs));line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(hover:hover){.hero:hover .go{filter:brightness(1.08)}.pk:hover{background:color-mix(in srgb,var(--c) 18%,var(--bg2));transform:translateY(-2px)}.week:hover{background:var(--panel)}}
+@media(min-width:1240px){.home{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+@media(max-width:900px){.pks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pk{padding:14px}}
+@media(prefers-reduced-motion:reduce){.pk{transition:none}.pk:hover{transform:none}}
 
 /* ---------- settings ---------- */
 .set{max-width:640px;display:grid;gap:14px}
@@ -751,18 +787,88 @@ function render(){
 
 // ---------- home: what to do now ----------
 const see=(h,t='See all')=>`<a class="link" href="${h}">${t}</a>`;
+// What you've been studying: a weight per topic and subject from what you opened, starred and planned; it fades over a few weeks.
+const RELATED={'cs/sd':['cs/ds','cs/db'],'cs/ld':['cs/cf','cs/pl']};     // topics that videos and posts file under another name
+const canon=k=>LOOK.cat(k).key;
+const KLABEL={};for(const k in LABEL){const c=canon(k.replace(':','/'));KLABEL[c]=KLABEL[c]||LABEL[k]}
+Object.assign(KLABEL,{'cs/sd':'System Design','cs/ld':'Low-Level Design'});
+const keysOf=x=>x.k==='h'?[canon(LOOK.module(x.m,x.s,x.a,x.sn))]:x.a?[canon(x.a==='general'?x.s:x.s+'/'+x.a)]:(x.tg||[]).map(k=>canon(k.replace(':','/')));
+function interests(){
+  const w={},add=(ks,v)=>{for(const k of ks){w[k]=(w[k]||0)+v;const s=k.split('/')[0];if(s!==k)w[s]=(w[s]||0)+v/3;for(const r of RELATED[k]||[])w[r]=(w[r]||0)+v*.6}};
+  const fade=at=>Math.exp(-Math.max(0,Date.now()-(at||0))/(14*864e5)),find=r=>r.k==='a'?artOf(r.id):r.k==='c'?lib.courses.find(c=>c.id===r.id):r.k==='v'?lib.videos.find(v=>v.id===r.id):null;
+  for(const h of hist){const x=find(h);if(x)add(keysOf(x),fade(h.at))}
+  const mods=modState();for(const x of ART.articles)if(x.m&&mods[x.m])add(keysOf(x),1.5*fade(mods[x.m].last||mods[x.m].masteredAt));
+  for(const f of ME.favs()){const x=find(f);if(x)add(keysOf(x),.3)}
+  for(const d of ME.todos())if(!d.done&&d.r){const x=find(d.r);if(x)add(keysOf(x),.6)}
+  const max=Math.max(0,...Object.values(w));
+  return{top:Object.keys(w).filter(k=>KLABEL[k]&&w[k]>.25*max).sort((a,b)=>w[b]-w[a]).slice(0,2),
+    fit:(ks,s)=>max?(Math.max(0,...ks.map(k=>w[k]||0))+.4*(w[s]||0))/max:0};
+}
+const fresh=(at,days)=>Math.exp(-Math.max(0,Date.now()-(at||0))/(days*864e5));
+// Lectures and talks from the last weeks that you haven't opened: your topics first, at most two per channel.
+function newForYou(I){
+  const seen=new Set(hist.filter(h=>h.k==='v').map(h=>h.id)),per={},pool=lib.videos.filter(x=>!seen.has(x.id));
+  return pool.slice(0,400).map(x=>[I.fit(keysOf(x),x.s[0])+1.2*fresh(x.at,14),x]).sort((a,b)=>b[0]-a[0]).map(e=>e[1]).filter(x=>(per[x.ch]=(per[x.ch]||0)+1)<=2).slice(0,12);
+}
+// Today's picks: one thing to watch, a note, a blog post and a paper or news item. Chosen once a day and kept, so they don't move around under you.
+const PICKS=[['v','Watch'],['a','Read'],['b','Blog'],['n','News']];
+function dailyPicks(I,skip,shuffle){
+  const d=ME.ymd(),old=ui.picks&&ui.picks.d===d?ui.picks:{d,it:{},was:[]},P={d,it:{},was:old.was};
+  if(shuffle)P.was=[...old.was,...Object.values(old.it)];
+  const opened=new Set(hist.map(h=>h.k+h.id));
+  const pools={
+    v:()=>lib.videos.filter(x=>!skip.has(x.id)&&!opened.has('v'+x.id)).map(x=>[I.fit(keysOf(x),x.s[0])+.2*fresh(x.at,90),x.id]),
+    a:()=>notesIn('all').filter(x=>pctOf(x.id)<3&&(x.w||0)>250).map(x=>[I.fit(keysOf(x),x.s),x.id]),
+    b:()=>BLOG.posts.filter(x=>!READ['b:'+x.u]).map(x=>[I.fit(LH.topicsFor(x.t,['cs']).map(k=>canon(k.replace(':','/'))),'cs')+.3*fresh(x.d,200),x.u]),
+    n:()=>NEWS.items.filter(x=>!READ['n:'+x.u]&&Date.now()-x.d<21*864e5).map(x=>{const s=nsrc(x.src).stream;return[I.fit(SUBJ[s]?LH.topicsFor(x.t,[s]).map(k=>canon(k.replace(':','/'))):[],s)+.5*fresh(x.d,5),x.u]})};
+  for(const [k] of PICKS){
+    if(!shuffle&&old.it[k]&&snap(k,old.it[k])){P.it[k]=old.it[k];continue}
+    const all=pools[k]().sort((a,b)=>b[0]-a[0]),left=all.filter(e=>!P.was.includes(e[1])),l=(left.length?left:all).slice(0,8);
+    if(l.length){let h=0;for(const c of d+k+P.was.length)h=(h*31+c.charCodeAt(0))>>>0;P.it[k]=l[h%l.length][1]}
+  }
+  ui.picks=P;saveUI();
+  return PICKS.filter(([k])=>P.it[k]).map(([k,l])=>[l,snap(k,P.it[k])]).filter(e=>e[1]);
+}
+function pickCard([label,x]){
+  const c=catRef(x),a=x.k==='a'&&artOf(x.id),v=x.k==='v'&&lib.videos.find(y=>y.id===x.id),b=x.k==='b'&&BLOG.posts.find(y=>y.u===x.id),m=x.k==='n'&&NEWS.items.find(y=>y.u===x.id);
+  const by=v?v.ch:a?`${a.al} · ${mins(a)} min`:b?(BLOG.blogs.find(y=>y.id===b.b)||{}).name||'':m?`${nsrc(m.src).name||m.src} · ${nago(m.d)}`:'';
+  const what=m&&nsrc(m.src).kind==='paper'?'Paper':v&&isTalk(v)?'Talk':label;
+  return opener(x,'pk',`<span class="ph">${x.k==='b'?LOOK.cat('blogs').i:c.i}${what}${x.k==='b'||x.k==='n'?'<i aria-hidden="true">↗</i>':''}</span><b>${esc(x.t)}</b><small>${esc(by)}</small>`,c.c);
+}
+const picksHTML=(I,skip,sh)=>{const ps=dailyPicks(I,skip,sh);return ps.length<2?'':`<h3 class="sec">Today’s picks<button type="button" class="link" id="shuffle">Shuffle</button></h3>${I.top.length?`<p class="why">From what you’ve been studying: ${I.top.map(k=>`<em style="--c:${LOOK.cat(k).c}">${esc(KLABEL[k])}</em>`).join(' and ')}</p>`:''}<div class="pks">${ps.map(pickCard).join('')}</div>`};
+// The big card: what you were in the middle of, or the first module to open
+function hero(x,why){
+  const c=catRef(x),a=x.k==='a'&&artOf(x.id),co=x.k==='c'&&lib.courses.find(y=>y.id===x.id),g=a&&a.m&&modGroups(a.s).find(p=>p.mods.includes(a));
+  const pc=a&&a.k!=='h'?pctOf(a.id):0,at=co&&started(co)?pos[co.id]+1:0;
+  const line=g?`${g.title}${g.done?` · ${g.done} of ${g.mods.length} done`:` · ${many(g.mods.length,'module')}`}`:co?`${co.ch}${at?` · lesson ${at}${co.n?' of '+co.n:''}`:''}`:a?`${a.al}${pc?` · ${pc}% read`:''}`:'';
+  const b=g?bar(g.done,g.mods.length):co?bar(at,co.n):bar(pc,100);
+  return opener(x,'hero',`<span class="bg" aria-hidden="true">${c.i}</span>${co&&co.th?`<span class="hth" style="background-image:url('${esc(co.th)}')"></span>`:''}<span class="hb"><small>${why}</small><b>${esc(x.t)}</b><span>${esc(line)}</span>${b}</span><span class="go">${why==='Start here'?'Start':'Continue'}</span>`,c.c);
+}
+// The last 7 days at a glance; opens Progress
+function weekCard(){
+  const D=ME.days(),today=ME.ymd(),act=activeDays(),ds=Array.from({length:7},(_,i)=>ME.plus(today,i-6)),wd=new Date().getDay(),M=d=>(D[d]||{}).m||{},tot=d=>Object.values(M(d)).reduce((a,b)=>a+b,0);
+  const m=ds.reduce((a,d)=>a+tot(d),0),max=Math.max(30,...ds.map(tot)),dn=ds.filter(d=>tot(d)>=1||act.has(d)).length;
+  return`<a class="week" href="#me"><span class="wt"><b>${m>=1?fmtMin(m):dn?`${dn} day${dn===1?'':'s'}`:'Your week'}</b><small>${m>=1?`on ${dn} of the last 7 days`:dn?'active in the last 7':'your study time shows here'}</small></span>
+    <span class="wb" aria-hidden="true">${ds.map((d,i)=>`<span class="${d===today?'now':''}"><i>${Object.keys(M(d)).filter(s=>M(d)[s]>0).map(s=>`<u style="--c:var(--${s});height:${(100*M(d)[s]/max).toFixed(1)}%"></u>`).join('')||(act.has(d)?'<u class="d"></u>':'')}</i>${'SMTWTFS'[(wd+1+i)%7]}</span>`).join('')}</span></a>`;
+}
 function renderHome(){
   head('Home');
+  const now=new Date(),hr=now.getHours();
+  $('title').textContent=hr>=5&&hr<12?'Good morning':hr>=12&&hr<17?'Good afternoon':'Good evening';
+  $('sub').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   if(!artLoaded&&!ART.at&&!lib.at){$('v-list').innerHTML=skeleton();return}
-  const rec=recentItems(),ps=pathsNow().filter(x=>x.next&&!rec.some(y=>y.id===x.next.id)).slice(0,3);
-  const first=ps.length||rec.length?[]:['cs','maths','ai'].map(s=>[s,modGroups(s)[0]]).filter(x=>x[1]);
-  const vs=lib.videos.filter(x=>!isTalk(x)).slice(0,12);
-  const left=`<div id="today">${todayStrip()}</div>`+(rec.length?`<h3 class="sec">Continue${see('#me/continue')}</h3><div class="ilist">${rec.map(anyRow).join('')}</div>`:'');
-  const right=(ps.length?`<h3 class="sec">Next in your paths${see('#me','Progress')}</h3><div class="ilist">${ps.map(({s,p,next})=>opener(snap('a',next.id),'trow',`${tile(catOf(next))}<b>${esc(next.t)}</b><span class="r">${p.done} of ${p.mods.length} done</span><small>${esc(p.title)}</small>${bar(p.done,p.mods.length)}`,catOf(next).c)).join('')}</div>`:'')+
-    (first.length?`<h3 class="sec">Start a learning path${see('#modules')}</h3><div class="ilist">${first.map(([s,p])=>pathRow(s,p)).join('')}</div>`:'');
-  $('v-list').innerHTML=(rec.length&&right?`<div class="awrap mecols"><div>${left}</div><div>${right}</div></div>`:`<div class="awrap">${left}${right}</div>`)+
-    (vs.length?`<h3 class="sec">New lectures${see('#browse')}</h3>${strip(vs,false,{s:'all'})}`:'');
+  const rec=recentItems(),ps=pathsNow().filter(x=>x.next&&!rec.some(y=>y.id===x.next.id));
+  const nx=ps.map(({p,next})=>[snap('a',next.id),`Next in ${p.title}${p.done?` · ${p.done} of ${p.mods.length} done`:''}`]);
+  const starts=rec.length||nx.length?[]:['cs','maths','ai'].map(s=>modGroups(s)[0]).filter(g=>g&&g.mods.length).map(g=>[snap('a',g.mods[0].id),`Start ${g.title}`]);
+  const big=rec[0]?hero(rec[0],'Pick up where you left off'):nx[0]?hero(nx[0][0],'Next in your path'):starts[0]?hero(starts[0][0],'Start here'):'';
+  const more=[...rec.slice(1).map(x=>[x,'Continue · '+x.sub]),...nx.slice(rec[0]?0:1),...starts.slice(1)].slice(0,3);
+  const upNext=more.length?`<h3 class="sec">Up next${see(rec.length>1?'#me/continue':'#modules')}</h3><div class="ilist">${more.map(([x,why])=>`<div class="rw">${opener(x,'row',`${tile(catRef(x))}<span class="rt">${esc(x.t)}<small>${esc(why)}</small></span><span class="chev"></span>`)}</div>`).join('')}</div>`:'';
+  const I=interests(),vs=newForYou(I),skip=new Set(vs.map(x=>x.id));
+  $('v-list').innerHTML=`<div class="home"><div>${big}${upNext}</div><div>${weekCard()}<div id="today">${todayStrip()}</div></div></div>
+    <div id="picks">${picksHTML(I,skip)}</div>`+
+    (vs.length?`<h3 class="sec">New for you${see('#browse')}</h3>${strip(vs,false,{s:'all'})}`:'');
 }
+document.addEventListener('click',e=>{if(!e.target.closest('#shuffle'))return;const I=interests();$('picks').innerHTML=picksHTML(I,new Set(newForYou(I).map(x=>x.id)),true);$('shuffle').focus({preventScroll:true})});
 
 function renderContinue(){
   const items=hist.map(h=>({h,x:h.k==='c'?lib.courses.find(c=>c.id===h.id):h.k==='a'?ART.articles.find(a=>a.id===h.id):lib.videos.find(v=>v.id===h.id)})).filter(e=>e.x);
@@ -915,9 +1021,10 @@ function recentItems(){   // newest first, without what's already finished
   for(const h of hist){if(h.k==='v')continue;const x=snap(h.k,h.id);if(!x||!(h.k==='c'?lib.courses.some(c=>c.id===h.id):artOf(h.id))||finishedAt(h,mods))continue;out.push(x);if(out.length===3)break}
   return out;
 }
+// days on which something was opened or finished
+const activeDays=()=>new Set([...hist.map(h=>h.at),...Object.values(READ).map(x=>x.at),...Object.values(modState()).flatMap(m=>[m.masteredAt,m.last])].filter(Boolean).map(t=>ME.ymd(t)));
 function chart(){
-  const D=ME.days(),today=ME.ymd(),mods=modState(),act=new Set();
-  for(const t of [...hist.map(h=>h.at),...Object.values(READ).map(x=>x.at),...Object.values(mods).flatMap(m=>[m.masteredAt,m.last])])if(t)act.add(ME.ymd(t));
+  const D=ME.days(),today=ME.ymd(),act=activeDays();
   const ds=Array.from({length:14},(_,i)=>ME.plus(today,i-13)),tot=d=>Object.values((D[d]||{}).m||{}).reduce((a,b)=>a+b,0),max=Math.max(30,...ds.map(tot));
   const wd=(new Date().getDay()+6)%7,wk=Array.from({length:wd+1},(_,i)=>ME.plus(today,-i)),lw=Array.from({length:7},(_,i)=>ME.plus(today,-wd-1-i)),sum=xs=>xs.reduce((a,d)=>a+tot(d),0);
   const m=sum(wk),dn=wk.filter(d=>tot(d)>=1||act.has(d)).length,qs=wk.reduce((a,d)=>a+((D[d]||{}).q||0),0),used=TRK.concat('space','growth').filter(s=>ds.some(d=>((D[d]||{}).m||{})[s]>0)),any=Object.keys(D).some(d=>tot(d)>0);
