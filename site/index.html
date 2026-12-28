@@ -464,9 +464,9 @@ const SHORT={physics:'Physics',space:'Space',maths:'Maths',cs:'CS',ai:'AI Resear
 const ATR=Object.assign({},SUBJ,{growth:'Career & Growth'});   // article tracks: the video tracks + Career & Growth
 const HUES=['orange','teal','violet','amber','blue','rose','lime','cyan'];
 const LABEL={};for(const s in TOPICS)for(const[k,l]of TOPICS[s])LABEL[s+':'+k]=l;
-const VIEWS=['home','browse','talks','courses','modules','articles','news','blogs','me','search','settings'];
+const VIEWS=['home','browse','courses','modules','articles','news','blogs','me','search','settings'];
 const TABS=[['overview','Progress'],['todo','To-do'],['favourites','Favourites'],['continue','Continue']];
-const VID=[['courses','Courses'],['browse','Lectures'],['talks','Talks']];   // the three sections of Videos; each keeps its own address
+const VID=[['courses','Courses'],['browse','Lectures & talks']];   // the two sections of Videos; each keeps its own address
 const kindOf=v=>VID.some(k=>k[0]===v)?'videos':v;
 const KINDS=[['modules','Modules'],['articles','Notes'],['videos','Videos'],['news','News'],['blogs','Blogs']];
 const STREAMS=['cs','maths','physics','space','ai','growth'];
@@ -506,7 +506,7 @@ function route(){
   const h=location.hash||ui.last||'#home';
   if(h.startsWith('#read/')){const [id,an]=h.slice(6).split('@');return{v:'read',s:'all',a:null,id:dec(id),an:an?dec(an):null}}
   let [v,s,a]=h.slice(1).split('/');
-  if(v==='latest')v='browse';
+  if(v==='latest'||v==='talks')v='browse';                         // old addresses
   if(v==='videos')v=vidIn(SUBJ[s]?s:'all');                        // #videos opens the section you used last
   if(v==='continue')v='me',s='continue';                           // old #continue links
   if(v==='me'&&a==='courses')a='videos';                           // old #me/favourites/courses links
@@ -601,8 +601,7 @@ const isTalk=x=>x.f==='talk';
 const notesIn=s=>ART.articles.filter(x=>x.k!=='h'&&(s==='all'||x.s===s));
 const modsIn=s=>ART.articles.filter(x=>x.k==='h'&&x.m&&(s==='all'||x.s===s));
 function kindCount(k,s){
-  if(k==='browse')return SUBJ[s]||s==='all'?lib.videos.filter(x=>!isTalk(x)&&inTrack(x,s)).length:0;
-  if(k==='talks')return SUBJ[s]||s==='all'?lib.videos.filter(x=>isTalk(x)&&inTrack(x,s)).length:0;
+  if(k==='browse')return SUBJ[s]||s==='all'?lib.videos.filter(x=>inTrack(x,s)).length:0;
   if(k==='courses')return SUBJ[s]||s==='all'?lib.courses.filter(x=>inTrack(x,s)).length:0;
   if(k==='videos')return VID.reduce((t,[v])=>t+kindCount(v,s),0);
   if(k==='modules')return modsIn(s).length;
@@ -630,7 +629,7 @@ const NAV_ME=[['home','#home','Home','<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v
   ['me/continue','#me/continue','Continue','<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'],
   ['me/overview','#me','Progress','<path d="M5 19v-7M12 19V5M19 19v-10"/>']];
 const NAV_LIB=[['modules','#modules','Modules'],['articles','#articles','Notes'],['videos','#videos','Videos'],['news','#news','News'],['blogs','#blogs','Blogs']];
-const KCAT={modules:'modules',articles:'notes',videos:'videos',courses:'videos',browse:'videos',talks:'videos',news:'news',blogs:'blogs'};
+const KCAT={modules:'modules',articles:'notes',videos:'videos',courses:'videos',browse:'videos',news:'news',blogs:'blogs'};
 const navC=(k,h,l,c)=>`<a class="nv" data-k="${k}" href="${h}" style="--k:${c.c}">${c.i}<span>${l}</span></a>`;
 const navA=([k,h,l,d])=>`<a class="nv" data-k="${k}" href="${h}">${svg(d)}<span>${l}</span></a>`;
 function sideNav(r){
@@ -681,11 +680,11 @@ function sheet(title,rows,sel){
 const topicSheet=()=>sheet(PICK.name,PICK.opts.map(([h,l,c,cat])=>`<li><a href="${esc(h)}"${cat?` style="--c:${cat.c}"`:''}${h===PICK.cur?' aria-current="true"':''}>${cat?tile(cat):''}<span>${esc(l)}</span>${c!=null?`<small>${n(c)}</small>`:''}</a></li>`).join(''),true);
 const many=(c,one)=>`${n(c)} ${one}${c===1?'':'s'}`;
 
-// Videos: Courses, Lectures and Talks side by side, with counts for the chosen topic, which stays chosen when you switch.
+// Videos: Courses beside Lectures & talks, with counts for the chosen topic, which stays chosen when you switch.
 function vidSeg(r){
   const has=VID.filter(([k])=>k===r.v||kindCount(k,r.s));if(has.length<2)return'';
   return`<nav class="vseg" aria-label="Kinds of video">${has.map(([k,l])=>{
-    const c=(k==='courses'?lib.courses:lib.videos.filter(x=>isTalk(x)===(k==='talks'))).filter(x=>inTrack(x,r.s)&&inArea(x,r.s,r.a)).length;
+    const c=(k==='courses'?lib.courses:lib.videos).filter(x=>inTrack(x,r.s)&&inArea(x,r.s,r.a)).length;
     return`<a${c||k===r.v?` href="${href(k,r.s,r.a)}"`:' aria-disabled="true"'}${k===r.v?' aria-current="page"':''}>${l} <small>${n(c)}</small></a>`}).join('')}</nav>`;
 }
 
@@ -712,7 +711,7 @@ function render(){
   if(r.v==='news')return renderNews(r);
 
   const q=query();
-  const pool=r.v==='courses'?lib.courses:r.v==='browse'?lib.videos.filter(x=>!isTalk(x)):r.v==='talks'?lib.videos.filter(isTalk):[...lib.courses,...lib.videos];
+  const pool=r.v==='courses'?lib.courses:r.v==='browse'?lib.videos:[...lib.courses,...lib.videos];
   const inT=pool.filter(x=>inTrack(x,r.s)&&matchQ(x,q));
 
   const list=inT.filter(x=>inArea(x,r.s,r.a));
@@ -747,7 +746,6 @@ function render(){
     $('v-list').innerHTML=ordered.length?grid(ordered,true,r):empty('No courses here yet',lib.at?'Try another area or track.':'The library hasn’t been built yet.');
     return;
   }
-  if(r.v==='talks'){$('v-list').innerHTML=list.length?grid(list,false,r):empty('No talks here yet',lib.at?'Try another area or stream.':'The library hasn’t been built yet.');return}
   $('v-list').innerHTML=list.length?grid(list,false,r):empty('Nothing here yet',lib.at?'Try another topic or subject.':'The library hasn’t been built yet.');
 }
 
