@@ -63,7 +63,7 @@ That's all. **Optional API key:** adding a `YT_API_KEY` repository secret switch
 - `ios/` — native SwiftUI version (see `ios/README.md`)
 
 ## Videos
-Videos is one entry in the sidebar and one tab on each subject page. It holds two sections, **Courses · Lectures & talks**, with counts for the chosen topic; the topic stays chosen when you switch. Each section keeps its address (`#courses`, `#browse`, e.g. `#browse/cs/databases`; old `#talks` links open Lectures & talks), and `#videos` opens the one you used last.
+Videos is one entry in the sidebar and one tab on each subject page. It holds two sections, **Courses · Talks** (single lectures and talks together), with counts for the chosen topic; the topic stays chosen when you switch. Each section keeps its address (`#courses`, `#browse`, e.g. `#browse/cs/databases`; `#talks` opens the same list), and `#videos` opens the one you used last.
 
 ## My learning
 The top of the sidebar (Home, To-do, Favourites, Continue, Progress) is about your own study, all built from `site/engine/me.js` and `site/index.html`:
