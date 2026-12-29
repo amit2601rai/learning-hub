@@ -507,8 +507,8 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
 <script>
 {
 const SUBJ=LH.SUBJ, TOPICS=LH.TOPICS, TRACKS=Object.keys(SUBJ);
-const SHORT={physics:'Physics',space:'Space',maths:'Maths',cs:'CS',ai:'AI Research',growth:'Growth',blogs:'Blogs'};
-const ATR=Object.assign({},SUBJ,{growth:'Career & Growth'});   // article tracks: the video tracks + Career & Growth
+const SHORT={physics:'Physics',space:'Space',maths:'Maths',cs:'CS',ai:'AI Research',dr:'DB Research',growth:'Growth',blogs:'Blogs'};
+const ATR=Object.assign({},SUBJ,{dr:'DB Research',growth:'Career & Growth'});   // article tracks: the video tracks + DB Research, Career & Growth
 const HUES=['orange','teal','violet','amber','blue','rose','lime','cyan'];
 const LABEL={};for(const s in TOPICS)for(const[k,l]of TOPICS[s])LABEL[s+':'+k]=l;
 const VIEWS=['home','browse','courses','modules','articles','news','blogs','me','search','settings'];
@@ -516,7 +516,7 @@ const TABS=[['overview','Progress'],['todo','To-do'],['favourites','Favourites']
 const VID=[['courses','Courses'],['browse','Talks']];   // the two sections of Videos; each keeps its own address
 const kindOf=v=>VID.some(k=>k[0]===v)?'videos':v;
 const KINDS=[['modules','Modules'],['articles','Notes'],['videos','Videos'],['news','News'],['blogs','Blogs']];
-const STREAMS=['cs','maths','physics','space','ai','growth'];
+const STREAMS=['cs','maths','physics','space','ai','dr','growth'];
 const PAGE=60,STALE=3*3600e3;
 
 // ---------- storage (this device only) ----------
@@ -898,7 +898,7 @@ function renderContinue(){
 
 // ---------- my learning: overview, to-do, favourites, continue ----------
 const FKIND={modules:'Modules',notes:'Notes',videos:'Videos',posts:'Posts & news'};
-const TRK=['cs','maths','physics','ai'];
+const TRK=['cs','maths','physics','ai','dr'];
 const artOf=id=>ART.articles.find(x=>x.id===id);
 // What gets stored with a favourite or a task, so it still has a name when the item has left the library.
 function snap(k,id){
@@ -1181,7 +1181,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-post]');i
 
 
 // ---------- interactive modules: learning paths and courses ----------
-const CS_PATH={cf:['Computer Foundations','Bits to processors, the memory hierarchy, the OS and the network stack.'],da:['Data Structures & Algorithms','Complexity and recursion through graphs, dynamic programming and number theory.'],ds:['Distributed Systems','Time, impossibility results, replication, consensus, transactions and TLA+.'],db:['Database Internals','Indexes, storage engines, logging, isolation and recovery, down to latches, version chains, optimisers and vectorised execution.'],sd:['System Design','Building blocks, design problems and how real systems implement them.'],dp:['Data Processing','Batch engines, lake tables, event time, state, exactly-once results and incremental views.'],ld:['Concurrency & Low-Level Design','Object design, races, locks, pools, lock-free structures and case studies.'],pl:['Programming Languages: C++, Go & Java','Ownership, schedulers, memory models and garbage collectors.'],'ai-research':['AI Research from first principles','Backpropagation and information theory through transformers, scaling laws, diffusion, RL and interpretability.']};
+const CS_PATH={cf:['Computer Foundations','Bits to processors, the memory hierarchy, the OS and the network stack.'],da:['Data Structures & Algorithms','Complexity and recursion through graphs, dynamic programming and number theory.'],ds:['Distributed Systems','Time, impossibility results, replication, consensus, transactions and TLA+.'],db:['Database Internals','Indexes, storage engines, logging, isolation and recovery, down to latches, version chains, optimisers and vectorised execution.'],sd:['System Design','Building blocks, design problems and how real systems implement them.'],dp:['Data Processing','Batch engines, lake tables, event time, state, exactly-once results and incremental views.'],ld:['Concurrency & Low-Level Design','Object design, races, locks, pools, lock-free structures and case studies.'],pl:['Programming Languages: C++, Go & Java','Ownership, schedulers, memory models and garbage collectors.'],'ai-research':['AI Research from first principles','Backpropagation and information theory through transformers, scaling laws, diffusion, RL and interpretability.'],'db-research':['DB Research from first principles','Every kind of data system, from lower bounds to open problems: storage engines, isolation, joins, object storage, streams and vectors.']};
 const CS_ORDER=['cf','da','ds','db','sd','dp','ld','pl'];
 function modGroup(x){
   if(x.s!=='cs')return x.a;
@@ -1198,7 +1198,7 @@ function modGroups(s){
   const gs=groupBy(xs,modGroup).map(([g,ys])=>{
     const mods=ys.filter(y=>y.m).sort((a,b)=>modKey(a)<modKey(b)?-1:1),map=ys.find(y=>!y.m);
     const st=lessonState().mods||{},done=mods.filter(y=>(st[y.m]||{}).mastered).length,started=mods.filter(y=>(st[y.m]||{}).xp).length;
-    const [title,blurb]=(s==='cs'||s==='ai')&&CS_PATH[g]?CS_PATH[g]:[ys[0].al,''];
+    const [title,blurb]=(s==='cs'||s==='ai'||s==='dr')&&CS_PATH[g]?CS_PATH[g]:[ys[0].al,''];
     return{g,title,blurb,mods,map,done,started};
   });
   if(s==='cs')gs.sort((a,b)=>CS_ORDER.indexOf(a.g)-CS_ORDER.indexOf(b.g));
@@ -1206,7 +1206,7 @@ function modGroups(s){
   return gs;
 }
 const bar=(d,t)=>d&&t?`<span class="tb"><i style="width:${(100*d/t).toFixed(1)}%"></i></span>`:'';
-const pathCat=(s,p)=>LOOK.cat(s==='ai'?'ai':s+'/'+p.g);
+const pathCat=(s,p)=>LOOK.cat(s==='ai'||s==='dr'?s:s+'/'+p.g);
 const pathRow=(s,p,line)=>`<a class="trow" style="--c:${pathCat(s,p).c}" href="#modules/${s}/${p.g}">${tile(pathCat(s,p))}<b>${esc(p.title)}</b><span class="r">${p.done?`${p.done} of ${p.mods.length} done`:many(p.mods.length,'module')}</span>${line||p.blurb?`<small>${esc(line||p.blurb)}</small>`:''}${bar(p.done,p.mods.length)}</a>`;
 // Table of contents: every module opens to its sections, with what you've opened ticked
 const tocBtn=()=>`<button type="button" class="link" id="toc-t" aria-pressed="${!!ui.toc}">${ui.toc?'Hide contents':'Show contents'}</button>`;

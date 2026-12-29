@@ -7,7 +7,7 @@
   --ink:#e8e8ea;--text:#d2d2d7;--mute:#acacb3;--dim:#8d8d95;--pri:#4b5d99;
   --h-coral:#eb958e;--h-orange:#e7a77c;--h-amber:#e0c07b;--h-lime:#b6cb85;--h-green:#81caa0;--h-teal:#77c8c3;
   --h-cyan:#75c5dc;--h-blue:#85a9ec;--h-indigo:#a19fe4;--h-violet:#c09ce1;--h-pink:#e599c4;--h-rose:#eb91a2;
-  --cs:var(--h-green);--maths:var(--h-amber);--physics:var(--h-blue);--space:var(--h-violet);--ai:var(--h-pink);--growth:var(--h-cyan);--blogs:var(--h-orange);
+  --cs:var(--h-green);--maths:var(--h-amber);--physics:var(--h-blue);--space:var(--h-violet);--ai:var(--h-pink);--dr:var(--h-indigo);--growth:var(--h-cyan);--blogs:var(--h-orange);
   --acc:var(--h-blue);--all:var(--acc);--good:var(--h-green);--bad:var(--h-coral);--xp:var(--h-amber);
   --fs:1;
 }

@@ -23,7 +23,7 @@ Nothing in the vault is public unless you opt it in. Either:
   ```
   `publish: false` in a note always wins over `publish.txt`.
 
-The track comes from the top folder (`01-computer-science-and-engineering` → CS, `02-mathematics` → Maths, `03-physics` → Physics, `04-career-and-personal-growth` → Career & Growth). The area comes from the next folder, and deeper folders become groups. You can override these with `track:` (cs, maths, physics, space, ai, growth), `area:` or `title:` in the front matter.
+The track comes from the top folder (`01-computer-science-and-engineering` → CS, `02-mathematics` → Maths, `03-physics` → Physics, `04-career-and-personal-growth` → Career & Growth, `06-ai-research` → AI Research, `07-database-research` → DB Research). The area comes from the next folder, and deeper folders become groups. You can override these with `track:` (cs, maths, physics, space, ai, dr, growth), `area:` or `title:` in the front matter.
 
 What the build does with a published note: it strips the front matter, turns links to other published notes into in-app links, turns links to anything private into plain text (so no private file name reaches the site), and copies only the images the note uses. The vault itself is never part of the deployed site.
 
@@ -89,6 +89,6 @@ Colour means category. Every subject, learning path, topic and content type has 
 Settings → Display has the tone (charcoal, warm, or warm at night) and text size. Both apply to the app and to every module page.
 
 ## Navigation
-The sidebar holds every destination: your own pages, the subjects (Computer Science, Maths, Physics, Space, AI Research, Career & Growth) and the library across all subjects (Modules, Notes, Courses, Videos, News, Blogs). From 1000px wide it is always visible (and can be folded away); below that it is a drawer behind **Browse** in the bottom bar, which also has Home, Search, To-do and Saved. The bottom bar hides while you scroll down.
+The sidebar holds every destination: your own pages, the subjects (Computer Science, Maths, Physics, Space, AI Research, DB Research, Career & Growth) and the library across all subjects (Modules, Notes, Courses, Videos, News, Blogs). From 1000px wide it is always visible (and can be folded away); below that it is a drawer behind **Browse** in the bottom bar, which also has Home, Search, To-do and Saved. The bottom bar hides while you scroll down.
 
 A page has one bar and at most one row of tabs. A subject's tabs are the kinds of content it has, and it reopens on the tab you used last. Topics (and news kinds, and kinds of favourites) are chosen from one list that slides up. A learning path starts with the module to do next and groups the rest by stage. Notes have a contents list and a progress line. `/` or Ctrl/Cmd+K opens search. Notes, learning paths and note folders have a back arrow, which returns to the page you came from, at the same scroll position. News comes from the trusted feeds in `site/news.txt`, rebuilt every 3 hours; a dot marks items newer than your last visit. Links like `#browse/cs/databases` open straight into an area. Each build writes a coverage report (items per area, share in "Other") to the Action's summary page.
