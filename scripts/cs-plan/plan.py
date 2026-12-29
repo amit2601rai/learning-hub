@@ -45,12 +45,12 @@ PATHS = [
   ('19-games-geometry', 'Game theory & computational geometry', ['da18'], 4, 'Play Nim against Sprague–Grundy; orientation tests, convex hull and segment intersection.', ['game-theory', 'computational-geometry']),
   ('20-capstone', 'Capstone: timed problem solving', ['da13', 'da16'], 4, 'Timed challenges from the editorials: pick the pattern, predict complexity, submit.', ['problem-solving-methodology', 'editorials']),
  ]),
- dict(id='db', short='DB', title='Database Internals', area='system-design', areaLabel='System Design',
+ dict(id='db', short='DB', title='Databases', area='system-design', areaLabel='System Design',
       dir=CS+'system-design/interactive/', map='00-databases-path.html', prefix='db-',
       lede='Inside a database engine: indexes, storage, transactions, query execution and recovery, with every mechanism simulated. The last stage goes to the bottom: latches and logs, version chains and gap locks, optimisers and vectorised engines.',
       stages={1: ['Data models & indexes', 'Choosing a database, then how B+-trees, LSM trees and specialised indexes find data.'],
               2: ['Engine internals', 'Pages, buffer pools, write-ahead logging, isolation, query plans and recovery.'],
-              3: ['In depth', 'One write on 64 cores, many versions of the truth, and how plans are chosen and run at a billion rows per second.']},
+              3: ['Inside the engine', 'One write on 64 cores, many versions of the truth, and how plans are chosen and run at a billion rows per second.']},
       mods=[
   ('01-data-models', 'Choosing a database: data models & workloads', [], 1, 'Match workloads to relational, document, wide-column, key-value, graph and time-series stores.', ['database-and-distributed-systems/db-part0-selection-guide', 'database-and-distributed-systems/db-part1-types']),
   ('02-btree-indexes', 'Index fundamentals & B+-tree indexes', ['db01', 'da08'], 1, 'Page-level B+-tree: count disk reads for point and range lookups, clustered vs secondary indexes.', ['indexing/0-index-fundamentals', 'indexing/1-btree-indexes', 'db-part2a-indexing', 'db-part2c-index-disk-pointers']),
@@ -141,7 +141,7 @@ PATHS = [
   ('07-case-games', 'Case studies: game engines', ['ld02'], 3, 'Design and play tic-tac-toe, Connect Four, Snake & Ladder and chess rule engines.', ['questions/tic-tac-toe', 'questions/connect-four', 'questions/snake-and-ladder', 'questions/chess']),
   ('08-case-services', 'Case studies: services', ['ld02', 'ld05'], 3, 'Rate limiter, pub-sub broker, logger, cache, booking, ride matching and meeting scheduler designs under load.', ['questions/rate-limiter', 'questions/pub-sub-broker', 'questions/logger', 'questions/cache', 'questions/ticket-booking-system', 'questions/ride-matching', 'questions/meeting-scheduler', 'questions/event-emitter', 'questions/filesystem']),
  ]),
- dict(id='pl', short='PL', title='Programming Languages: C++, Go & Java', area='programming-languages', areaLabel='Programming Languages',
+ dict(id='pl', short='PL', title='Programming Languages', area='programming-languages', areaLabel='Programming Languages',
       dir=CS+'programming-languages/interactive/', map='00-learning-path.html',
       lede='What the runtime actually does: object lifetimes, memory models, schedulers and garbage collectors, visualised.',
       stages={1: ['C++', 'Ownership and lifetimes, then templates, the STL and atomics.'],
@@ -157,10 +157,10 @@ PATHS = [
  ]),
 ]
 
-# ---------------------------------------------------------------- AI Research (its own track, same machinery)
+# ---------------------------------------------------------------- AI (its modules are mapped to roadmap courses, AR-xxx, instead of notes)
 AI = '06-ai-research/'
 AI_PATHS = [
- dict(id='ai', short='AI', title='AI Research from first principles', track='ai', area='ai-research', areaLabel='AI Research from first principles',
+ dict(id='ai', short='AI', title='AI', area='ai', areaLabel='AI',
       dir=AI, map='00-learning-path.html',
       lede='The mathematics, theory and science behind foundation models: why they work, what is still unexplained, and how new results are found. Not a course on using AI.',
       stages={1: ['The mathematics', 'Gradients through a trillion weights, information, high-dimensional geometry and optimisation.'],
@@ -190,40 +190,46 @@ AI_PATHS = [
  ]),
 ]
 
-# ---------------------------------------------------------------- DB Research (its own track, same machinery)
+# ---------------------------------------------------------------- Databases, the advanced level: modules 12 to 33 of the db path (ids dr01 to dr22, roadmap courses DR-xxx)
 DR = '07-database-research/'
-DR_PATHS = [
- dict(id='dr', short='DBR', title='DB Research from first principles', track='dr', area='db-research', areaLabel='DB Research from first principles',
-      dir=DR, map='00-learning-path.html',
-      lede='Every kind of data system, in memory, on disk, across the network, on object storage and at big-data scale: why it is built that way, where the known designs stop working, and how a new result is found, measured and published.',
-      stages={1: ['The craft of research', 'Read, reproduce, measure, and know the lower bound before you design.'],
-              2: ['Storage engines', 'Memory, flash and disk: indexes, versions, buffer pools, LSM trees and logs, with their trade-offs derived.'],
-              3: ['Transactions & correctness', 'What isolation means exactly, what agreement costs, and how to catch an engine that breaks its promise.'],
-              4: ['Query processing', 'Fast execution, join theory, and the estimates that optimisers still get wrong.'],
-              5: ['Network & object storage', 'The log as the database, remote memory, commits on object storage, and the lakehouse.'],
-              6: ['Big data & the frontier', 'Streams, mixed workloads, vectors, GPUs, agents, and your own contribution.']},
+DB_ADVANCED = dict(id='dr', dir=DR,
+      stages={4: ['Method & measurement', 'Read, reproduce, measure, and know the lower bound before you design.'],
+              5: ['Storage engines', 'Memory, flash and disk: indexes, versions, buffer pools, LSM trees and logs, with their trade-offs derived.'],
+              6: ['Transactions & correctness', 'What isolation means exactly, what agreement costs, and how to catch an engine that breaks its promise.'],
+              7: ['Query processing', 'Fast execution, join theory, and the estimates that optimisers still get wrong.'],
+              8: ['Network & object storage', 'The log as the database, remote memory, commits on object storage, and the lakehouse.'],
+              9: ['Big data & new hardware', 'Streams, mixed workloads, vectors, GPUs and agents.'],
+              10: ['Your turn', 'From an open problem to a result other people can check.']},
       mods=[
-  ('01-research-craft', 'The craft: reading, reproducing & benchmarking', ['db11'], 1, 'Break an honest-looking benchmark in five ways, then put error bars on a speed-up.', ['DR-001', 'DR-002', 'DR-003']),
-  ('02-cost-models', 'Cost models, lower bounds & queues', ['da08', 'sd03'], 1, 'Count block transfers, prove no index can do better, and see why the last 20% of utilisation costs the most.', ['DR-101', 'DR-102']),
-  ('03-concurrent-indexes', 'In-memory indexes: radix trees & optimistic latches', ['db09', 'dr02'], 2, 'Grow an adaptive radix tree and race readers against writers with version checks instead of latches.', ['DR-201']),
-  ('04-memory-transactions', 'Memory-speed transactions & version garbage', ['db10', 'dr03'], 2, 'Remove the global counter from an engine, then let one long reader bury it in old versions.', ['DR-202', 'DR-203']),
-  ('05-buffer-nvme', 'Buffer managers for NVMe', ['db05', 'dr02'], 2, 'Follow a page access down to the nanosecond, and find where a million reads per second go.', ['DR-301', 'DR-304']),
-  ('06-lsm-theory', 'The LSM & B-tree design space, derived', ['db03', 'dr02'], 2, 'Split a memory budget between filters optimally, and move along the read-write-space frontier.', ['DR-302', 'DR-303']),
-  ('07-logging-recovery', 'Parallel logs, checkpoints & instant recovery', ['db09', 'dr04'], 2, 'Crash an engine with eight logs and rebuild one consistent state from them.', ['DR-204', 'DR-305']),
-  ('08-isolation-theory', 'The theory of isolation', ['db10', 'tla1'], 3, 'Draw dependency graphs, find the cycle, and prove what snapshot isolation allows.', ['DR-104', 'DR-401']),
-  ('09-distributed-commit', 'Agreement in databases: commit, quorums & avoiding both', ['ds10', 'ds13', 'dr08'], 3, 'Count the round trips of five commit protocols, and find transactions that need none.', ['DR-402', 'DR-403', 'DR-405']),
-  ('10-testing-engines', 'Catching a database in a lie', ['dr08'], 3, 'Read a history of answers and prove that no correct engine could have given them.', ['DR-404']),
-  ('11-vectors-compilers', 'Vectorised & compiled execution', ['db11'], 4, 'Run one query tuple by tuple, in vectors and as compiled code, and count cycles.', ['DR-501']),
-  ('12-join-theory', 'Join theory: from Yannakakis to worst-case optimal', ['dr11'], 4, 'Make every pairwise join plan explode on a triangle, then answer it in optimal time.', ['DR-103', 'DR-502']),
-  ('13-optimisers', 'Optimisers & cardinality estimation', ['db11', 'dr12'], 4, 'Watch a small estimation error grow through five joins, and compare guesses with guarantees.', ['DR-503', 'DR-504', 'DR-505']),
-  ('14-log-is-database', 'Disaggregated engines: the log is the database', ['dr07', 'dr09'], 5, 'Ship only the log, lose a data centre, and see which writes survive.', ['DR-601', 'DR-604']),
-  ('15-remote-memory', 'Remote memory: RDMA & CXL', ['dr03', 'dr14'], 5, 'Walk a B-tree that lives in another machine, and crash that machine in the middle.', ['DR-602', 'DR-603']),
-  ('16-object-storage-commit', 'Committing transactions on object storage', ['db09', 'ds09'], 5, 'Trade money against waiting, let a dead writer come back, and build a log out of nothing but objects.', ['DR-701', 'DR-702']),
-  ('17-lakehouse', 'Table formats & file formats', ['dp01', 'dr16'], 5, 'Commit across two tables with one atomic write, and choose an encoding by its decode speed.', ['DR-703', 'DR-704']),
-  ('18-streams-ivm', 'Streams & incremental views', ['dp03'], 6, 'Differentiate a query, and keep its answer fresh for the price of the change.', ['DR-802', 'DR-803']),
-  ('19-big-data-htap', 'Big data, HTAP & specialised engines', ['dp01', 'dr04', 'dr11'], 6, 'Serve fresh analytics beside transactions, and answer in kilobytes what would need gigabytes.', ['DR-801', 'DR-804', 'DR-805', 'DR-904']),
-  ('20-vector-search', 'Vector search as a database problem', ['ai03', 'dr05'], 6, 'Walk a proximity graph on disk, add a filter, and watch the recall collapse.', ['DR-901']),
-  ('21-gpus-learning-agents', 'GPUs, learned components & agents', ['ai05', 'dr13'], 6, 'Find the point where a GPU stops paying, and make a learned index fail safely.', ['DR-902', 'DR-903', 'DR-905']),
-  ('22-research-capstone', 'Your contribution: from question to paper', ['dr01', 'dr02'], 6, 'Turn an open problem into one sharp claim, a prototype, an ablation and a submission.', ['DR-004', 'DR-005']),
- ]),
-]
+  ('01-research-craft', 'The craft: reading, reproducing & benchmarking', ['db11'], 4, 'Break an honest-looking benchmark in five ways, then put error bars on a speed-up.', ['DR-001', 'DR-002', 'DR-003']),
+  ('02-cost-models', 'Cost models, lower bounds & queues', ['da08', 'sd03'], 4, 'Count block transfers, prove no index can do better, and see why the last 20% of utilisation costs the most.', ['DR-101', 'DR-102']),
+  ('03-concurrent-indexes', 'In-memory indexes: radix trees & optimistic latches', ['db09', 'dr02'], 5, 'Grow an adaptive radix tree and race readers against writers with version checks instead of latches.', ['DR-201']),
+  ('04-memory-transactions', 'Memory-speed transactions & version garbage', ['db10', 'dr03'], 5, 'Remove the global counter from an engine, then let one long reader bury it in old versions.', ['DR-202', 'DR-203']),
+  ('05-buffer-nvme', 'Buffer managers for NVMe', ['db05', 'dr02'], 5, 'Follow a page access down to the nanosecond, and find where a million reads per second go.', ['DR-301', 'DR-304']),
+  ('06-lsm-theory', 'The LSM & B-tree design space, derived', ['db03', 'dr02'], 5, 'Split a memory budget between filters optimally, and move along the read-write-space frontier.', ['DR-302', 'DR-303']),
+  ('07-logging-recovery', 'Parallel logs, checkpoints & instant recovery', ['db09', 'dr04'], 5, 'Crash an engine with eight logs and rebuild one consistent state from them.', ['DR-204', 'DR-305']),
+  ('08-isolation-theory', 'The theory of isolation', ['db10', 'tla1'], 6, 'Draw dependency graphs, find the cycle, and prove what snapshot isolation allows.', ['DR-104', 'DR-401']),
+  ('09-distributed-commit', 'Agreement in databases: commit, quorums & avoiding both', ['ds10', 'ds13', 'dr08'], 6, 'Count the round trips of five commit protocols, and find transactions that need none.', ['DR-402', 'DR-403', 'DR-405']),
+  ('10-testing-engines', 'Catching a database in a lie', ['dr08'], 6, 'Read a history of answers and prove that no correct engine could have given them.', ['DR-404']),
+  ('11-vectors-compilers', 'Vectorised & compiled execution', ['db11'], 7, 'Run one query tuple by tuple, in vectors and as compiled code, and count cycles.', ['DR-501']),
+  ('12-join-theory', 'Join theory: from Yannakakis to worst-case optimal', ['dr11'], 7, 'Make every pairwise join plan explode on a triangle, then answer it in optimal time.', ['DR-103', 'DR-502']),
+  ('13-optimisers', 'Optimisers & cardinality estimation', ['db11', 'dr12'], 7, 'Watch a small estimation error grow through five joins, and compare guesses with guarantees.', ['DR-503', 'DR-504', 'DR-505']),
+  ('14-log-is-database', 'Disaggregated engines: the log is the database', ['dr07', 'dr09'], 8, 'Ship only the log, lose a data centre, and see which writes survive.', ['DR-601', 'DR-604']),
+  ('15-remote-memory', 'Remote memory: RDMA & CXL', ['dr03', 'dr14'], 8, 'Walk a B-tree that lives in another machine, and crash that machine in the middle.', ['DR-602', 'DR-603']),
+  ('16-object-storage-commit', 'Committing transactions on object storage', ['db09', 'ds09'], 8, 'Trade money against waiting, let a dead writer come back, and build a log out of nothing but objects.', ['DR-701', 'DR-702']),
+  ('17-lakehouse', 'Table formats & file formats', ['dp01', 'dr16'], 8, 'Commit across two tables with one atomic write, and choose an encoding by its decode speed.', ['DR-703', 'DR-704']),
+  ('18-streams-ivm', 'Streams & incremental views', ['dp03'], 9, 'Differentiate a query, and keep its answer fresh for the price of the change.', ['DR-802', 'DR-803']),
+  ('19-big-data-htap', 'Big data, HTAP & specialised engines', ['dp01', 'dr04', 'dr11'], 9, 'Serve fresh analytics beside transactions, and answer in kilobytes what would need gigabytes.', ['DR-801', 'DR-804', 'DR-805', 'DR-904']),
+  ('20-vector-search', 'Vector search as a database problem', ['ai03', 'dr05'], 9, 'Walk a proximity graph on disk, add a filter, and watch the recall collapse.', ['DR-901']),
+  ('21-gpus-learning-agents', 'GPUs, learned components & agents', ['ai05', 'dr13'], 9, 'Find the point where a GPU stops paying, and make a learned index fail safely.', ['DR-902', 'DR-903', 'DR-905']),
+  ('22-research-capstone', 'Your contribution: from question to paper', ['dr01', 'dr02'], 10, 'Turn an open problem into one sharp claim, a prototype, an ablation and a submission.', ['DR-004', 'DR-005']),
+ ])
+
+# ---------------------------------------------------------------- one list, in the order the site shows it
+PATHS += AI_PATHS
+PATHS.sort(key=lambda p: ['cf', 'da', 'pl', 'ld', 'db', 'ds', 'sd', 'dp', 'ai'].index(p['id']))
+BY_ID = {p['id']: p for p in PATHS}
+BY_ID['db']['more'] = DB_ADVANCED
+# how deep a stage goes, for the paths that are split into levels
+BY_ID['db']['levels'] = {1: 'Core', 2: 'Core', 3: 'Deep', **{k: 'Advanced' for k in range(4, 11)}}
+BY_ID['ai']['levels'] = {1: 'Core', 2: 'Deep', 3: 'Deep', 4: 'Deep', 5: 'Advanced'}
