@@ -317,15 +317,17 @@ a.tt:hover,button.tt:hover{color:#fff}
 @media(min-width:1240px){.mecols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
 /* ---------- table of contents ---------- */
-.tocg{margin:0 0 14px 6px;padding-left:12px;border-left:2px solid var(--line)}
-.tocm summary{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 0;cursor:pointer;list-style:none;color:var(--ink)}
-.tocm summary::-webkit-details-marker{display:none}
-.tocm summary .rt{flex:1;min-width:0;line-height:1.4}.tocm summary small{display:block;color:var(--mute);font-size:calc(13.5px*var(--fs))}.tocm summary .chev{transform:rotate(135deg);transition:transform .15s}.tocm[open] summary .chev{transform:rotate(-45deg)}
-.tocm ol{list-style:none;margin:0 0 14px;padding:0 0 0 14px;columns:2 260px;column-gap:24px}
-.tocm li{break-inside:avoid}.tocm li a{display:flex;gap:10px;min-height:40px;align-items:center;padding:4px 8px;border-radius:8px;color:var(--mute);font-size:calc(14.5px*var(--fs));line-height:1.35}
-.tocm li i{flex:none;width:20px;text-align:right;color:var(--dim);font-style:normal;font-size:12.5px;font-variant-numeric:tabular-nums}
-.tocm li.ok i{font-size:0}.tocm li.ok i::before{content:"✓";font-size:13px;color:var(--good)}
-@media(hover:hover){.tocm li a:hover{background:var(--bg2);color:var(--ink)}}
+.mr:first-child>.rw{--ln:transparent}
+.tg{flex:none;display:grid;place-items:center;width:48px;min-height:52px;margin-right:-14px;border-radius:11px}
+.tg .chev{width:8px;height:8px;border-right:2px solid var(--mute);border-top:2px solid var(--mute);transform:translateY(-2px) rotate(135deg);transition:transform .15s}
+.tg[aria-expanded=true] .chev{transform:translateY(2px) rotate(-45deg)}
+.rw>.me-b:not(:last-child){margin-right:-8px}
+@media(hover:none){.mr .me-b[data-star][aria-pressed=false]{display:none}}   /* on a phone the star is in the module's own bar */
+.secs{list-style:none;margin:0 0 14px;padding:0 0 0 42px;columns:2 240px;column-gap:24px}
+.secs li{break-inside:avoid}.secs a{display:flex;gap:10px;min-height:42px;align-items:center;padding:4px 8px;border-radius:8px;color:var(--text);font-size:calc(14.5px*var(--fs));line-height:1.35}
+.secs i{flex:none;width:20px;text-align:right;color:var(--dim);font-style:normal;font-size:12.5px;font-variant-numeric:tabular-nums}
+.secs .ok i{font-size:0}.secs .ok i::before{content:"✓";font-size:13px;color:var(--good)}
+@media(hover:hover){.secs a:hover{background:var(--bg2);color:var(--ink)}}
 
 /* ---------- home ---------- */
 .home{display:grid;gap:0 40px}
@@ -1208,19 +1210,25 @@ function modGroups(s){
 const bar=(d,t)=>d&&t?`<span class="tb"><i style="width:${(100*d/t).toFixed(1)}%"></i></span>`:'';
 const pathCat=(s,p)=>LOOK.cat(s==='ai'||s==='dr'?s:s+'/'+p.g);
 const pathRow=(s,p,line)=>`<a class="trow" style="--c:${pathCat(s,p).c}" href="#modules/${s}/${p.g}">${tile(pathCat(s,p))}<b>${esc(p.title)}</b><span class="r">${p.done?`${p.done} of ${p.mods.length} done`:many(p.mods.length,'module')}</span>${line||p.blurb?`<small>${esc(line||p.blurb)}</small>`:''}${bar(p.done,p.mods.length)}</a>`;
-// Table of contents: every module opens to its sections, with what you've opened ticked
-const tocBtn=()=>`<button type="button" class="link" id="toc-t" aria-pressed="${!!ui.toc}">${ui.toc?'Hide contents':'Show contents'}</button>`;
-document.addEventListener('click',e=>{if(!e.target.closest('#toc-t'))return;ui.toc=!ui.toc;saveUI();render();const b=$('toc-t');if(b)b.focus({preventScroll:true})});
-function tocRow(x,num){
-  const st=(lessonState().mods||{})[x.m]||{},seen=st.seen||{},d=(x.sc||[]).filter(s=>seen[s[0]]).length;
-  return`<details class="tocm" style="--c:${catOf(x).c}"><summary>${tile(catOf(x),st.mastered?' full':'',st.mastered?'✓':num)}<span class="rt">${esc(x.t)}<small>${many((x.sc||[]).length,'section')}${d?`, ${n(d)} opened`:''}</small></span><span class="chev"></span></summary><ol>${(x.sc||[]).map(([id,t],i)=>`<li${seen[id]?' class="ok"':''}><a href="${esc(x.f)}#${esc(id)}" data-art="${esc(x.id)}"><i>${i+1}</i>${esc(t)}</a></li>`).join('')}</ol></details>`;
+// One module in a list: the title opens the module, the arrow shows its sections, with what you've opened ticked
+const openM=new Set();                    // modules whose sections are showing
+const secList=x=>{const seen=((lessonState().mods||{})[x.m]||{}).seen||{};return`<ol class="secs" id="secs-${esc(x.m)}">${(x.sc||[]).map(([id,t],i)=>`<li${seen[id]?' class="ok"':''}><a href="${esc(x.f)}#${esc(id)}" data-art="${esc(x.id)}"><i>${i+1}</i>${esc(t)}</a></li>`).join('')}</ol>`};
+function modRow(x,num){
+  const c=catOf(x),st=(lessonState().mods||{})[x.m]||{},sc=x.sc||[],d=sc.filter(s=>(st.seen||{})[s[0]]).length,going=!st.mastered&&(d>0||st.xp>0),on=openM.has(x.m);
+  const t=st.mastered?tile(c,' full','✓'):going?tile(c,' go',num,`;--p:${Math.max(6,sc.length?Math.round(100*d/sc.length):(st.quiz||0)*10)}`):tile(c,'',num);
+  return`<div class="mr" style="--c:${c.c}"><div class="rw"><a class="row" href="${esc(x.f)}" data-art="${esc(x.id)}">${t}<span class="rt">${esc(x.t)}${st.mastered?'<span class="vh"> (completed)</span>':''}${going&&d?`<small>${d} of ${sc.length} sections opened</small>`:''}</span></a>${aStar(x)}${sc.length?`<button type="button" class="tg" data-secs="${esc(x.id)}" aria-expanded="${on}" aria-label="Sections of ${esc(x.t)}"><span class="chev"></span></button>`:''}</div>${on?secList(x):''}</div>`;
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-secs]');if(!b)return;const x=artOf(b.dataset.secs);if(!x)return;
+  const on=!openM.has(x.m),old=b.closest('.mr').querySelector('.secs');on?openM.add(x.m):openM.delete(x.m);b.setAttribute('aria-expanded',on);
+  if(old)old.remove();if(on)b.closest('.mr').insertAdjacentHTML('beforeend',secList(x));
+});
 function renderModules(r){
   const all=ART.articles.filter(x=>x.k==='h');
   const ts=['all',...Object.keys(ATR).filter(s=>all.some(x=>x.s===s))];
   if(!artLoaded&&!ART.at){head(r.s==='all'?'Modules':ATR[r.s]);$('v-list').innerHTML=skeleton();return}
   const groups=r.s==='all'?[]:modGroups(r.s),only=groups.length===1?groups[0]:null,p=r.a?groups.find(p=>p.g===r.a):only;   // a subject with a single path opens on it
-  const doneIn=xs=>{const st=modState(),d=xs.filter(x=>(st[x.m]||{}).mastered).length;return many(xs.length,'module')+(d?`, ${n(d)} completed`:'')+`</span>${tocBtn()}<span hidden>`};
+  const doneIn=xs=>{const st=modState(),d=xs.filter(x=>(st[x.m]||{}).mastered).length;return many(xs.length,'module')+(d?`, ${n(d)} completed`:'')};
   if(r.a&&!p){location.replace('#modules/'+r.s);return}
   if(!p){
     head(r.s==='all'?'Modules':ATR[r.s],{sum:doneIn(all.filter(x=>x.m&&(r.s==='all'||x.s===r.s)))});
@@ -1229,14 +1237,14 @@ function renderModules(r){
     for(const s of tracks){
       const gs=modGroups(s);if(!gs.length)continue;
       const ov=r.s==='cs'&&all.find(x=>modGroup(x)==='overview');
-      html+=(r.s==='all'?sec(s,esc(ATR[s])):'')+`<div class="ilist">${gs.map(p=>pathRow(s,p)+(ui.toc?`<div class="tocg">${p.mods.map((x,i)=>tocRow(x,i+1)).join('')}</div>`:'')).join('')}${ov?folderRow(esc(ov.f),s,ov.t,'All seven paths and how they connect','',LOOK.cat('cs')):''}</div>`;
+      html+=(r.s==='all'?sec(s,esc(ATR[s])):'')+`<div class="ilist">${gs.map(p=>pathRow(s,p)).join('')}${ov?folderRow(esc(ov.f),s,ov.t,'All seven paths and how they connect','',LOOK.cat('cs')):''}</div>`;
     }
     $('v-list').innerHTML=html?`<div class="awrap">${html}</div>`:empty('No modules yet','Interactive lessons appear here after the next build.');
     return;
   }
   head(only?ATR[r.s]:p.title,{up:only?'':'#modules/'+r.s,cat:only?null:pathCat(r.s,p),sub:only?'':ATR[r.s],sum:doneIn(p.mods)});
   const st=modState(),nx=p.mods.find(x=>inProgress(st[x.m]))||p.mods.find(x=>!(st[x.m]||{}).mastered),nn=nx&&p.mods.indexOf(nx)+1,any=p.mods.some(x=>(st[x.m]||{}).mastered||inProgress(st[x.m]));
-  const stages=groupBy(p.mods,x=>x.st||''),rows=xs=>`<div class="ilist">${xs.map(x=>(ui.toc?tocRow:(x,i)=>arow(x,false,i))(x,p.mods.indexOf(x)+1)).join('')}</div>`;
+  const stages=groupBy(p.mods,x=>x.st||''),rows=xs=>`<div class="ilist">${xs.map(x=>modRow(x,p.mods.indexOf(x)+1)).join('')}</div>`;
   $('v-list').innerHTML=`<div class="awrap">${p.blurb?`<p class="lead">${esc(p.blurb)}</p>`:''}${nx?`<a class="nextup" style="--c:${catOf(nx).c}" href="${esc(nx.f)}" data-art="${esc(nx.id)}">${tile(catOf(nx),'',nn)}<span><small>${any?'Continue':'Start here'}</small>${esc(nx.t)}</span><span class="chev"></span></a>`:''}${
     stages.length>1?stages.map(([name,xs])=>`<h3 class="sec stage" style="--c:${catOf(xs[0]).c}"><i></i>${esc(name)}</h3>${rows(xs)}`).join(''):rows(p.mods)}${p.map?`<h3 class="sec">Map of the path</h3><div class="ilist">${folderRow(esc(p.map.f),r.s,p.map.t,'How the modules depend on each other','',only?LOOK.cat(r.s):pathCat(r.s,p))}</div>`:''}</div>`;
 }
