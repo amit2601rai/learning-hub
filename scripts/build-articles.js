@@ -26,9 +26,9 @@ const TRACK_OF = {
   '02-mathematics': 'maths',
   '03-physics': 'physics',
   '04-career-and-personal-growth': 'growth',
-  '06-ai-research': 'ai', '05-ai': 'ai', '05-ai-research': 'ai', 'ai': 'ai', 'ai-research': 'ai', 'space': 'space',
+  '06-ai-research': 'ai', '05-ai': 'ai', '05-ai-research': 'ai', 'ai': 'ai', 'ai-research': 'ai', '07-database-research': 'dr', 'space': 'space',
 };
-const TRACKS = new Set(['physics', 'space', 'maths', 'cs', 'ai', 'growth']);
+const TRACKS = new Set(['physics', 'space', 'maths', 'cs', 'ai', 'dr', 'growth']);
 
 function walk(dir, rel = '', out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -220,7 +220,7 @@ function build(vault, { list = false } = {}) {
     const { data, body } = LN.frontMatter(raw);
     const parts = rel.split('/');
     const s = String(data.track || TRACK_OF[parts[0]] || '').toLowerCase();
-    if (!TRACKS.has(s)) { skipped.push(`${rel} (no track: add \`track: cs|maths|physics|space|ai|growth\`)`); continue; }
+    if (!TRACKS.has(s)) { skipped.push(`${rel} (no track: add \`track: cs|maths|physics|space|ai|dr|growth\`)`); continue; }
     const inner = parts.slice(1, -1);                       // folders below the track folder
     const a = data.area ? String(data.area).toLowerCase().replace(/[^a-z0-9]+/g, '-') : (inner[0] || 'general');
     const al = data.area ? String(data.area) : inner[0] ? LN.humanize(inner[0]) : 'General';

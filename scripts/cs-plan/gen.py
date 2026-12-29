@@ -1,13 +1,13 @@
 # Regenerate the CS learning-path registry and map pages: python3 scripts/cs-plan/gen.py ../knowledge-vault
 import json, os, re, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from plan import PATHS, CS, AI_PATHS
+from plan import PATHS, CS, AI_PATHS, DR_PATHS
 VAULT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../../knowledge-vault')) + '/'
 LH = os.path.join(HERE, '../../site/engine/lesson.js')
 
 # ------------------------------------------------ registry for lesson.js
 mods, paths = [], {}
-for P in PATHS + AI_PATHS:
+for P in PATHS + AI_PATHS + DR_PATHS:
     pre, kind = P.get('prefix', ''), P.get('track', 'cs')
     paths[P['id']] = dict(title=P['title'], short=P['short'], kind=kind, map=P['dir'] + P['map'], stages={str(k): v for k, v in P['stages'].items()})
     for i, (slug, t, req, st, x, src) in enumerate(P['mods'], 1):
@@ -58,15 +58,21 @@ TPL = '''<!DOCTYPE html>
 </body>
 </html>
 '''
-for P in PATHS + AI_PATHS:
-    ai = P.get('track') == 'ai'
+# research tracks: one path each, mapped to roadmap courses instead of notes
+RESEARCH = {
+    'ai': dict(name='AI Research', span='from matrix calculus to alignment research.', needs='Stage 1 assumes linear algebra and multivariable calculus: Maths 9 to 11.'),
+    'dr': dict(name='DB Research', span='from lower bounds to your own contribution.', needs='It continues where Database Internals (DB 1 to 11) and Distributed Systems stop.'),
+}
+for P in PATHS + AI_PATHS + DR_PATHS:
+    if P.get('page') is False: continue
+    R = RESEARCH.get(P.get('track'))
     n = len([m for m in mods if m['pth'] == P['id']])
     srcs = sorted({x for m in P['mods'] for x in m[5]})
-    desc = f"Interactive learning path for {P['title']}: {n} modules with simulations and problem sets, " + ('from matrix calculus to alignment research.' if ai else f"built from the {P['areaLabel']} articles.")
+    desc = f"Interactive learning path for {P['title']}: {n} modules with simulations and problem sets, " + (R['span'] if R else f"built from the {P['areaLabel']} articles.")
     out = TPL.format(title=html.escape(P['title']), area=P['area'], areaLabel=P['areaLabel'], desc=html.escape(desc), short=P['short'], lede=html.escape(P['lede']), id=P['id'],
-                     track=P.get('track', 'cs'), kick='AI Research · Interactive path' if ai else f"CS · Interactive path · {P['short']}",
-                     srct='Matches your roadmap' if ai else 'Built from your notes',
-                     srcs=f'The modules cover the AI Research track of the roadmap ({srcs[0]} to {srcs[-1]}). Each one names its courses at the top and links the original papers at the end. Stage 1 assumes linear algebra and multivariable calculus: Maths 9 to 11.' if ai else 'Each module draws on these articles: ' + ', '.join(html.escape(s.split('/')[-1].replace('-', ' ')) for s in srcs) + '.')
+                     track=P.get('track', 'cs'), kick=f"{R['name']} · Interactive path" if R else f"CS · Interactive path · {P['short']}",
+                     srct='Matches your roadmap' if R else 'Built from your notes',
+                     srcs=f"The modules cover the {R['name']} track of the roadmap ({srcs[0]} to {srcs[-1]}). Each one names its courses at the top and links the original papers at the end. {R['needs']}" if R else 'Each module draws on these articles: ' + ', '.join(html.escape(s.split('/')[-1].replace('-', ' ')) for s in srcs) + '.')
     f = VAULT + P['dir'] + P['map']; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w').write(out)
 
 # ------------------------------------------------ overview of all CS paths
@@ -91,7 +97,7 @@ ov = f'''<!DOCTYPE html>
 <p class="lede">Your notes, rebuilt as {len(cs_mods)} hands-on modules in {len(PATHS)} paths. Each path follows one article series; prerequisites cross between paths where one idea builds on another.</p>
 <div id="lh-paths" data-paths="{",".join(p["id"] for p in PATHS)}"></div>
 <div class="box tool"><span class="bt">Suggested order</span>
-<p style="margin:0">Start with Computer Foundations and the first DSA stage. Database Internals and Distributed Systems build on both, System Design draws on everything, and Concurrency & LLD and Languages can be taken in parallel once you've done the caches module.</p></div>
+<p style="margin:0">Start with Computer Foundations and the first DSA stage. Database Internals and Distributed Systems build on both, System Design draws on everything, Data Processing continues it for batch and streams, and Concurrency & LLD and Languages can be taken in parallel once you've done the caches module.</p></div>
 </main>
 </body>
 </html>
@@ -106,7 +112,7 @@ for m in mods:
 # check sources exist
 miss = []
 for P in PATHS:
-    base = VAULT + CS + {'cf': 'core-concepts/', 'da': 'ds-and-algo/', 'db': 'system-design/', 'ds': 'system-design/', 'sd': 'system-design/', 'ld': 'low-level-design/', 'pl': 'programming-languages/'}[P['id']]
+    base = VAULT + CS + {'cf': 'core-concepts/', 'da': 'ds-and-algo/', 'db': 'system-design/', 'ds': 'system-design/', 'sd': 'system-design/', 'dp': 'system-design/', 'ld': 'low-level-design/', 'pl': 'programming-languages/'}[P['id']]
     for m in P['mods']:
         for x in m[5]:
             cands = [base + x + '.md', base + x, base + 'database-and-distributed-systems/' + x + '.md', base + 'database-and-distributed-systems/' + x, base + 'design-patterns-and-problems/' + x + '.md']
