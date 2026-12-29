@@ -651,6 +651,53 @@
   }
   const fmt = (v, dp = 2) => (Math.abs(v) < 1e-12 ? 0 : v).toFixed(dp);
 
+  // ---------------------------------------------------------------- references: "(DB 9)", "Maths 15–16", "AI 4, section 5", "next section" become links
+  const REF_PTH = { 'Further Mathematics': 'mx', 'Further Maths': 'mx', 'Data Processing': 'dp', 'Physics foundations': 'pf', 'Foundations of Physics': 'pf', DSA: 'da', LLD: 'ld', PL: 'pl', SD: 'sd', DS: 'ds', DB: 'db', Data: 'dp', Fields: 'px', Quanta: 'qx', AI: 'ai' };
+  const REF_RE = /\b(Further Mathematics|Further Maths|Data Processing|Physics foundations|Foundations of Physics|Foundations|DSA|LLD|PL|SD|DS|DB|Data|Fields|Quanta|AI|Physics|Maths)[ \u00a0](\d{1,2})(?![\d%]|[.,:]\d)((?:(?:[–\/-]|, and | and |, )\d{1,2}(?![\d%]|[.,:]\d|[ \u00a0]*[a-zµμ×=+<>]))*)(?:(,? (?:section|problem) )(\d{1,2}))?|(?<!\b[Tt]his )\b(next|previous|last) (section|module)\b|\bTLA\+ module\b|(?<!critical |-)\b(section) (\d{1,2})\b(?! ?(?:mm|cm|m²))/g;
+  const REF_SKIP = 'a,button,code,pre,script,style,textarea,svg,h1,h2,h3,.katex,.sim,.toc,.lbar,.kick,.tag,.opt,.opts,.sect,.toast,.mod,.xpcard';
+  function refModule(name, n) {
+    if (name === 'Physics' || name === 'Maths') return COURSE.find(m => m.pth === 'cm' && m.n === n && (m.kind === 'maths') === (name === 'Maths'));
+    const cs = /^(cf|da|ds|db|sd|dp|ld|pl|ai|tla)\d/.test(MOD || ''), pth = name === 'Foundations' ? (cs ? 'cf' : 'pf') : REF_PTH[name];
+    return COURSE.find(m => m.pth === pth && m.n === n && !/^tla/.test(m.id));
+  }
+  function linkRefs(root) {
+    const parts = $$('section.part[id]'), me = MOD && byId[MOD], L = me ? COURSE.filter(x => x.pth === me.pth) : [], at = L.indexOf(me);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: t => /\d|section|module/.test(t.data) && t.parentElement && !t.parentElement.closest(REF_SKIP) ? 1 : 2 }), nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const t of nodes) {
+      const s = t.data; let out = null, k = 0; REF_RE.lastIndex = 0;
+      const put = (from, to, href, title) => { out = out || document.createDocumentFragment(); out.append(s.slice(k, from)); const a = document.createElement('a'); a.className = 'ref'; a.href = href; if (title) a.title = title; a.textContent = s.slice(from, to); out.append(a); k = to; };
+      const mod = (from, to, m, hash) => { if (m && m !== me && m.ready !== false) put(from, to, `${ROOT}notes/${m.path}${hash || ''}`, `${label(m)} · ${m.t}`); else if (m && hash) put(from, to, hash); };
+      for (let r; (r = REF_RE.exec(s));) {
+        if ((s.slice(0, r.index).match(/(?<!\\)\$/g) || []).length % 2) continue;      // inside a formula
+        const i = r.index;
+        if (r[1]) {
+          const first = refModule(r[1], +r[2]); if (!first) continue;
+          const a = i + r[1].length + 1 + r[2].length, rest = [...(r[3] || '').matchAll(/\d+/g)].map(x => [a + x.index, x[0]]);
+          if (rest.some(([, n]) => !refModule(r[1], +n))) { mod(i, a, first); continue; }
+          if (r[5]) { const hash = '#' + (r[4].includes('problem') ? 'p' : 's') + r[5]; mod(i, i + r[0].length, first, hash); continue; }
+          mod(i, a, first); rest.forEach(([p, n]) => mod(p, p + n.length, refModule(r[1], +n)));
+        } else if (r[6]) {
+          const d = r[6] === 'next' ? 1 : -1;
+          if (r[7] === 'module') { const m = L[at + d]; if (m) mod(i, i + r[0].length, m); }
+          else { const p = t.parentElement.closest('section.part[id]'), q = p && parts[parts.indexOf(p) + d]; if (q && q.id !== 'problems') put(i, i + r[0].length, '#' + q.id); }
+        } else if (r[8]) { const q = parts[+r[9] - 1]; if (q) put(i, i + r[0].length, '#' + q.id); }
+        else mod(i, i + r[0].length, byId.tla1);
+      }
+      if (out) { out.append(s.slice(k)); t.replaceWith(out); }
+    }
+  }
+  function references() {
+    const main = $('main'); if (!main) return;
+    linkRefs(main);
+    let busy = false;                                   // text added later: answers, quiz explanations
+    new MutationObserver(ms => {
+      if (busy) return; const el = new Set(); ms.forEach(m => m.addedNodes.forEach(n => { const e = n.nodeType === 1 ? n : n.parentElement; if (e && e.isConnected && !e.closest('.sim,.katex,.toc,svg')) el.add(e); }));
+      if (!el.size) return; busy = true; el.forEach(e => e.isConnected && linkRefs(e)); queueMicrotask(() => { busy = false; });
+    }).observe(main, { childList: true, subtree: true });
+    const go = () => { const h = /^#([sp])(\d+)$/.exec(location.hash); if (!h) return; const e = (h[1] === 's' ? $$('section.part[id]') : $$('.prob'))[h[2] - 1]; if (e) { e.style.scrollMarginTop = '76px'; e.scrollIntoView(); } };
+    addEventListener('hashchange', go); go(); addEventListener('load', () => setTimeout(go, 400));
+  }
+
   // ---------------------------------------------------------------- KaTeX
   function typeset(cb) {
     const add = (tag, attrs) => new Promise(ok => { const e = document.createElement(tag); Object.assign(e, attrs); e.onload = ok; e.onerror = ok; document.head.append(e); });
@@ -710,7 +757,7 @@
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
     document.head.append(fonts);
     if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = document.documentElement.dataset.tone === 'warm' ? '#1c1916' : '#19191b'; document.head.append(tc); }
-    mergeSets(); chrome(); steps(); problems(); map(); nextBox(); typeset(); progress(); mine();
+    mergeSets(); chrome(); steps(); problems(); map(); nextBox(); references(); typeset(); progress(); mine();
     if (MOD) { const m = ms(MOD); m.last = Date.now(); save(); }
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();

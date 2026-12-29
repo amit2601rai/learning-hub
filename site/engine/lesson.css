@@ -9,6 +9,7 @@ html{background:var(--bg)}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:calc(16px*var(--fs))/1.7 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:color-mix(in srgb,var(--c) 70%,#fff)}
+a.ref{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--c) 45%,transparent);text-underline-offset:3px;text-decoration-thickness:1px}
 h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;color:var(--ink);line-height:1.25;letter-spacing:-.01em}
 h1{font-size:clamp(28px,6vw,40px);margin:8px 0 10px}
 h2{font-size:24px;margin:0 0 14px}
