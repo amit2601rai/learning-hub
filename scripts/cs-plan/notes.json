@@ -1,0 +1,470 @@
+{
+ "mods": {
+  "cf01": [
+   "01-computer-science-and-engineering/core-concepts/boolean-algebra"
+  ],
+  "cf02": [
+   "01-computer-science-and-engineering/core-concepts/cpu"
+  ],
+  "cf03": [
+   "01-computer-science-and-engineering/core-concepts/memory"
+  ],
+  "cf04": [
+   "01-computer-science-and-engineering/core-concepts/memory",
+   "01-computer-science-and-engineering/core-concepts/os-file-system"
+  ],
+  "cf05": [
+   "01-computer-science-and-engineering/core-concepts/disk"
+  ],
+  "cf06": [
+   "01-computer-science-and-engineering/core-concepts/os-file-system",
+   "01-computer-science-and-engineering/core-concepts/system-calls"
+  ],
+  "cf07": [
+   "01-computer-science-and-engineering/core-concepts/networking",
+   "01-computer-science-and-engineering/system-design/networking-infra/part1-traffic-entry"
+  ],
+  "da01": [
+   "01-computer-science-and-engineering/ds-and-algo/recursion",
+   "01-computer-science-and-engineering/ds-and-algo/divide-and-conquer",
+   "01-computer-science-and-engineering/ds-and-algo/problem-solving-methodology"
+  ],
+  "da02": [
+   "01-computer-science-and-engineering/ds-and-algo/sorting-and-searching"
+  ],
+  "da03": [
+   "01-computer-science-and-engineering/ds-and-algo/two-pointers",
+   "01-computer-science-and-engineering/ds-and-algo/sliding-window",
+   "01-computer-science-and-engineering/ds-and-algo/monotonic-stack",
+   "01-computer-science-and-engineering/ds-and-algo/stack-queues",
+   "01-computer-science-and-engineering/ds-and-algo/linked-list",
+   "01-computer-science-and-engineering/ds-and-algo/intervals"
+  ],
+  "da04": [
+   "01-computer-science-and-engineering/ds-and-algo/hashing",
+   "01-computer-science-and-engineering/ds-and-algo/bloom-filter",
+   "01-computer-science-and-engineering/ds-and-algo/count-min-sketch"
+  ],
+  "da05": [
+   "01-computer-science-and-engineering/ds-and-algo/tree"
+  ],
+  "da06": [
+   "01-computer-science-and-engineering/ds-and-algo/trie",
+   "01-computer-science-and-engineering/ds-and-algo/string-algorithms",
+   "01-computer-science-and-engineering/ds-and-algo/suffix-arrays"
+  ],
+  "da07": [
+   "01-computer-science-and-engineering/ds-and-algo/segment-tree",
+   "01-computer-science-and-engineering/ds-and-algo/fenwick-tree",
+   "01-computer-science-and-engineering/ds-and-algo/square-root-decomposition",
+   "01-computer-science-and-engineering/ds-and-algo/coordinate-compression"
+  ],
+  "da08": [
+   "01-computer-science-and-engineering/ds-and-algo/b-tree",
+   "01-computer-science-and-engineering/ds-and-algo/lsm-tree",
+   "01-computer-science-and-engineering/ds-and-algo/skip-list",
+   "01-computer-science-and-engineering/ds-and-algo/merkle-tree"
+  ],
+  "da09": [
+   "01-computer-science-and-engineering/ds-and-algo/quadtree",
+   "01-computer-science-and-engineering/ds-and-algo/r-tree",
+   "01-computer-science-and-engineering/ds-and-algo/interval-tree"
+  ],
+  "da10": [
+   "01-computer-science-and-engineering/ds-and-algo/graph/01-representation",
+   "01-computer-science-and-engineering/ds-and-algo/graph/02-bfs",
+   "01-computer-science-and-engineering/ds-and-algo/graph/03-dfs",
+   "01-computer-science-and-engineering/ds-and-algo/graph/04-grid-traversal"
+  ],
+  "da11": [
+   "01-computer-science-and-engineering/ds-and-algo/graph/05-cycle-detection",
+   "01-computer-science-and-engineering/ds-and-algo/graph/06-bipartite-detection",
+   "01-computer-science-and-engineering/ds-and-algo/graph/07-state-space-search",
+   "01-computer-science-and-engineering/ds-and-algo/graph/08-topological-sort"
+  ],
+  "da12": [
+   "01-computer-science-and-engineering/ds-and-algo/graph/09-trees-part1",
+   "01-computer-science-and-engineering/ds-and-algo/graph/09-trees-part2"
+  ],
+  "da13": [
+   "01-computer-science-and-engineering/ds-and-algo/graph/10-shortest-paths-part1",
+   "01-computer-science-and-engineering/ds-and-algo/graph/10-shortest-paths-part2",
+   "01-computer-science-and-engineering/ds-and-algo/graph/10-shortest-paths-part3",
+   "01-computer-science-and-engineering/ds-and-algo/graph/10-shortest-paths-part4"
+  ],
+  "da14": [
+   "01-computer-science-and-engineering/ds-and-algo/graph/11-dsu",
+   "01-computer-science-and-engineering/ds-and-algo/graph/12-mst"
+  ],
+  "da15": [
+   "01-computer-science-and-engineering/ds-and-algo/graph/13-connectivity-part1",
+   "01-computer-science-and-engineering/ds-and-algo/graph/13-connectivity-part2",
+   "01-computer-science-and-engineering/ds-and-algo/graph/13-connectivity-part3",
+   "01-computer-science-and-engineering/ds-and-algo/graph/14-eulerian"
+  ],
+  "da16": [
+   "01-computer-science-and-engineering/ds-and-algo/dp"
+  ],
+  "da17": [
+   "01-computer-science-and-engineering/ds-and-algo/backtracking",
+   "01-computer-science-and-engineering/ds-and-algo/constructive-algorithms"
+  ],
+  "da18": [
+   "01-computer-science-and-engineering/ds-and-algo/number-theory",
+   "01-computer-science-and-engineering/ds-and-algo/combinatorics",
+   "01-computer-science-and-engineering/ds-and-algo/bit-manipulation"
+  ],
+  "da19": [
+   "01-computer-science-and-engineering/ds-and-algo/game-theory",
+   "01-computer-science-and-engineering/ds-and-algo/computational-geometry"
+  ],
+  "da20": [
+   "01-computer-science-and-engineering/ds-and-algo/problem-solving-methodology",
+   "01-computer-science-and-engineering/ds-and-algo/editorials/LC-3786",
+   "01-computer-science-and-engineering/ds-and-algo/editorials/cses-1647",
+   "01-computer-science-and-engineering/ds-and-algo/editorials/cses-1673",
+   "01-computer-science-and-engineering/ds-and-algo/editorials/lc-895"
+  ],
+  "db01": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part0-selection-guide",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part1-types"
+  ],
+  "db02": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/indexing/0-index-fundamentals",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/indexing/1-btree-indexes",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part2a-indexing",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part2c-index-disk-pointers"
+  ],
+  "db03": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/indexing/2-lsm-tree-indexes"
+  ],
+  "db04": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/indexing/3-hash-indexes",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/indexing/5-fulltext-search-indexes",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/indexing/6-graph-indexes",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/indexing/7-bitmap-indexes",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/indexing/index-selection-guide"
+  ],
+  "db05": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part2b-storage-engine-internals"
+  ],
+  "db06": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part3-acid-transactions",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part5a-acid-base"
+  ],
+  "db07": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part4-schema-design",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part5-query-patterns",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part6-sql",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part7-cql"
+  ],
+  "db08": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/db-part8a-backup-restore-foundations"
+  ],
+  "db11": [
+   "01-computer-science-and-engineering/system-design/vectorized-execution"
+  ],
+  "ds01": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part1a-fundamentals"
+  ],
+  "ds02": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part1b-cap-pacelc",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part3e-consistency"
+  ],
+  "ds03": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part1c-time-clocks"
+  ],
+  "ds04": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part1d-flp-impossibility"
+  ],
+  "ds05": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part2a-sharding-vs-partitioning",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part2b-consistent-hashing",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part2c-data-partitioning",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part2d-data-sharding",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part2e-combined-approaches"
+  ],
+  "ds06": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part3a-replication",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part3b-write-path"
+  ],
+  "ds07": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part3c-conflict-contention",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part3d-crdt",
+   "01-computer-science-and-engineering/system-design/conflict-resolution"
+  ],
+  "ds08": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part4a-broadcast-primitives",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part3f-change-data-capture"
+  ],
+  "ds09": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part4b-leader-based-consensus"
+  ],
+  "ds10": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part4c-leaderless-consensus"
+  ],
+  "ds11": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part4d-coordination-services",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part4f-membership-failure-detection",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/coordination-control-plane"
+  ],
+  "ds12": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part4e-byzantine-fault-tolerance"
+  ],
+  "ds13": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part5b-distributed-transactions",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part5c-distributed-locking"
+  ],
+  "ds14": [
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part6b-design-patterns",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part6c-reliability-patterns",
+   "01-computer-science-and-engineering/system-design/service-protection-mechanisms"
+  ],
+  "ld01": [
+   "01-computer-science-and-engineering/low-level-design/oop-concepts",
+   "01-computer-science-and-engineering/low-level-design/solid-principles",
+   "01-computer-science-and-engineering/low-level-design/design-patterns"
+  ],
+  "ld02": [
+   "01-computer-science-and-engineering/low-level-design/lld-framework",
+   "01-computer-science-and-engineering/low-level-design/problem-domains",
+   "01-computer-science-and-engineering/low-level-design/questions/locker-system",
+   "01-computer-science-and-engineering/low-level-design/questions/inventory-management"
+  ],
+  "ld03": [
+   "01-computer-science-and-engineering/low-level-design/concurrency"
+  ],
+  "ld04": [
+   "01-computer-science-and-engineering/low-level-design/questions/blocking-queue",
+   "01-computer-science-and-engineering/low-level-design/questions/read-write-lock",
+   "01-computer-science-and-engineering/low-level-design/questions/dining-philosophers",
+   "01-computer-science-and-engineering/low-level-design/questions/sleeping-barber",
+   "01-computer-science-and-engineering/low-level-design/questions/building-h2o-molecule",
+   "01-computer-science-and-engineering/low-level-design/questions/cigarette-smokers",
+   "01-computer-science-and-engineering/low-level-design/questions/santa-claus",
+   "01-computer-science-and-engineering/low-level-design/questions/unisex-bathroom",
+   "01-computer-science-and-engineering/low-level-design/questions/print-foo-bar-alternately",
+   "01-computer-science-and-engineering/low-level-design/questions/print-zero-even-odd",
+   "01-computer-science-and-engineering/low-level-design/questions/fizz-buzz-multithreaded"
+  ],
+  "ld05": [
+   "01-computer-science-and-engineering/low-level-design/questions/thread-pool",
+   "01-computer-science-and-engineering/low-level-design/questions/task-scheduler",
+   "01-computer-science-and-engineering/low-level-design/questions/async-future",
+   "01-computer-science-and-engineering/low-level-design/questions/deferred-callback-executor",
+   "01-computer-science-and-engineering/low-level-design/questions/connection-pool",
+   "01-computer-science-and-engineering/low-level-design/questions/multithreaded-merge-sort",
+   "01-computer-science-and-engineering/low-level-design/questions/multithreaded-web-crawler",
+   "01-computer-science-and-engineering/system-design/server-side-processing-modes"
+  ],
+  "ld06": [
+   "01-computer-science-and-engineering/low-level-design/questions/concurrent-hashmap",
+   "01-computer-science-and-engineering/low-level-design/questions/lock-free-queue",
+   "01-computer-science-and-engineering/low-level-design/questions/concurrent-priority-queue",
+   "01-computer-science-and-engineering/low-level-design/questions/concurrent-bloom-filter",
+   "01-computer-science-and-engineering/low-level-design/questions/thread-safe-trie",
+   "01-computer-science-and-engineering/low-level-design/questions/concurrent-bfs-dfs"
+  ],
+  "ld07": [
+   "01-computer-science-and-engineering/low-level-design/questions/tic-tac-toe",
+   "01-computer-science-and-engineering/low-level-design/questions/connect-four",
+   "01-computer-science-and-engineering/low-level-design/questions/snake-and-ladder",
+   "01-computer-science-and-engineering/low-level-design/questions/chess"
+  ],
+  "ld08": [
+   "01-computer-science-and-engineering/low-level-design/questions/rate-limiter",
+   "01-computer-science-and-engineering/low-level-design/questions/pub-sub-broker",
+   "01-computer-science-and-engineering/low-level-design/questions/logger",
+   "01-computer-science-and-engineering/low-level-design/questions/cache",
+   "01-computer-science-and-engineering/low-level-design/questions/ticket-booking-system",
+   "01-computer-science-and-engineering/low-level-design/questions/ride-matching",
+   "01-computer-science-and-engineering/low-level-design/questions/meeting-scheduler",
+   "01-computer-science-and-engineering/low-level-design/questions/event-emitter",
+   "01-computer-science-and-engineering/low-level-design/questions/filesystem",
+   "01-computer-science-and-engineering/low-level-design/questions/adaptive-metadata-fetcher",
+   "01-computer-science-and-engineering/low-level-design/questions/pub-sub-broker-priority",
+   "01-computer-science-and-engineering/low-level-design/questions/train-platform-management",
+   "01-computer-science-and-engineering/low-level-design/questions/user-profile-service",
+   "01-computer-science-and-engineering/low-level-design/questions/word-frequency-counter"
+  ],
+  "pl01": [
+   "01-computer-science-and-engineering/programming-languages/cpp/part-01-c-features",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-02-classes-and-objects",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-03-memory-management",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-11-move-semantics-deep-dive",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-12-initialization-and-conversions",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-09-exceptions-and-error-handling"
+  ],
+  "pl02": [
+   "01-computer-science-and-engineering/programming-languages/cpp/part-04-stl-containers",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-05-stl-algorithms",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-08-templates-and-metaprogramming",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-07-concurrency-and-multithreading",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-14-lock-free-programming",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-13-modern-cpp-features",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-06-lambdas-and-functional",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-10-type-system-and-deduction"
+  ],
+  "pl03": [
+   "01-computer-science-and-engineering/programming-languages/go/part-03a-concurrency",
+   "01-computer-science-and-engineering/programming-languages/go/part-03b-concurrency-patterns",
+   "01-computer-science-and-engineering/programming-languages/go/part-05-memory-and-runtime"
+  ],
+  "pl04": [
+   "01-computer-science-and-engineering/programming-languages/go/part-01-core-language-features",
+   "01-computer-science-and-engineering/programming-languages/go/part-02-type-system",
+   "01-computer-science-and-engineering/programming-languages/go/part-06-error-handling-and-patterns",
+   "01-computer-science-and-engineering/programming-languages/go/part-07-modules-and-toolchain",
+   "01-computer-science-and-engineering/programming-languages/go/part-04-standard-library"
+  ],
+  "pl05": [
+   "01-computer-science-and-engineering/programming-languages/java/part-07-memory-management",
+   "01-computer-science-and-engineering/programming-languages/java/part-06a-concurrency",
+   "01-computer-science-and-engineering/programming-languages/java/part-06b-concurrency",
+   "01-computer-science-and-engineering/programming-languages/java/part-06c-concurrency",
+   "01-computer-science-and-engineering/programming-languages/java/part-06d-concurrency",
+   "01-computer-science-and-engineering/programming-languages/java/part-06e-concurrency"
+  ],
+  "pl06": [
+   "01-computer-science-and-engineering/programming-languages/java/part-01-core-language-features",
+   "01-computer-science-and-engineering/programming-languages/java/part-02-object-oriented-programming",
+   "01-computer-science-and-engineering/programming-languages/java/part-03-generics-and-type-system",
+   "01-computer-science-and-engineering/programming-languages/java/part-04-collections-framework",
+   "01-computer-science-and-engineering/programming-languages/java/part-05-modern-java-features",
+   "01-computer-science-and-engineering/programming-languages/java/part-08-ordering-and-sorting-patterns",
+   "01-computer-science-and-engineering/programming-languages/java/part-09-java-io-and-data-handling",
+   "01-computer-science-and-engineering/programming-languages/java/part-10-advanced-java-features",
+   "01-computer-science-and-engineering/programming-languages/java/part-11-string-manipulation"
+  ],
+  "sd01": [
+   "01-computer-science-and-engineering/system-design/limits-and-calculation/back-of-the-envelope-calculation",
+   "01-computer-science-and-engineering/system-design/limits-and-calculation/systems-limits-and-numbers"
+  ],
+  "sd02": [
+   "01-computer-science-and-engineering/system-design/caching"
+  ],
+  "sd03": [
+   "01-computer-science-and-engineering/system-design/scaling-reads",
+   "01-computer-science-and-engineering/system-design/scaling-writes",
+   "01-computer-science-and-engineering/system-design/contention-handling",
+   "01-computer-science-and-engineering/system-design/disk-io-scenarios",
+   "01-computer-science-and-engineering/system-design/networking-infra/part2-load-balancing"
+  ],
+  "sd04": [
+   "01-computer-science-and-engineering/system-design/client-server-communication-frameworks/framework-selection-guide",
+   "01-computer-science-and-engineering/system-design/client-server-communication-frameworks/graphql-api-design",
+   "01-computer-science-and-engineering/system-design/client-server-communication-frameworks/grpc-api-design",
+   "01-computer-science-and-engineering/system-design/client-server-communication-frameworks/rest-api-design",
+   "01-computer-science-and-engineering/system-design/client-server-communication-frameworks/sse-api-design",
+   "01-computer-science-and-engineering/system-design/client-server-communication-frameworks/webhook-api-design",
+   "01-computer-science-and-engineering/system-design/client-server-communication-frameworks/webrtc-and-p2p-design",
+   "01-computer-science-and-engineering/system-design/client-server-communication-frameworks/websocket-api-design",
+   "01-computer-science-and-engineering/system-design/real-time-updates"
+  ],
+  "sd05": [
+   "01-computer-science-and-engineering/system-design/messaging-systems",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/message-queues",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/event-streaming",
+   "01-computer-science-and-engineering/system-design/idempotency",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/distributed-message-queue"
+  ],
+  "sd06": [
+   "01-computer-science-and-engineering/system-design/data-formats-compression-encoding-encryption/compression",
+   "01-computer-science-and-engineering/system-design/data-formats-compression-encoding-encryption/data-formats",
+   "01-computer-science-and-engineering/system-design/data-formats-compression-encoding-encryption/encoding",
+   "01-computer-science-and-engineering/system-design/data-formats-compression-encoding-encryption/encryption-decryption"
+  ],
+  "sd07": [
+   "01-computer-science-and-engineering/system-design/long-running-tasks",
+   "01-computer-science-and-engineering/system-design/multi-step-processes",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/job-orchestration"
+  ],
+  "sd08": [
+   "01-computer-science-and-engineering/system-design/batch-stream-processing",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/data-processing-and-pipelines"
+  ],
+  "sd09": [
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/rate-limiter",
+   "01-computer-science-and-engineering/system-design/pagination-strategies",
+   "01-computer-science-and-engineering/system-design/contention-handling"
+  ],
+  "sd10": [
+   "01-computer-science-and-engineering/system-design/geo-distribution",
+   "01-computer-science-and-engineering/system-design/blob-handling",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/file-sync-transfer",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/distributed-storage",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/dropbox"
+  ],
+  "sd11": [
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/tinyurl",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/distributed-cache"
+  ],
+  "sd12": [
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/chat-system",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/news-aggregator",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/feed-ranking-systems",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/real-time-communication"
+  ],
+  "sd13": [
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/payment-system",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/payments-transactions",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/stock-exchange",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/robinhood",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/global-payroll"
+  ],
+  "sd14": [
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/google-maps",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/go-puff",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/job-scheduler",
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/inventory-booking"
+  ],
+  "sd15": [
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/kafka",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/sqs-rabbitmq"
+  ],
+  "sd16": [
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/redis",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/dynamo-db",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/cassandra",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/rocksdb"
+  ],
+  "sd17": [
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/innodb",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/postgresql",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/aurora",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/vitess",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/cockroach-db",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/berkeley-db"
+  ],
+  "sd18": [
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/click-house",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/pinot",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/elastic-search",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/spark",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/flink",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/mapreduce",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/gfs",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/hudi"
+  ],
+  "sd19": [
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/zookeeper",
+   "01-computer-science-and-engineering/system-design/tech-deep-dives/consul-etcd"
+  ],
+  "sd20": [
+   "01-computer-science-and-engineering/system-design/scaling-reads",
+   "01-computer-science-and-engineering/system-design/scaling-writes"
+  ]
+ },
+ "paths": [
+  {
+   "s": "maths",
+   "g": "logic",
+   "t": "Logic & Proof",
+   "code": "MA-101",
+   "x": [
+    "02-mathematics/formal-logic",
+    "02-mathematics/proof-techniques"
+   ]
+  }
+ ]
+}

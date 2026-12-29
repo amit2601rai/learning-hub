@@ -233,3 +233,18 @@ BY_ID['db']['more'] = DB_ADVANCED
 # how deep a stage goes, for the paths that are split into levels
 BY_ID['db']['levels'] = {1: 'Core', 2: 'Core', 3: 'Deep', **{k: 'Advanced' for k in range(4, 11)}}
 BY_ID['ai']['levels'] = {1: 'Core', 2: 'Deep', 3: 'Deep', 4: 'Deep', 5: 'Advanced'}
+
+# ---------------------------------------------------------------- notes: where the ones that no module was built from belong
+SD, PL, LD = CS + 'system-design/', CS + 'programming-languages/', CS + 'low-level-design/'
+DP = SD + 'design-patterns-and-problems/'
+NOTES_FOR = {                                              # module -> further notes on its subject
+    'cf07': [SD + 'networking-infra/part1-traffic-entry'], 'sd03': [SD + 'networking-infra/part2-load-balancing'],
+    'db11': [SD + 'vectorized-execution'], 'ds07': [SD + 'conflict-resolution'], 'ds11': [DP + 'coordination-control-plane'], 'ds14': [SD + 'service-protection-mechanisms'],
+    'sd05': [DP + 'design-problems/distributed-message-queue'], 'sd10': [DP + 'distributed-storage', DP + 'design-problems/dropbox'],
+    'ld05': [SD + 'server-side-processing-modes'],
+    'ld08': [LD + 'questions/' + x for x in ('adaptive-metadata-fetcher', 'pub-sub-broker-priority', 'train-platform-management', 'user-profile-service', 'word-frequency-counter')],
+    'pl01': [PL + 'cpp/part-09-exceptions-and-error-handling'], 'pl02': [PL + 'cpp/part-06-lambdas-and-functional', PL + 'cpp/part-10-type-system-and-deduction'],
+    'pl06': [PL + 'java/' + x for x in ('part-09-java-io-and-data-handling', 'part-10-advanced-java-features', 'part-11-string-manipulation')],
+}
+# paths that have notes but no modules yet
+NOTE_PATHS = [dict(s='maths', g='logic', t='Logic & Proof', code='MA-101', x=['02-mathematics/formal-logic', '02-mathematics/proof-techniques'])]

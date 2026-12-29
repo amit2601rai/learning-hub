@@ -239,3 +239,9 @@ section[data-open]>.tag{color:var(--h-lime)}
 .openp .add[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
 .openp .add .y,.openp .add[aria-pressed=true] .n{display:none}.openp .add[aria-pressed=true] .y{display:inline}
 .tr .dm{min-width:0;width:9px;height:9px;margin-left:9px}
+/* the end of a module: what builds on it, and its notes */
+#lh-next h2{margin:26px 0 4px;font-size:20px}
+.lk{list-style:none;margin:0 0 8px;padding:0}.lk li{margin:0;border-top:1px solid var(--line)}
+.lk a{display:block;padding:12px 0;color:var(--ink);text-decoration:none;line-height:1.4}.lk small{display:block;margin-top:2px;color:var(--mute);font-size:calc(13px*var(--fs))}
+.all a{display:grid;place-items:center;min-height:48px;margin-top:20px;border:1px solid var(--line2);border-radius:24px;color:var(--ink);font-weight:600;text-decoration:none}
+@media(hover:hover){.lk a:hover{color:var(--c)}}
