@@ -31,26 +31,24 @@ window.LOOK = (() => {
   };
   // category -> [hue, icon]. A module path, its notes folder and its video topic share one entry.
   const C = {
-    cs: ['green', 'term'], maths: ['amber', 'pi'], physics: ['blue', 'atom'], space: ['violet', 'planet'], ai: ['pink', 'net'], dr: ['indigo', 'cyl'], growth: ['cyan', 'sprout'],
+    cs: ['green', 'term'], maths: ['amber', 'pi'], physics: ['blue', 'atom'], space: ['violet', 'planet'], ai: ['pink', 'net'], growth: ['cyan', 'sprout'],
     'cs/cf': ['cyan', 'chip'], 'cs/da': ['amber', 'tree'], 'cs/ds': ['violet', 'nodes'], 'cs/db': ['teal', 'cyl'], 'cs/sd': ['blue', 'blocks'], 'cs/ld': ['rose', 'lock'], 'cs/pl': ['orange', 'code'],
-    'cs/formal': ['lime', 'forall'], 'cs/theory': ['pink', 'inf'], 'cs/networking': ['indigo', 'globe'], 'cs/streaming': ['green', 'waves'], 'cs/security': ['coral', 'shield'],
+    'cs/formal': ['lime', 'forall'], 'cs/theory': ['pink', 'inf'], 'cs/networking': ['indigo', 'globe'], 'cs/streaming': ['green', 'waves'], 'cs/security': ['coral', 'shield'], 'cs/ai': ['pink', 'net'],
     'maths/linalg': ['blue', 'matrix'], 'maths/analysis': ['orange', 'int'], 'maths/algebra': ['violet', 'x'], 'maths/vector': ['teal', 'field'], 'maths/de': ['rose', 'wave'], 'maths/methods': ['indigo', 'sum'],
     'maths/logic': ['cyan', 'venn'], 'maths/geometry': ['lime', 'tri'], 'maths/numbers': ['pink', 'hash'], 'maths/probability': ['green', 'bell'], 'maths/discrete': ['amber', 'tree'],
     'physics/foundations': ['amber', 'ruler'], 'physics/mechanics': ['blue', 'pend'], 'physics/em': ['orange', 'bolt'], 'physics/thermo': ['coral', 'thermo'], 'physics/quantum': ['violet', 'psi'],
     'physics/qinfo': ['pink', 'qubit'], 'physics/relativity': ['teal', 'warp'], 'physics/particle': ['lime', 'burst'], 'physics/condensed': ['cyan', 'lattice'],
     'space/cosmology': ['violet', 'bang'], 'space/galaxies': ['blue', 'spiral'], 'space/stars': ['amber', 'star'], 'space/blackholes': ['coral', 'hole'], 'space/planets': ['teal', 'orbit'], 'space/telescopes': ['cyan', 'scope'], 'space/missions': ['orange', 'rocket'],
     'ai/math': ['violet', 'sum'], 'ai/foundations': ['amber', 'target'], 'ai/llm': ['blue', 'tokens'], 'ai/generative': ['rose', 'spark'], 'ai/interp': ['lime', 'eye'], 'ai/rl': ['orange', 'loop'], 'ai/vision': ['teal', 'cam'], 'ai/scaling': ['cyan', 'gauge'],
-    'dr/1': ['amber', 'ruler'], 'dr/2': ['teal', 'cyl'], 'dr/3': ['rose', 'lock'], 'dr/4': ['blue', 'tree'], 'dr/5': ['violet', 'nodes'], 'dr/6': ['lime', 'waves'], 'dr/db-research': ['indigo', 'cyl'],
     modules: ['indigo', 'modules'], notes: ['lime', 'notes'], courses: ['teal', 'courses'], videos: ['coral', 'videos'], news: ['cyan', 'news'], blogs: ['orange', 'blogs'],
   };
-  const SAME = { 'maths/ma-204-linear-algebra-2': 'maths/linalg', 'physics/statistical-mechanics': 'physics/thermo', 'physics/quantum-mechanics': 'physics/quantum', 'maths/ma-203-probability': 'maths/probability', 'maths/ma-112-methods-2': 'maths/methods', 'cs/dp': 'cs/streaming', 'cs/algorithms': 'cs/da', 'cs/distributed': 'cs/ds', 'cs/databases': 'cs/db', 'cs/os': 'cs/cf', 'cs/languages': 'cs/pl', 'cs/core-concepts': 'cs/cf', 'cs/ds-and-algo': 'cs/da', 'cs/low-level-design': 'cs/ld', 'cs/programming-languages': 'cs/pl', 'cs/system-design': 'cs/sd', 'cs/formal-methods': 'cs/formal', 'cs/tla': 'cs/ds',
-    'maths/ma-104-linear-algebra': 'maths/linalg', 'maths/ma-105-calculus': 'maths/analysis', 'maths/ma-106-classical-algebra': 'maths/algebra', 'maths/ma-109-vector-calculus': 'maths/vector', 'maths/ma-110-odes': 'maths/de', 'maths/ma-111-methods': 'maths/methods', 'physics/classical-mechanics': 'physics/mechanics',
-    'ai/1': 'ai/math', 'ai/2': 'ai/foundations', 'ai/3': 'ai/llm', 'ai/4': 'ai/generative', 'ai/5': 'ai/interp' };
+  const SAME = { 'maths/ma-204-linear-algebra-2': 'maths/linalg', 'physics/statistical-mechanics': 'physics/thermo', 'physics/quantum-mechanics': 'physics/quantum', 'maths/ma-203-probability': 'maths/probability', 'maths/ma-112-methods-2': 'maths/methods', 'cs/dp': 'cs/streaming', 'cs/algorithms': 'cs/da', 'cs/distributed': 'cs/ds', 'cs/databases': 'cs/db', 'cs/os': 'cs/cf', 'cs/languages': 'cs/pl', 'cs/core-concepts': 'cs/cf', 'cs/ds-and-algo': 'cs/da', 'cs/low-level-design': 'cs/ld', 'cs/programming-languages': 'cs/pl', 'cs/system-design': 'cs/sd', 'cs/formal-methods': 'cs/formal', 'cs/tla': 'cs/ds', 'cs/dr': 'cs/db',
+    'maths/ma-104-linear-algebra': 'maths/linalg', 'maths/ma-105-calculus': 'maths/analysis', 'maths/ma-106-classical-algebra': 'maths/algebra', 'maths/ma-109-vector-calculus': 'maths/vector', 'maths/ma-110-odes': 'maths/de', 'maths/ma-111-methods': 'maths/methods', 'physics/classical-mechanics': 'physics/mechanics' };
   const svg = i => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[i] || ''}</svg>`;
   // cat('cs/databases') -> {c: 'var(--h-teal)', i: '<svg…>'}; an unknown category looks like its subject
-  const cat = key => { const e = C[SAME[key] || key] || C[String(key).split('/')[0]] || ['blue', 'notes']; return { c: `var(--h-${e[0]})`, i: svg(e[1]), known: !!C[SAME[key] || key], key: SAME[key] || key }; };
-  // the category of a module, from its id, subject, folder and stage in the path (AI Research and DB Research are one path each, coloured by stage)
-  const module = (id, s, area, stage) => (s === 'cs' && id ? 'cs/' + id.replace(/\d+$/, '') : s === 'dr' ? 'dr/' + (stage || [2, 7, 10, 13, 17, 99].findIndex(n => +String(id).replace(/\D/g, '') <= n) + 1) : s === 'ai' ? 'ai/' + (stage || [4, 6, 10, 14, 99].findIndex(n => +String(id).replace(/\D/g, '') <= n) + 1) : s + '/' + area);
+  const cat = key => { key = String(key).replace(/^cs\/ai-/, 'ai/'); const e = C[SAME[key] || key] || C[String(key).split('/')[0]] || ['blue', 'notes']; return { c: `var(--h-${e[0]})`, i: svg(e[1]), known: !!C[SAME[key] || key], key: SAME[key] || key }; };
+  // the category of a module: its path in computer science, its folder in maths and physics
+  const module = (id, s, area) => (s === 'cs' && id ? 'cs/' + id.replace(/\d+$/, '') : s + '/' + area);
 
   // ---------------------------------------------------------------- comfort settings, this device only
   const KEY = 'lh.look', root = document.documentElement;

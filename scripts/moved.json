@@ -1,0 +1,18 @@
+{
+  "01-computer-science-and-engineering/00-interactive-paths.html": "#learn/cs",
+  "01-computer-science-and-engineering/core-concepts/interactive/00-learning-path.html": "#learn/cs/cf",
+  "01-computer-science-and-engineering/ds-and-algo/interactive/00-learning-path.html": "#learn/cs/da",
+  "01-computer-science-and-engineering/low-level-design/interactive/00-learning-path.html": "#learn/cs/ld",
+  "01-computer-science-and-engineering/programming-languages/interactive/00-learning-path.html": "#learn/cs/pl",
+  "01-computer-science-and-engineering/system-design/interactive/00-data-processing-path.html": "#learn/cs/dp",
+  "01-computer-science-and-engineering/system-design/interactive/00-databases-path.html": "#learn/cs/db",
+  "01-computer-science-and-engineering/system-design/interactive/00-distributed-systems-path.html": "#learn/cs/ds",
+  "01-computer-science-and-engineering/system-design/interactive/00-system-design-path.html": "#learn/cs/sd",
+  "02-mathematics/ma-203-probability/00-learning-path.html": "#learn/maths/ma-203-probability",
+  "03-physics/classical-mechanics/00-learning-path.html": "#learn/physics/classical-mechanics",
+  "03-physics/electromagnetism/00-learning-path.html": "#learn/physics/em",
+  "03-physics/foundations/00-learning-path.html": "#learn/physics/foundations",
+  "03-physics/quantum-mechanics/00-learning-path.html": "#learn/physics/quantum-mechanics",
+  "06-ai-research/00-learning-path.html": "#learn/cs/ai",
+  "07-database-research/00-learning-path.html": "#learn/cs/db"
+}

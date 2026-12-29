@@ -26,9 +26,11 @@ const TRACK_OF = {
   '02-mathematics': 'maths',
   '03-physics': 'physics',
   '04-career-and-personal-growth': 'growth',
-  '06-ai-research': 'ai', '05-ai': 'ai', '05-ai-research': 'ai', 'ai': 'ai', 'ai-research': 'ai', '07-database-research': 'dr', 'space': 'space',
+  '06-ai-research': 'cs',
+  '07-database-research': 'cs',
+  'space': 'space',
 };
-const TRACKS = new Set(['physics', 'space', 'maths', 'cs', 'ai', 'dr', 'growth']);
+const TRACKS = new Set(['cs', 'physics', 'maths', 'space', 'growth']);
 
 function walk(dir, rel = '', out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -171,19 +173,37 @@ function soften(html) {
     ? part.replace(/#([0-9a-f]{6})\b/gi, (all, h) => { h = h.toLowerCase(); return SOFT[h] ? '#' + HUE[SOFT[h]] : h === '1b1b1d' ? '#1f1f22' : all; })
     : part.replace(/#([0-9a-f]{6})\b/gi, (all, h) => { h = h.toLowerCase(); return SOFT[h] ? `var(--h-${SOFT[h]})` : h === '1b1b1d' ? 'var(--bg2)' : all; }))).join('');
 }
-// module id -> [stage number, stage name], from the learning paths declared in the lesson engine
-const STAGE = (() => {
-  const src = fs.readFileSync(path.join(SITE, 'engine', 'lesson.js'), 'utf8'), out = {};
-  const paths = JSON.parse(/const CS_PATHS = (\{.*\});/.exec(src)[1]);
-  const names = Object.fromEntries(Object.entries(paths).map(([k, p]) => [k, p.stages || {}]));
-  for (const m of src.matchAll(/\{"id": "([a-z]+)(\d+)".*?"stage": (\d+)/g)) { const s = (names[m[1] === 'tla' ? 'ds' : m[1]] || {})[m[3]]; if (s) out[m[1] + m[2]] = [+m[3], s[0]]; }
-  // classical mechanics and foundations of physics are declared in the engine's own shorthand
-  const titles = b => Object.fromEntries([...b.matchAll(/^\s*(\d): \['([^']+)'/gm)].map(m => [m[1], m[2]]));
-  const cm = titles(src.slice(src.indexOf('const STAGES = {'), src.indexOf('/* PHYSICS-FOUNDATIONS:BEGIN'))), pf = titles(src.slice(src.indexOf('const PF_PATH')));
-  for (const m of src.matchAll(/M\('(p\d+)'.*\], (\d), true\)/g)) out[m[1]] = [+m[2], cm[m[2]]];
-  for (const m of src.matchAll(/\['(pf\d+)', \d+, .*?\], (\d), /g)) out[m[1]] = [+m[2], pf[m[2]]];
-  return out;
+// Every module and path, as declared in the lesson engine: stage, level, prerequisites and position in its path.
+const REG = (() => {
+  const src = fs.readFileSync(path.join(SITE, 'engine', 'lesson.js'), 'utf8');
+  const { COURSE, PATHS } = new Function(src.slice(src.indexOf('  const M = (id'), src.indexOf('  const byId =')) + '\nreturn { COURSE, PATHS };')();
+  return { PATHS, mods: COURSE, byId: Object.fromEntries(COURSE.map(m => [m.id, m])) };
 })();
+// The learning paths the app shows: computer science as declared above; in maths and physics each folder is a path.
+function learningPaths(items) {
+  const mods = items.filter(x => x.m && REG.byId[x.m]), by = Object.fromEntries(mods.map(x => [x.m, x])), out = [], seen = new Set();
+  for (const m of REG.mods) {
+    const x = by[m.id]; if (!x) continue;
+    const g = x.s === 'cs' ? m.pth : x.a, key = x.s + '/' + g;
+    if (!seen.has(key)) { seen.add(key); const [, code, name] = /^([A-Z]{2}-\d+)?(?: · )?(.*)$/.exec(x.al); out.push({ s: x.s, g, t: x.s === 'cs' ? REG.PATHS[g].title : name, ...(x.s !== 'cs' && code ? { code } : {}), m: [] }); }
+    out.find(p => p.s === x.s && p.g === g).m.push(m.id);
+  }
+  const order = Object.keys(REG.PATHS);
+  for (const p of out) if (p.s !== 'cs') p.m.sort((a, b) => REG.byId[a].n - REG.byId[b].n);
+  // computer science in the order of plan.py; elsewhere the foundations, then the main course, then by course code
+  const key = p => p.s + (p.s === 'cs' ? String(order.indexOf(p.g)).padStart(2, '0') : p.g === 'foundations' ? '0' : p.code ? '2' + p.code : '1');
+  return out.sort((a, b) => (key(a) < key(b) ? -1 : 1));
+}
+// Pages that no longer exist, and the address in the app that replaced them. Each becomes a tiny page that forwards there.
+const MOVED = JSON.parse(fs.readFileSync(path.join(__dirname, 'moved.json'), 'utf8'));
+function writeMoved() {
+  for (const [from, to] of Object.entries(MOVED)) {
+    const f = path.join(OUT, from), url = '../'.repeat(from.split('/').length) + 'index.html' + to;
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, `<!DOCTYPE html><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><script>location.replace(${JSON.stringify(url)})</script><meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">This page has moved</a>\n`);
+  }
+}
+const stageOf = id => { const m = REG.byId[id], st = m && (REG.PATHS[m.pth].stages || {})[m.stage]; return m ? { ...(st ? { sn: m.stage, st: st[0], ...(st[2] ? { lv: st[2] } : {}) } : {}), ...(m.pre.length ? { pre: m.pre } : {}) } : {}; };
 function lesson(rel, vault, list) {
   const html = fs.readFileSync(path.join(vault, rel), 'utf8');
   const meta = n => { const m = new RegExp(`<meta\\s+name=["']${n}["']\\s+content=(["'])([\\s\\S]*?)\\1`, 'i').exec(html); return m ? m[2] : ''; };
@@ -207,7 +227,7 @@ function lesson(rel, vault, list) {
   // the module's own table of contents, for the app's Contents view and for search
   const sc = [...html.matchAll(/<section class="part" id="([\w-]+)"(?:[^>]*?data-short="([^"]*)")?[^>]*>([\s\S]*?)(?=<section class="part"|<\/main>)/g)].map(m => [m[1], ent(m[2] || ((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(m[3]) || [])[1] || m[1]).replace(/<[^>]+>/g, ''))]);
   if (sc.some(x => x[0] === 'problems')) { const i = sc.findIndex(x => x[0] === 'mastery'); if (i >= 0) sc.splice(i, 1); }
-  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, ...(STAGE[meta('lh-module')] ? { sn: STAGE[meta('lh-module')][0], st: STAGE[meta('lh-module')][1] } : {}), t, s, a, al: ent(al), ...(g ? { g } : {}), w: (text.match(/\S+/g) || []).length, x: ent(meta('description')), ...(sc.length ? { sc } : {}) };
+  return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, ...stageOf(meta('lh-module')), t, s, a, al: ent(al), ...(g ? { g } : {}), w: (text.match(/\S+/g) || []).length, x: ent(meta('description')), ...(sc.length ? { sc } : {}) };
 }
 
 function build(vault, { list = false } = {}) {
@@ -221,7 +241,7 @@ function build(vault, { list = false } = {}) {
     const { data, body } = LN.frontMatter(raw);
     const parts = rel.split('/');
     const s = String(data.track || TRACK_OF[parts[0]] || '').toLowerCase();
-    if (!TRACKS.has(s)) { skipped.push(`${rel} (no track: add \`track: cs|maths|physics|space|ai|dr|growth\`)`); continue; }
+    if (!TRACKS.has(s)) { skipped.push(`${rel} (no track: add \`track: cs|physics|maths|space|growth\`)`); continue; }
     const inner = parts.slice(1, -1);                       // folders below the track folder
     const a = data.area ? String(data.area).toLowerCase().replace(/[^a-z0-9]+/g, '-') : (inner[0] || 'general');
     const al = data.area ? String(data.area) : inner[0] ? LN.humanize(inner[0]) : 'General';
@@ -237,7 +257,8 @@ function build(vault, { list = false } = {}) {
     }
     items.push({ id: idOf(rel), f: 'notes/' + safeSeg(rel), t, s, a, al, ...(g ? { g } : {}), w: words, x: snippet(body) });
   }
-  const lib = { at: Date.now(), articles: items };
+  const lib = { at: Date.now(), paths: learningPaths(items), moved: Object.fromEntries(Object.entries(MOVED).map(([k, v]) => [idOf(k), v])), articles: items };
+  if (!list) writeMoved();
   if (!list) fs.writeFileSync(path.join(SITE, 'articles.json'), JSON.stringify(lib));
   return { lib, picked, skipped, images: ctx.images.size, dropped: ctx.dropped };
 }
@@ -262,4 +283,4 @@ if (require.main === module) {
   if (summary && !list) fs.appendFileSync(summary, '### Articles\n```\n' + lines.join('\n') + '\n```\n');
 }
 
-module.exports = { build, select, rewrite, globRe };
+module.exports = { build, select, rewrite, globRe, REG };
