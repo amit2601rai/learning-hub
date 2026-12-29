@@ -1,7 +1,7 @@
 /* My learning: favourites, to-dos, study time and backups.
  * Shared by the app (index.html) and by the interactive lesson pages (lesson.js loads it).
  * Everything stays in this browser's localStorage: nothing is uploaded.
- *   lh.favs   [{k,id,t,s,sub,u,at}]                      k: a note/module · c course · v video · b blog post · n news
+ *   lh.favs   [{k,id,t,s,sub,u,at}]                      k: a note/module · c course · v video · b blog post · n news · p open problem
  *   lh.todos  [{id,t,due,at,up,done,auto,r:{k,id,s,sub,u}}]  due: 'YYYY-MM-DD' or ''; done: timestamp or 0
  *   lh.days   {'YYYY-MM-DD':{m:{track:minutes},q:questions answered}}
  */
@@ -194,10 +194,10 @@ dialog.me-sheet::backdrop{background:rgba(4,5,12,.62)}
   // ------------------------------------------------------------- lesson pages: buttons in the bar, history, time
   function lesson(o) {                                                    // {id, title, track, area, root}
     const x = { k: 'a', id: o.id, t: o.title, s: o.track, sub: o.area, u: 'notes/' + o.id + '.html' };
-    resolve = r => (r === ref(x) ? x : null);
+    const all = [x, ...(o.more || [])]; resolve = r => all.find(y => ref(y) === r) || null;
     const bar = document.querySelector('.lbar .sp'); if (bar) bar.insertAdjacentHTML('afterend', star(x) + plan(x));
     set('lh.hist', [{ k: 'a', id: x.id, at: Date.now() }, ...get('lh.hist', []).filter(h => !(h.k === 'a' && h.id === x.id))].slice(0, 60));
-    clock(() => ({ track: o.track }));
+    clock(() => ({ track: o.track })); paintButtons();
   }
   root.ME = Object.assign({}, pure, { get, set, esc, ref, favs, todos, isFav, openTodo, toggleFav, addTodo, editTodo, removeTodos, finish, clock, days: () => get('lh.days', {}), saveBackup, restore, star, plan, toast, sheet, icons: I, onChange: f => subs.push(f), setResolver: f => { resolve = f; }, lesson });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
