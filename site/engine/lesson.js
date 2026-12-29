@@ -508,8 +508,11 @@
   function nextBox() {
     const el = $('#lh-next'); if (!el || !MOD) return;
     const me = byId[MOD]; if (!me) return;
-    const uses = COURSE.filter(m => m.pre.includes(MOD));
-    el.innerHTML = `<div class="box used"><span class="bt">Where this leads</span><p style="margin:0">${uses.length ? 'This module is a prerequisite for ' + uses.map(m => `${m.ready ? `<a href="${ROOT}notes/${m.path}">` : ''}${label(m)} · ${m.t}${m.ready ? '</a>' : ''}`).join('; ') + '.' : ''} <a href="${pathOf(me)}">See all modules of this path →</a></p></div>`;
+    const uses = COURSE.filter(m => m.pre.includes(MOD) && m.ready), notes = JSON.parse(el.dataset.notes || '[]'), txt = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+    const place = m => (m.kind === 'cs' ? `${PATHS[m.pth].title} ${m.n}${levelOf(m) ? ', ' + levelOf(m) : ''}` : label(m));
+    el.innerHTML = (uses.length ? `<h2>Where this leads</h2><ul class="lk">${uses.map(m => `<li><a href="${ROOT}notes/${m.path}">${m.t}<small>${place(m)}</small></a></li>`).join('')}</ul>` : '') +
+      (notes.length ? `<h2>Notes on this</h2><ul class="lk">${notes.map(([id, t]) => `<li><a href="${ROOT}index.html#read/${encodeURI(id)}">${txt(t)}</a></li>`).join('')}</ul>` : '') +
+      `<p class="all"><a href="${pathOf(me)}">All modules of this path</a></p>`;
   }
 
   // ---------------------------------------------------------------- simulation toolkit
@@ -754,7 +757,7 @@
     mergeSets(); chrome(); steps(); problems(); openProblems(); nextBox(); references();
     // formulas change the height of what's above: once they're set, go back to the address asked for, unless you've already moved on
     let moved = false; for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { moved = true; }, { once: true, passive: true });
-    typeset(() => { const el = !moved && location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); });
+    typeset(() => { const el = !moved && location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView({ behavior: 'instant' }); });
     progress(); mine();
     if (MOD) { const m = ms(MOD); m.last = Date.now(); save(); }
   }

@@ -194,6 +194,21 @@ function learningPaths(items) {
   const key = p => p.s + (p.s === 'cs' ? String(order.indexOf(p.g)).padStart(2, '0') : p.g === 'foundations' ? '0' : p.code ? '2' + p.code : '1');
   return out.sort((a, b) => (key(a) < key(b) ? -1 : 1));
 }
+// Every note has one home: the module it belongs to (cs-plan/notes.json), otherwise the end of a path, chosen by its folder.
+const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'cs-plan', 'notes.json'), 'utf8'));
+const FOLDERS = [[/^01-[^/]+\/core-concepts\//, 'cs/cf'], [/^01-[^/]+\/ds-and-algo\//, 'cs/da'], [/^01-[^/]+\/low-level-design\//, 'cs/ld'], [/^01-[^/]+\/programming-languages\//, 'cs/pl'], [/^01-[^/]+\/formal-methods\//, 'cs/ds'],
+  [/\/database-and-distributed-systems\/(db-|indexing\/)/, 'cs/db'], [/\/database-and-distributed-systems\//, 'cs/ds'], [/^01-/, 'cs/sd'], [/^06-/, 'cs/ai'], [/^07-/, 'cs/db'], [/^02-/, 'maths/logic'], [/^03-/, 'physics/foundations']];
+function placeNotes(items, paths) {
+  const notes = new Map(items.filter(x => x.k !== 'h').map(x => [x.id, x])), placed = new Set();
+  for (const x of items) { const mine = (NOTES.mods[x.m] || []).filter(id => notes.has(id)); if (mine.length) { x.nt = mine; mine.forEach(id => placed.add(id)); } }
+  for (const p of NOTES.paths) { const xs = p.x.filter(id => notes.has(id)); if (xs.length) { paths.splice(paths.findIndex(q => q.s === p.s), 0, { ...p, m: [], x: xs }); xs.forEach(id => placed.add(id)); } }
+  for (const x of notes.values()) {
+    if (placed.has(x.id) || /(^|\/)README$/.test(x.id) && x.id.split('/').length < 3) continue;      // a folder's cover page belongs nowhere; search still finds it
+    const own = paths.find(p => p.s === x.s && p.g === x.a), key = own ? own.s + '/' + own.g : (FOLDERS.find(f => f[0].test(x.id)) || [])[1], p = paths.find(p => p.s + '/' + p.g === key) || paths.find(p => p.s === x.s);
+    if (p) (p.x = p.x || []).push(x.id);
+  }
+  return paths;
+}
 // Pages that no longer exist, and the address in the app that replaced them. Each becomes a tiny page that forwards there.
 const MOVED = JSON.parse(fs.readFileSync(path.join(__dirname, 'moved.json'), 'utf8'));
 function writeMoved() {
@@ -240,12 +255,14 @@ function withProblems(html, xs) {
   const end = html.indexOf('</section>', at), h3 = html.indexOf('<h3>Questions to start on</h3>', at), h2 = html.indexOf('</h2>', at) + 5, i = h3 > 0 && h3 < end ? h3 : h2;
   return html.slice(0, i) + (i === h2 ? '\n' : '') + xs.map(statement).join('') + html.slice(i);
 }
-function lesson(rel, vault, list, problems = []) {
+function lesson(rel, vault, list, problems = [], notes = {}) {
   let html = fs.readFileSync(path.join(vault, rel), 'utf8');
   const meta = n => { const m = new RegExp(`<meta\\s+name=["']${n}["']\\s+content=(["'])([\\s\\S]*?)\\1`, 'i').exec(html); return m ? m[2] : ''; };
   const parts = rel.split('/');
   const s = (meta('lh-track') || TRACK_OF[parts[0]] || '').toLowerCase();
   if (!TRACKS.has(s)) return null;
+  const about = (NOTES.mods[meta('lh-module')] || []).filter(id => notes[id]);
+  if (about.length) html = html.replace('<div id="lh-next"></div>', () => `<div id="lh-next" data-notes="${escH(JSON.stringify(about.map(id => [id, notes[id]])))}"></div>`);
   html = withProblems(html, problems.filter(p => p.m.includes(meta('lh-module'))));
   const inner = parts.slice(1, -1);
   const a = meta('lh-area-id') || inner[0] || 'general';
@@ -271,9 +288,10 @@ function build(vault, { list = false } = {}) {
   const picked = select(vault);
   const ctx = { vault, list, published: new Set(picked), images: new Set(), dropped: 0 };
   if (!list) { fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); }
-  const items = [], skipped = [], problems = openProblems(picked, vault);
+  const items = [], skipped = [], problems = openProblems(picked, vault), titleOf = (data, body, rel) => { const h1 = /^\s{0,3}#\s+(.+?)\s*#*\s*$/m.exec(body); return String(data.title || (h1 && h1[1].replace(/[*_`]/g, '')) || LN.humanize(path.basename(rel))).replace(/^Category \d+: /, ''); };
+  const titles = Object.fromEntries(picked.filter(r => /\.md$/i.test(r)).map(r => { const { data, body } = LN.frontMatter(fs.readFileSync(path.join(vault, r), 'utf8')); return [idOf(r), titleOf(data, body, r)]; }));
   for (const rel of picked) {
-    if (/\.html$/i.test(rel)) { const it = lesson(rel, vault, list, problems); it ? items.push(it) : skipped.push(`${rel} (no track)`); continue; }
+    if (/\.html$/i.test(rel)) { const it = lesson(rel, vault, list, problems, titles); it ? items.push(it) : skipped.push(`${rel} (no track)`); continue; }
     const raw = fs.readFileSync(path.join(vault, rel), 'utf8');
     const { data, body } = LN.frontMatter(raw);
     const parts = rel.split('/');
@@ -283,8 +301,7 @@ function build(vault, { list = false } = {}) {
     const a = data.area ? String(data.area).toLowerCase().replace(/[^a-z0-9]+/g, '-') : (inner[0] || 'general');
     const al = data.area ? String(data.area) : inner[0] ? LN.humanize(inner[0]) : 'General';
     const g = inner.slice(1).map(LN.humanize).join(' › ');
-    const h1 = /^\s{0,3}#\s+(.+?)\s*#*\s*$/m.exec(body);
-    const t = String(data.title || (h1 && h1[1].replace(/[*_`]/g, '')) || LN.humanize(parts[parts.length - 1]));
+    const t = titles[idOf(rel)];
     const out = rewrite(body, rel, ctx);
     const words = (body.match(/\S+/g) || []).length;
     if (!list) {
@@ -294,7 +311,7 @@ function build(vault, { list = false } = {}) {
     }
     items.push({ id: idOf(rel), f: 'notes/' + safeSeg(rel), t, s, a, al, ...(g ? { g } : {}), w: words, x: snippet(body) });
   }
-  const lib = { at: Date.now(), paths: learningPaths(items), moved: Object.fromEntries(Object.entries(MOVED).map(([k, v]) => [idOf(k), v])), problems: problems.map(({ rel, lines, ...p }) => p), articles: items };
+  const lib = { at: Date.now(), paths: placeNotes(items, learningPaths(items)), moved: Object.fromEntries(Object.entries(MOVED).map(([k, v]) => [idOf(k), v])), problems: problems.map(({ rel, lines, ...p }) => p), articles: items };
   if (!list) writeMoved();
   if (!list) fs.writeFileSync(path.join(SITE, 'articles.json'), JSON.stringify(lib));
   return { lib, picked, skipped, images: ctx.images.size, dropped: ctx.dropped };

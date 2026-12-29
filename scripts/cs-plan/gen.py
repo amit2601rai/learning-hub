@@ -2,7 +2,7 @@
 # plan.py is the source: paths, stages, levels, prerequisites and the notes each module was built from.
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from plan import PATHS, CS
+from plan import PATHS, CS, NOTES_FOR, NOTE_PATHS
 VAULT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../../knowledge-vault')) + '/'
 LH = os.path.join(HERE, '../../site/engine/lesson.js')
 
@@ -35,13 +35,25 @@ print(len(PATHS), 'paths', len(mods), 'modules,', sum(m['ready'] for m in mods),
 ids = {m['id'] for m in mods} | {f'm{i:02d}' for i in range(1, 21)}   # maths modules live in lesson.js
 for m in mods:
     for p in m['pre']: assert p in ids, (m['id'], p)
-# the notes a module was built from exist
-miss = []
+# ------------------------------------------------ module -> its notes (read by build-articles.js): the ones it was built from, then further ones
 BASE = {'cf': 'core-concepts/', 'da': 'ds-and-algo/', 'db': 'system-design/', 'ds': 'system-design/', 'sd': 'system-design/', 'dp': 'system-design/', 'ld': 'low-level-design/', 'pl': 'programming-languages/'}
+notes, miss = {}, []
 for P in PATHS:
-    for m in P['mods']:
+    for i, m in enumerate(P['mods'], 1):
+        mine = []
         for x in m[5]:
             if re.match(r'[AD]R-\d', x): continue           # a roadmap course, not a note
-            base = VAULT + CS + BASE[P['id']]
-            if not any(os.path.exists(base + d + x + e) for d in ('', 'database-and-distributed-systems/', 'design-patterns-and-problems/') for e in ('.md', '')): miss.append((P['id'], x))
+            for d in ('', 'database-and-distributed-systems/', 'design-patterns-and-problems/'):
+                f = CS + BASE[P['id']] + d + x
+                if os.path.exists(VAULT + f + '.md'): mine.append(f); break
+                if os.path.isdir(VAULT + f): mine += sorted(os.path.relpath(os.path.join(r, n), VAULT)[:-3] for r, _, ns in os.walk(VAULT + f) for n in ns if n.endswith('.md')); break
+                if os.path.exists(VAULT + f): break
+            else: miss.append((P['id'], x))
+        if mine: notes[f"{P['id']}{i:02d}"] = mine
+for k, xs in NOTES_FOR.items():
+    assert k in ids, k
+    for x in xs:
+        if os.path.exists(VAULT + x + '.md'): notes.setdefault(k, []).append(x)
+        else: miss.append((k, x))
+json.dump({'mods': dict(sorted(notes.items())), 'paths': NOTE_PATHS}, open(os.path.join(HERE, 'notes.json'), 'w'), ensure_ascii=False, indent=1)
 print('missing sources:', miss)
