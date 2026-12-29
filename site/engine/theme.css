@@ -20,3 +20,6 @@ html[data-tone=warm]{
 }
 html[data-size="1"]{--fs:1.1}
 html[data-size="2"]{--fs:1.22}
+/* the marker for open problems: filled when a paper names the problem as open, an outline when it's our own reading */
+.dm{flex:none;display:inline-block;width:10px;height:10px;margin:0 2px;border:2px solid var(--h-lime);border-radius:2px;transform:rotate(45deg)}
+.dm.full{background:var(--h-lime)}

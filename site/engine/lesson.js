@@ -296,7 +296,7 @@
       return { id: el.id, el, t: plain(x), sim };
     }));
     const name = p => p.dataset.short || plain(p.querySelector('h2') || p);
-    const rows = parts.map((p, i) => `<li data-i="${i}"><div class="tr"><a href="#${p.id}"><i>${i + 1}</i><span>${name(p)}</span></a>${subs[i].length ? `<button type="button" class="tx" aria-expanded="false" aria-label="Show what’s in ${name(p).replace(/"/g, '')}"></button>` : ''}</div>${subs[i].length ? `<ul>${subs[i].map(s => `<li><a href="#${s.id}"${s.sim ? ' class="sm"' : ''}>${s.t}</a></li>`).join('')}</ul>` : ''}</li>`).join('');
+    const rows = parts.map((p, i) => `<li data-i="${i}"><div class="tr"><a href="#${p.id}"><i>${i + 1}</i><span>${name(p)}${p.hasAttribute('data-open') ? '<i class="dm" aria-hidden="true"></i>' : ''}</span></a>${subs[i].length ? `<button type="button" class="tx" aria-expanded="false" aria-label="Show what’s in ${name(p).replace(/"/g, '')}"></button>` : ''}</div>${subs[i].length ? `<ul>${subs[i].map(s => `<li><a href="#${s.id}"${s.sim ? ' class="sm"' : ''}>${s.t}</a></li>`).join('')}</ul>` : ''}</li>`).join('');
     const L = me ? COURSE.filter(x => x.pth === me.pth && x.ready) : [], k = L.indexOf(me), pv = L[k - 1], nx = me && L[k + 1];
     const mod = m => `<li><a href="${ROOT}notes/${m.path}"${m === me ? ' aria-current="page"' : ''}><i>${statusOf(m) === 'mastered' ? '✓' : m.pth === 'cm' ? (m.kind === 'maths' ? 'M' : 'P') + m.n : m.n}</i><span>${m.t}</span></a></li>`;
     const side = h('aside', { class: 'toc', id: 'toc', 'aria-label': 'Contents' }, `<div class="th"><b>Contents</b><button type="button" class="tc" aria-label="Close contents"></button></div>
@@ -734,19 +734,28 @@
     const b = out.querySelector('button');
     if (b) b.onclick = () => { if (m.mastered) { m.mastered = false; m.manual = false; delete m.masteredAt; } else { m.mastered = true; m.manual = true; m.masteredAt = Date.now(); } save(); progress(); };
   }
+  // An open problem can go on your list on its own
+  function openProblems() {
+    $$('.openp').forEach(e => { const id = e.dataset.problem, t = e.dataset.title.replace(/"/g, '&quot;'); e.append(h('button', { type: 'button', class: 'add', 'data-plan': 'p|' + id, 'aria-pressed': 'false' }, '<span class="n">Add to my list</span><span class="y">On my list</span>')); e.lastChild.setAttribute('aria-label', 'Add to to-do list: ' + t); });
+  }
   // Favourites, to-do list, history and study time (engine/me.js, shared with the app)
   function mine() {
     const id = decodeURIComponent(location.pathname.split('/notes/')[1] || '').replace(/\.html$/, ''); if (!MOD || !id) return;
     const meta = n => (document.querySelector(`meta[name="${n}"]`) || {}).content || '';
     const e = document.createElement('script'); e.src = ROOT + 'engine/me.js';
-    e.onload = () => window.ME && ME.lesson({ id, title: byId[MOD] ? byId[MOD].t : document.title, track: meta('lh-track') || 'physics', area: 'Module · ' + (byId[MOD] ? label(byId[MOD]) : meta('lh-area')) });
+    e.onload = () => window.ME && ME.lesson({ id, title: byId[MOD] ? byId[MOD].t : document.title, track: meta('lh-track') || 'physics', area: 'Module · ' + (byId[MOD] ? label(byId[MOD]) : meta('lh-area')),
+      more: $$('.openp').map(p => ({ k: 'p', id: p.dataset.problem, t: p.dataset.title, s: 'cs', sub: 'Open problem, ' + (byId[MOD] ? PATHS[byId[MOD].pth].title + ' ' + byId[MOD].n : ''), u: 'notes/' + id + '.html#' + p.id })) });
     document.head.append(e);
   }
   function boot() {
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
     document.head.append(fonts);
     if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = document.documentElement.dataset.tone === 'warm' ? '#1c1916' : '#19191b'; document.head.append(tc); }
-    mergeSets(); chrome(); steps(); problems(); nextBox(); references(); typeset(); progress(); mine();
+    mergeSets(); chrome(); steps(); problems(); openProblems(); nextBox(); references();
+    // formulas change the height of what's above: once they're set, go back to the address asked for, unless you've already moved on
+    let moved = false; for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { moved = true; }, { once: true, passive: true });
+    typeset(() => { const el = !moved && location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); });
+    progress(); mine();
     if (MOD) { const m = ms(MOD); m.last = Date.now(); save(); }
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();

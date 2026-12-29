@@ -229,3 +229,13 @@ main :not(pre)>code{overflow-wrap:anywhere}
 .tw th{color:var(--ink);background:var(--panel)}
 .tw tr:last-child td{border-bottom:0}
 .steps+.row{margin-bottom:18px}
+/* open problems */
+section[data-open]>.tag{color:var(--h-lime)}
+.openp{margin:22px 0;padding:20px 20px 18px;border-radius:18px;background:color-mix(in srgb,var(--h-lime) 9%,var(--bg2));scroll-margin-top:76px}
+.openp h3{margin:0 0 10px}
+.openp p{margin:0 0 12px}
+.openp .ol{display:flex;align-items:center;gap:9px;margin-bottom:8px;color:var(--h-lime);font-weight:600;font-size:14px}
+.openp .add{min-height:46px;margin-top:4px;padding:0 20px;border:0;border-radius:23px;background:var(--h-lime);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer}
+.openp .add[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+.openp .add .y,.openp .add[aria-pressed=true] .n{display:none}.openp .add[aria-pressed=true] .y{display:inline}
+.tr .dm{min-width:0;width:9px;height:9px;margin-left:9px}

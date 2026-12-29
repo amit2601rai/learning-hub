@@ -204,12 +204,49 @@ function writeMoved() {
   }
 }
 const stageOf = id => { const m = REG.byId[id], st = m && (REG.PATHS[m.pth].stages || {})[m.stage]; return m ? { ...(st ? { sn: m.stage, st: st[0], ...(st[2] ? { lv: st[2] } : {}) } : {}), ...(m.pre.length ? { pre: m.pre } : {}) } : {}; };
-function lesson(rel, vault, list) {
-  const html = fs.readFileSync(path.join(vault, rel), 'utf8');
+// The open problems: each "### 2.1 Title [named]" in a published open-problems.md, with its Known / Open / First experiment / Where
+// lines and the modules that teach its background. The statement is written into those modules; the app lists the titles.
+function openProblems(picked, vault) {
+  const byFile = Object.fromEntries(REG.mods.map(m => [m.path, m])), out = [];
+  for (const rel of picked.filter(p => /(^|\/)open-problems\.md$/.test(p))) {
+    const md = LN.frontMatter(fs.readFileSync(path.join(vault, rel), 'utf8')).body; let g = '';
+    for (const part of md.split(/\n(?=#{2,3} )/)) {
+      const top = /^## (?:\d+ · )?(.+)/.exec(part); if (top) { g = top[1].trim(); continue; }
+      const h = /^### ([\d.]+) (.+?) \[(named|reading)\]/.exec(part); if (!h) continue;
+      const lines = [...part.matchAll(/^- \*\*(.+?):?\*\*:?\s*(.+)$/gm)].map(m => [m[1], m[2]]);
+      const mods = lines.filter(l => /^Learn it here/.test(l[0])).flatMap(l => [...l[1].matchAll(/\]\(([^)]+)\)/g)].map(m => byFile[resolve(rel, m[1])]).filter(Boolean));
+      if (!mods.length) throw new Error(`${rel}: ${h[2]} names no module`);
+      const p = mods[0].pth;
+      out.push({ id: `${p}-${h[1]}`, p, t: h[2], ...(h[3] === 'named' ? { n: 1 } : {}), g, m: mods.map(m => m.id), rel, lines: lines.filter(l => !/^Learn it here/.test(l[0])) });
+    }
+  }
+  return out;
+}
+const escH = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// the little Markdown the statements use: links, bold, italics, code
+const curly = s => s.replace(/(^|[\s(\[])"/g, '$1“').replace(/"/g, '”').replace(/(\w)'(\w)/g, '$1’$2');
+const inline = (s, rel) => escH(curly(s)).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (all, t, u) => { if (isExternal(u)) return `<a href="${u}" target="_blank" rel="noopener">${t}</a>`; const r = resolve(rel, u); return r && /\.html$/.test(r) ? `<a href="{{ROOT}}notes/${encodeURI(safeSeg(r))}">${t}</a>` : t; })
+  .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>');
+const statement = x => `<div class="openp" id="open-${x.id.replace('.', '-')}" data-problem="${x.id}" data-title="${escH(x.t)}">
+<p class="ol"><i class="dm${x.n ? ' full' : ''}" aria-hidden="true"></i>${x.n ? 'Open problem, named in a paper' : 'Open problem, our reading'}</p>
+<h3>${inline(x.t, x.rel)}</h3>
+${x.lines.map(([l, s]) => `<p><strong>${escH(l)}${/[.:]$/.test(l) ? '' : '.'}</strong> ${inline(s, x.rel)}</p>`).join('\n')}
+</div>
+`;
+// before "Questions to start on" if the section has that heading, otherwise right under its title
+function withProblems(html, xs) {
+  if (!xs.length) return html;
+  const at = html.search(/<section class="part"[^>]*\bdata-open\b/); if (at < 0) throw new Error('no open-questions section for ' + xs.map(x => x.id));
+  const end = html.indexOf('</section>', at), h3 = html.indexOf('<h3>Questions to start on</h3>', at), h2 = html.indexOf('</h2>', at) + 5, i = h3 > 0 && h3 < end ? h3 : h2;
+  return html.slice(0, i) + (i === h2 ? '\n' : '') + xs.map(statement).join('') + html.slice(i);
+}
+function lesson(rel, vault, list, problems = []) {
+  let html = fs.readFileSync(path.join(vault, rel), 'utf8');
   const meta = n => { const m = new RegExp(`<meta\\s+name=["']${n}["']\\s+content=(["'])([\\s\\S]*?)\\1`, 'i').exec(html); return m ? m[2] : ''; };
   const parts = rel.split('/');
   const s = (meta('lh-track') || TRACK_OF[parts[0]] || '').toLowerCase();
   if (!TRACKS.has(s)) return null;
+  html = withProblems(html, problems.filter(p => p.m.includes(meta('lh-module'))));
   const inner = parts.slice(1, -1);
   const a = meta('lh-area-id') || inner[0] || 'general';
   const al = meta('lh-area') || (inner[0] ? LN.humanize(inner[0]) : 'General');
@@ -225,7 +262,7 @@ function lesson(rel, vault, list) {
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
   const g = meta('lh-group');
   // the module's own table of contents, for the app's Contents view and for search
-  const sc = [...html.matchAll(/<section class="part" id="([\w-]+)"(?:[^>]*?data-short="([^"]*)")?[^>]*>([\s\S]*?)(?=<section class="part"|<\/main>)/g)].map(m => [m[1], ent(m[2] || ((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(m[3]) || [])[1] || m[1]).replace(/<[^>]+>/g, ''))]);
+  const sc = [...html.matchAll(/<section class="part" id="([\w-]+)"(?:[^>]*?data-short="([^"]*)")?[^>]*>([\s\S]*?)(?=<section class="part"|<\/main>)/g)].map(m => [m[1], ent(m[2] || ((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(m[3]) || [])[1] || m[1]).replace(/<[^>]+>/g, '')), ...(/^<section[^>]*\bdata-open\b/.test(m[0]) ? [1] : [])]);
   if (sc.some(x => x[0] === 'problems')) { const i = sc.findIndex(x => x[0] === 'mastery'); if (i >= 0) sc.splice(i, 1); }
   return { id: idOf(rel), f: out, k: 'h', m: meta('lh-module') || undefined, ...stageOf(meta('lh-module')), t, s, a, al: ent(al), ...(g ? { g } : {}), w: (text.match(/\S+/g) || []).length, x: ent(meta('description')), ...(sc.length ? { sc } : {}) };
 }
@@ -234,9 +271,9 @@ function build(vault, { list = false } = {}) {
   const picked = select(vault);
   const ctx = { vault, list, published: new Set(picked), images: new Set(), dropped: 0 };
   if (!list) { fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); }
-  const items = [], skipped = [];
+  const items = [], skipped = [], problems = openProblems(picked, vault);
   for (const rel of picked) {
-    if (/\.html$/i.test(rel)) { const it = lesson(rel, vault, list); it ? items.push(it) : skipped.push(`${rel} (no track)`); continue; }
+    if (/\.html$/i.test(rel)) { const it = lesson(rel, vault, list, problems); it ? items.push(it) : skipped.push(`${rel} (no track)`); continue; }
     const raw = fs.readFileSync(path.join(vault, rel), 'utf8');
     const { data, body } = LN.frontMatter(raw);
     const parts = rel.split('/');
@@ -257,7 +294,7 @@ function build(vault, { list = false } = {}) {
     }
     items.push({ id: idOf(rel), f: 'notes/' + safeSeg(rel), t, s, a, al, ...(g ? { g } : {}), w: words, x: snippet(body) });
   }
-  const lib = { at: Date.now(), paths: learningPaths(items), moved: Object.fromEntries(Object.entries(MOVED).map(([k, v]) => [idOf(k), v])), articles: items };
+  const lib = { at: Date.now(), paths: learningPaths(items), moved: Object.fromEntries(Object.entries(MOVED).map(([k, v]) => [idOf(k), v])), problems: problems.map(({ rel, lines, ...p }) => p), articles: items };
   if (!list) writeMoved();
   if (!list) fs.writeFileSync(path.join(SITE, 'articles.json'), JSON.stringify(lib));
   return { lib, picked, skipped, images: ctx.images.size, dropped: ctx.dropped };
