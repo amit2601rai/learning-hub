@@ -84,6 +84,7 @@ Colour means category. Every subject, learning path, topic and content type has 
 
 - `site/engine/theme.css` holds the palette (twelve hues of nearly equal lightness, each at least 7:1 on the page), the greys, the warm tone and the text sizes.
 - `site/engine/look.js` says which category gets which hue and icon, and stores the display settings (`lh.look`).
+- Links from a note to a published module (`[AI 4](04-optimisation.html)`) open the module in the same tab. From a module to a note, write `{{ROOT}}index.html#read/<path without .md>`.
 - `scripts/build-articles.js` maps the brighter colours drawn into module diagrams to the same palette, and adds each module's stage name.
 
 Settings → Display has the tone (charcoal, warm, or warm at night) and text size. Both apply to the app and to every module page.

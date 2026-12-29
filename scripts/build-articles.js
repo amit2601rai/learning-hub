@@ -98,6 +98,7 @@ function rewrite(md, rel, ctx) {
     const [u, hash] = url.split('#');
     const r = resolve(rel, u);
     if (!r) return null;
+    if (/\.html$/i.test(r) && ctx.published.has(r)) return 'notes/' + encodeURI(safeSeg(r)) + (hash ? '#' + hash : '');   // an interactive lesson
     const cands = /\.md$/i.test(r) ? [r] : [r + '.md', P.join(r, 'README.md')];
     for (const c of cands) if (ctx.published.has(c)) return '#read/' + encodeURI(idOf(c)) + (hash ? '@' + hash : '');
     return null;

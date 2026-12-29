@@ -241,6 +241,7 @@ main :not(pre)>code{overflow-wrap:anywhere}
 .tw{position:relative;overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
 .tw table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px;line-height:1.5}
 .tw th,.tw td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tw.fit table{min-width:0}.tw.fit th,.tw.fit td{padding:8px}
 .tw th{color:var(--ink);background:var(--panel)}
 .tw tr:last-child td{border-bottom:0}
 .steps+.row{margin-bottom:18px}

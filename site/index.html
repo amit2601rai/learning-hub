@@ -1304,7 +1304,7 @@ function finishProse(el){
   const slug=LN.slugger();
   for(const h of el.querySelectorAll('h1,h2,h3,h4,h5,h6'))h.id='h-'+slug(h.textContent);
   for(const t of el.querySelectorAll('table')){const w=document.createElement('div');w.className='tw';t.replaceWith(w);w.append(t)}
-  for(const a of el.querySelectorAll('a[href]')){const h=a.getAttribute('href');if(!h.startsWith('#')){a.target='_blank';a.rel='noopener'}}
+  for(const a of el.querySelectorAll('a[href]')){const h=a.getAttribute('href');if(!/^(#|notes\/[^:]*\.html)/.test(h)){a.target='_blank';a.rel='noopener'}}
   for(const i of el.querySelectorAll('img')){i.loading='lazy';i.decoding='async'}
   if(window.hljs)for(const c of el.querySelectorAll('pre code'))try{hljs.highlightElement(c)}catch{}
 }
