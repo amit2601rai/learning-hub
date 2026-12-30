@@ -51,17 +51,19 @@ window.LOOK = (() => {
   const module = (id, s, area) => (s === 'cs' && id ? 'cs/' + id.replace(/\d+$/, '') : s + '/' + area);
 
   // ---------------------------------------------------------------- comfort settings, this device only
-  const KEY = 'lh.look', root = document.documentElement;
+  // Text size: a step from the smallest (-2) to the largest (5); 0 is the default. Modules use every step, the app's own pages 0 to 2.
+  const KEY = 'lh.look', root = document.documentElement, FS = [0.82, 0.9, 1, 1.1, 1.22, 1.36, 1.52, 1.7], MIN = -2, MAX = 5;
+  const lesson = !!document.querySelector('meta[name="lh-module"]'), step = o => Math.max(lesson ? MIN : 0, Math.min(lesson ? MAX : 2, +o.size || 0));
   const get = () => { try { return Object.assign({ tone: 'grey', size: 0 }, JSON.parse(localStorage.getItem(KEY))); } catch { return { tone: 'grey', size: 0 }; } };
   function apply() {
     const o = get(), hr = new Date().getHours(), warm = o.tone === 'warm' || (o.tone === 'night' && (hr >= 19 || hr < 6));
     warm ? root.setAttribute('data-tone', 'warm') : root.removeAttribute('data-tone');
-    o.size ? root.setAttribute('data-size', o.size) : root.removeAttribute('data-size');
+    const f = FS[step(o) - MIN]; root.style.setProperty('--fs', f); root.style.setProperty('--fsc', Math.min(f, 1.22));      // --fsc: for narrow panels
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = warm ? '#1c1916' : '#19191b';
   }
   const set = p => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(get(), p))); } catch {} apply(); };
   apply();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) apply(); });
-  addEventListener('storage', e => { if (e.key === KEY) apply(); });
-  return { cat, module, svg, get, set, apply, keys: Object.keys(C) };
+  addEventListener('storage', e => { if (e.key === KEY) { apply(); document.dispatchEvent(new CustomEvent('lh:size')); } });
+  return { cat, module, svg, get, set, apply, MIN, MAX, step: () => step(get()), fs: s => FS[(s == null ? step(get()) : s) - MIN], keys: Object.keys(C) };
 })();

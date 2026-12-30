@@ -1,10 +1,11 @@
 /* Handwriting on a sheet of paper: the Pencil (or a mouse) writes, a finger scrolls.
- *   const p = INK.paper(sheet, {onchange});   sheet: an element with position:relative and a set size
+ *   const p = INK.paper(sheet, {onchange, view});   sheet: an element with position:relative and a set size; view: what it scrolls in
  *   p.set({tool:'pen'|'mark'|'eraser', size:2.4, colour:'white', finger:false, paper:'dark'|'black', lines:'dots'|'ruled'|'blank'}); p.undo(); p.redo(); p.clear(); p.load(strokes, set); p.strokes; p.stats
  * A stroke is {c: colour name, z: size, p: [x, y, width, …], h: 1 for the highlighter} in paper units: the sheet is always 1000 units
  * wide, so ink keeps its place on any screen. Four layers: ground (the paper's pattern and the highlighter, under the ink), base
  * (finished strokes), live (the settled part of this stroke), tail (its last few millimetres, redrawn every time), so that one move
- * never costs more than a few short lines. */
+ * never costs more than a few short lines. When the sheet is zoomed so far that whole layers would take too much memory, they cover
+ * what is in view and a margin around it, and move along as you scroll. */
 (function (root) {
   'use strict';
   const W = 1000, RULE = 50, DOTS = 28, SHEER = 0.32, now = () => performance.now();
@@ -14,12 +15,12 @@
   const PAPERS = { dark: { bg: '#212124', dot: 'rgba(255,255,255,.2)', rule: 'rgba(255,255,255,.12)' }, black: { bg: '#000000', dot: 'rgba(255,255,255,.27)', rule: 'rgba(255,255,255,.17)' } };
 
   function paper(sheet, o = {}) {
-    const layer = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; sheet.append(c); return c; };
+    const layer = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none'; sheet.append(c); return c; };
     const [ground, base, live, tail] = [layer(), layer(), layer(), layer()], [gx, bx, lx, tx] = [ground, base, live, tail].map(c => c.getContext('2d'));
     const st = { tool: 'pen', size: 2.4, colour: 'white', finger: false, paper: 'dark', lines: 'dots' }, strokes = [], done = [], undone = [];
     // what the trial page reports
     const stats = { strokes: 0, dots: 0, moves: 0, points: 0, ms: 0, delay: [], gaps: [], pMin: 1, pMax: 0, rescued: 0, palms: 0, cancelled: 0, scrolled: 0, coalesced: 'getCoalescedEvents' in (root.PointerEvent || {}).prototype, predicted: 'getPredictedEvents' in (root.PointerEvent || {}).prototype, pen: false };
-    let k = 1, dpr = 1, cur = null, lastPen = -1e9, dirty = null;   // k: screen pixels per paper unit
+    let k = 1, dpr = 1, win = { x: 0, y: 0, w: 0, h: 0 }, cur = null, lastPen = -1e9, dirty = null;   // k: screen pixels per paper unit
     const colour = c => INKS[c] || INKS.white;
 
     // ------------------------------------------------------------- drawing
@@ -46,22 +47,36 @@
     // The pattern is measured in paper units like the ink, so words stay on their line when the iPad is turned; its lines are then
     // moved to whole pixels, which keeps every one of them equally sharp.
     function pattern() {
-      const P = PAPERS[st.paper] || PAPERS.dark, s = k * dpr, H = base.height; sheet.style.backgroundColor = P.bg; if (st.lines === 'blank') return;
+      const P = PAPERS[st.paper] || PAPERS.dark, s = k * dpr, ox = win.x * dpr, oy = win.y * dpr, H = sheet.clientHeight / k; sheet.style.backgroundColor = P.bg; if (st.lines === 'blank') return;
+      const from = (o, g) => Math.max(1, Math.floor(o / s / g)), out = (v, max) => v < -9 || v > max + 9;      // only what the layer covers
       gx.save(); gx.setTransform(1, 0, 0, 1, 0, 0);
-      if (st.lines === 'ruled') { gx.fillStyle = P.rule; const t = Math.max(1, Math.round(dpr)); for (let y = 2 * RULE; y * s < H - RULE / 2 * s; y += RULE) gx.fillRect(0, Math.round(y * s), base.width, t); }
-      else { gx.fillStyle = P.dot; const g = W / DOTS, r = 1.15 * dpr; gx.beginPath(); for (let y = g; y * s < H - 1; y += g) for (let x = g; x < W - 1; x += g) { const a = Math.round(x * s), b = Math.round(y * s); gx.moveTo(a + r, b); gx.arc(a, b, r, 0, 7); } gx.fill(); }
+      if (st.lines === 'ruled') { gx.fillStyle = P.rule; const t = Math.max(1, Math.round(dpr)); for (let i = Math.max(2, from(oy, RULE)); i * RULE < H - RULE / 2; i++) { const b = Math.round(i * RULE * s - oy); if (b > base.height) break; gx.fillRect(0, b, base.width, t); } }
+      else { gx.fillStyle = P.dot; const g = W / DOTS, r = Math.min(1.8, Math.max(0.7, 1.15 * Math.sqrt(k * 1000 / 640))) * dpr; gx.beginPath(); for (let i = from(oy, g); i * g < H - 1; i++) { const b = Math.round(i * g * s - oy); if (b > base.height + 9) break; for (let j = from(ox, g); j < DOTS; j++) { const a = Math.round(j * g * s - ox); if (out(a, base.width)) continue; gx.moveTo(a + r, b); gx.arc(a, b, r, 0, 7); } } gx.fill(); }
       gx.restore();
     }
-    function redraw() { wipe(gx); wipe(bx); pattern(); for (const s of strokes) if (!s.off) whole(bx, s); }
-    let held = false;                                                                          // while a divider is dragged the picture only stretches
+    // where a stroke lies, worked out once: what's outside the layer needn't be drawn
+    const span = s => s.b || (s.b = (() => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < s.p.length; i += 3) { a = Math.min(a, s.p[i]); c = Math.max(c, s.p[i]); b = Math.min(b, s.p[i + 1]); d = Math.max(d, s.p[i + 1]); } const m = s.z * 2; return [a - m, b - m, c + m, d + m]; })());
+    function redraw() {
+      wipe(gx); wipe(bx); pattern(); const l = win.x / k, t = win.y / k, r = l + win.w / k, u = t + win.h / k;
+      for (const s of strokes) { if (s.off) continue; const b = span(s); if (b[0] < r && b[2] > l && b[1] < u && b[3] > t) whole(bx, s); }
+    }
+    let held = false, late = false, size = '';                                                 // held: while a divider or two fingers move, the picture only stretches
+    const MOST = 6e6;                                                                          // pixels in one layer (four bytes each, four layers)
     function resize() {
-      const w = sheet.clientWidth, h = sheet.clientHeight; if (!w || !h || held) return;
-      const d = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(16e6 / (w * h))); if (base.width === Math.round(w * d) && base.height === Math.round(h * d)) return;
-      dpr = d; k = w / W;      // Safari draws nothing above 16.7 million pixels
-      for (const c of [ground, base, live, tail]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-      for (const x of [gx, bx, lx, tx]) x.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+      const w = sheet.clientWidth, h = sheet.clientHeight; if (!w || !h || held) return; if (cur) { late = true; return; }
+      let d = Math.min(root.devicePixelRatio || 1, 2), a = { x: 0, y: 0, w, h };
+      if (o.view && w * h * d * d > MOST) {
+        const v = o.view.getBoundingClientRect(), s = sheet.getBoundingClientRect(), cut = (p, len, full, m) => { const from = Math.max(0, Math.floor(p - m)), to = Math.min(full, Math.ceil(p + len + m)); return [from, Math.max(1, to - from)]; };
+        const L = v.left - s.left, T = v.top - s.top, whole = size === w + 'x' + h + '@' + d;
+        if (whole && Math.max(0, L) >= win.x && Math.min(w, L + v.width) <= win.x + win.w && Math.max(0, T) >= win.y && Math.min(h, T + v.height) <= win.y + win.h) return;      // still covered
+        const f = Math.max(0.1, Math.min(0.5, (Math.sqrt(MOST / (v.width * v.height * d * d)) - 1) / 2)); [a.x, a.w] = cut(L, v.width, w, v.width * f); [a.y, a.h] = cut(T, v.height, h, v.height * f);
+      } else { d = Math.min(d, Math.sqrt(16e6 / (w * h))); if (size === w + 'x' + h + '@' + d && win.w === w && win.h === h) return; }      // Safari draws nothing above 16.7 million pixels
+      size = w + 'x' + h + '@' + d; dpr = d; k = w / W; win = a;
+      for (const c of [ground, base, live, tail]) { c.width = Math.round(a.w * dpr); c.height = Math.round(a.h * dpr); c.style.left = 100 * a.x / w + '%'; c.style.top = 100 * a.y / h + '%'; c.style.width = 100 * a.w / w + '%'; c.style.height = 100 * a.h / h + '%'; }
+      for (const x of [gx, bx, lx, tx]) x.setTransform(k * dpr, 0, 0, k * dpr, -a.x * dpr, -a.y * dpr);
       redraw();
     }
+    if (o.view) { let t = 0; o.view.addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(() => { t = 0; resize(); }); }, { passive: true }); }
     // the tail: from the last settled point to the tip, and on to where the browser expects the Pencil next
     function drawTail(s, guess) {
       if (dirty) { tx.clearRect(...dirty); dirty = null; }
@@ -92,6 +107,7 @@
       wipe(lx); stats.ms += now() - c.t;
       if (c.erase) { if (c.gone.length) { done.push({ off: c.gone }); undone.length = 0; } }
       else if (ok || len(c.s) > 3) { c.s.p = Float32Array.from(c.s.p); strokes.push(c.s); whole(bx, c.s); done.push({ on: [c.s] }); undone.length = 0; len(c.s) === 1 ? stats.dots++ : stats.strokes++; }
+      if (late) { late = false; resize(); }
       if (o.onchange) o.onchange();
     }
     // the eraser takes whole strokes
@@ -142,7 +158,7 @@
     let sy = null; addEventListener('scroll', () => { const y = root.scrollY; if (cur && sy != null) stats.scrolled += Math.abs(y - sy); sy = y; if (cur) box = sheet.getBoundingClientRect(); }, { passive: true, capture: true });
 
     const flip = (op, on) => { for (const s of op.on || []) s.off = !on; for (const s of op.off || []) s.off = on; redraw(); if (o.onchange) o.onchange(); };
-    new ResizeObserver(resize).observe(sheet); resize();
+    const ro = new ResizeObserver(resize); ro.observe(sheet); if (o.view) ro.observe(o.view); resize();
     return { strokes, stats, redraw, state: st, busy: () => !!cur, sincePen: () => now() - lastPen, hold(on) { held = on; if (!on) resize(); },
       load(list, p) { if (cur) end(true); strokes.length = done.length = undone.length = 0; for (const s of list) strokes.push(s); Object.assign(st, p); redraw(); },
       set(p) { const was = st.paper + st.lines; Object.assign(st, p); if (st.paper + st.lines !== was) redraw(); },

@@ -101,7 +101,8 @@ function soften(html) {
   const rgb = s => s.replace(/rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,/g, (all, r, g, b) => (RGB[[r, g, b].join(',')] ? `rgba(${RGB[[r, g, b].join(',')]},` : all));
   return html.split(/(<script[\s\S]*?<\/script>)/i).map((part, i) => rgb(i % 2
     ? part.replace(/#([0-9a-f]{6})\b/gi, (all, h) => { h = h.toLowerCase(); return SOFT[h] ? '#' + HUE[SOFT[h]] : h === '1b1b1d' ? '#1f1f22' : all; })
-    : part.replace(/#([0-9a-f]{6})\b/gi, (all, h) => { h = h.toLowerCase(); return SOFT[h] ? `var(--h-${SOFT[h]})` : h === '1b1b1d' ? 'var(--bg2)' : all; }))).join('');
+    : part.replace(/#([0-9a-f]{6})\b/gi, (all, h) => { h = h.toLowerCase(); return SOFT[h] ? `var(--h-${SOFT[h]})` : h === '1b1b1d' ? 'var(--bg2)' : all; })
+      .replace(/\b(font(?:-size)?:[^;"'{}]{0,30}?)([\d.]+)px/g, '$1calc($2px*var(--fs))'))).join('');      // text sizes follow the setting
 }
 // Every module and path, as declared in the lesson engine: stage, level, prerequisites and position in its path.
 const REG = (() => {

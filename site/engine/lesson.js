@@ -293,7 +293,31 @@
     document.body.prepend(bar);
     paintXP();
     addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - innerHeight; $('.lprog').style.width = (max > 0 ? 100 * scrollY / max : 0) + '%'; }, { passive: true });
-    contents();
+    viewMenu(); contents();
+  }
+
+  // ---------------------------------------------------------------- text size, and the place in the text
+  // The line you are reading stays where it is when the text gets another size or width.
+  let line = null;
+  const mark = () => {
+    line = null; if (scrollY < 40) return; const m = $('main').getBoundingClientRect(), y = $('.lbar').offsetHeight + 40;
+    for (let d = 0; d < 160; d += 16) { const e = document.elementsFromPoint(m.left + m.width / 2, y + d).find(x => x.closest('main')); if (e && e.tagName !== 'MAIN' && !e.matches('section.part')) { const r = e.getBoundingClientRect(); line = { e, f: (y + d - r.top) / (r.height || 1), y: y + d }; return; } }
+  };
+  const back = () => { if (!line || !line.e.isConnected) return; const r = line.e.getBoundingClientRect(); scrollBy({ top: r.top + line.f * r.height - line.y, behavior: 'instant' }); };
+  function textSize(n) {
+    if (n === LOOK.step()) return; mark(); LOOK.set({ size: n }); document.dispatchEvent(new CustomEvent('lh:size')); back(); dispatchEvent(new Event('resize'));      // simulations redraw on resize
+  }
+  function viewMenu() {
+    if (!window.LOOK || !LOOK.fs) return;
+    const b = h('button', { type: 'button', class: 'vb', 'aria-label': 'Text size and layout', 'aria-expanded': 'false', 'aria-controls': 'view' }, 'Aa');
+    const w = h('div', { class: 'vw', id: 'view', hidden: '' }, `<small>Text size</small><div class="seg"><button type="button" data-ts="-1" aria-label="Smaller text" style="font-size:14px">A</button><output aria-live="polite"></output><button type="button" data-ts="1" aria-label="Larger text" style="font-size:21px">A</button></div>`);
+    $('.lbar').append(b, w);
+    const paint = () => { const s = LOOK.step(); $('output', w).textContent = Math.round(100 * LOOK.fs()) + '%'; $('[data-ts="-1"]', w).disabled = s <= LOOK.MIN; $('[data-ts="1"]', w).disabled = s >= LOOK.MAX; };
+    const show = on => { w.hidden = !on; b.setAttribute('aria-expanded', on); if (on) paint(); };
+    b.onclick = () => show(w.hidden);
+    w.addEventListener('click', e => { const t = e.target.closest('[data-ts]'); if (t) textSize(LOOK.step() + +t.dataset.ts); });
+    document.addEventListener('lh:size', paint); addEventListener('pointerdown', e => { if (!w.hidden && !w.contains(e.target) && !b.contains(e.target)) show(false); }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !w.hidden) { show(false); b.focus({ preventScroll: true }); } });
   }
 
   // ---------------------------------------------------------------- contents: a side panel on wide screens, a sheet on phones
@@ -535,11 +559,12 @@
   // A canvas sized to its container with a math-coordinate view. Returns helpers.
   function stage(canvas, { aspect = 0.6, view = [-1, 1, -1, 1], pad = 28, equal = false } = {}) {
     const ctx = canvas.getContext('2d');
-    const g = { ctx, canvas, W: 0, H: 0, view: view.slice(), pad, equal, C: COL() };
+    const g = { ctx, canvas, W: 0, H: 0, z: 1, view: view.slice(), pad, equal, C: COL() };
     g.resize = () => {
-      const w = canvas.parentElement.clientWidth, hgt = Math.round(Math.max(220, Math.min(520, w * aspect)));
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      canvas.width = w * dpr; canvas.height = hgt * dpr; canvas.style.height = hgt + 'px';
+      // it grows with the text: everything is drawn in pixels of the default size, z of the real ones each
+      const z = g.z = window.LOOK ? LOOK.fs() : 1, w = canvas.parentElement.clientWidth / z, hgt = Math.round(Math.max(220, Math.min(520, w * aspect)));
+      const dpr = Math.min(2, devicePixelRatio || 1) * z;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(hgt * dpr); canvas.style.height = hgt * z + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); g.W = w; g.H = hgt;
       if (g.equal) { // keep x and y scales equal by widening the narrower range
         const [x0, x1, y0, y1] = g.view0 || (g.view0 = g.view.slice());
@@ -551,8 +576,9 @@
     g.setView = v => { g.view = v.slice(); g.view0 = v.slice(); g.resize(); };
     g.X = x => g.pad + (x - g.view[0]) / (g.view[1] - g.view[0]) * (g.W - 2 * g.pad);
     g.Y = y => g.H - g.pad - (y - g.view[2]) / (g.view[3] - g.view[2]) * (g.H - 2 * g.pad);
-    g.ix = px => g.view[0] + (px - g.pad) / (g.W - 2 * g.pad) * (g.view[1] - g.view[0]);
-    g.iy = py => g.view[2] + (g.H - g.pad - py) / (g.H - 2 * g.pad) * (g.view[3] - g.view[2]);
+    // from a place on the screen, in real pixels from the canvas's corner
+    g.ix = px => g.view[0] + (px / g.z - g.pad) / (g.W - 2 * g.pad) * (g.view[1] - g.view[0]);
+    g.iy = py => g.view[2] + (g.H - g.pad - py / g.z) / (g.H - 2 * g.pad) * (g.view[3] - g.view[2]);
     g.clear = () => { ctx.clearRect(0, 0, g.W, g.H); };
     g.grid = (dx = 1, dy = 1, { labels = true, xl = '', yl = '' } = {}) => {
       const [x0, x1, y0, y1] = g.view; ctx.lineWidth = 1;
@@ -648,7 +674,7 @@
   // Drag helper: onDrag(x, y, phase) in math coordinates
   function drag(g, hit, onDrag) {
     let active = false;
-    const pos = e => { const r = g.canvas.getBoundingClientRect(); return [g.ix(e.clientX - r.left), g.iy(e.clientY - r.top), e.clientX - r.left, e.clientY - r.top]; };
+    const pos = e => { const r = g.canvas.getBoundingClientRect(); return [g.ix(e.clientX - r.left), g.iy(e.clientY - r.top), (e.clientX - r.left) / g.z, (e.clientY - r.top) / g.z]; };
     g.canvas.addEventListener('pointerdown', e => { const [x, y, px, py] = pos(e); if (hit(x, y, px, py)) { active = true; g.canvas.setPointerCapture(e.pointerId); onDrag(x, y, 'start'); touched(g.canvas.closest('.sim')); e.preventDefault(); } });
     g.canvas.addEventListener('pointermove', e => { if (!active) return; const [x, y] = pos(e); onDrag(x, y, 'move'); });
     const end = () => { if (active) { active = false; onDrag(NaN, NaN, 'end'); } };
@@ -704,17 +730,24 @@
   }
 
   // ---------------------------------------------------------------- KaTeX
+  // Inline formulas break after operators, but one piece can still be wider than the column: narrow screens, large text.
+  function wideMath() {
+    const all = $$('main .katex').filter(k => !k.closest('.katex-display')); all.forEach(k => k.classList.remove('wm'));
+    const wide = all.filter(k => { let b = k.parentElement; while (b && getComputedStyle(b).display.startsWith('inline')) b = b.parentElement; if (!b || !b.clientWidth) return false; const c = getComputedStyle(b), w = b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); return $$('.base', k).some(x => x.offsetWidth > w); });
+    wide.forEach(k => k.classList.add('wm'));
+  }
+  let wT = 0; for (const [n, t] of [['resize', window], ['toggle', document], ['click', document]]) t.addEventListener(n, () => { clearTimeout(wT); wT = setTimeout(wideMath, 180); }, true);      // answers and steps that open bring new formulas
   function typeset(cb) {
     const add = (tag, attrs) => new Promise(ok => { const e = document.createElement(tag); Object.assign(e, attrs); e.onload = ok; e.onerror = ok; document.head.append(e); });
     const CDN = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
     add('link', { rel: 'stylesheet', href: CDN + 'katex.min.css' });
     add('script', { src: CDN + 'katex.min.js' }).then(() => add('script', { src: CDN + 'contrib/auto-render.min.js' })).then(() => {
       if (window.renderMathInElement) renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }, { left: '$', right: '$', display: false }], throwOnError: false, ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'input', 'canvas'] });
-      cb && cb();
+      cb && cb(); wideMath();
     });
   }
 
-  window.LH = { stage, controls, loop, drag, fmt, award, toast, COL, COURSE, ROOT, num };
+  window.LH = { stage, controls, loop, drag, fmt, award, toast, COL, COURSE, ROOT, num, textSize, line: { mark, back } };
   // One problem set: the multiple-choice questions (conceptual, first) and the worked problems (then), no tiers or points.
   function mergeSets() {
     const pset = $('.pset'), qz = $('.quiz');

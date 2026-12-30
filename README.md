@@ -86,7 +86,7 @@ Colour means category. Every subject, learning path, topic and content type has 
 - `site/engine/look.js` says which category gets which hue and icon, and stores the display settings (`lh.look`).
 - `scripts/build-articles.js` maps the brighter colours drawn into module diagrams to the same palette, and adds each module's stage, level and prerequisites.
 
-Settings → Display has the tone (charcoal, warm, or warm at night) and text size. Both apply to the app and to every module page.
+Settings → Display has the tone (charcoal, warm, or warm at night) and text size. Both apply to the app and to every module page. In a module the **Aa** button has eight sizes, 82 to 170 percent; the app itself uses the first three from 100. `look.js` sets the size as `--fs`, so every text size in `lesson.css` is `calc(…px*var(--fs))`, and the build rewrites sizes written inside a module the same way. Figures and simulations grow too: `LH.stage` draws in pixels of the default size and scales the canvas.
 
 ## Navigation
 Four places: **Home** (continue, today's tasks, your paths, the last week, something new from each field), **Learn**, **Search** and **My list** (to-dos, favourites, recently opened). They are a bar at the bottom of a phone, which hides while you scroll down, and a sidebar from 1000px, which also lists the paths you have started and can be put away. Progress opens from the week on Home, Settings from the icon at the top of Home.
@@ -100,6 +100,8 @@ Every module has a notepad for the Apple Pencil (or a mouse), opened from the ba
 
 - A module has one notepad, its pages in the order they were begun; pages aren't tied to sections. A page exists from its first stroke on, and an empty one is dropped. The notepad opens at the page you had open, or else the one you wrote on last. A dot on the button says that the module has pages.
 - Pages are kept in this browser's IndexedDB (`learning-hub`, store `pages`; the record is described at the top of the file). They are not in the backup file yet. Saving runs a quarter of a second after a stroke; what is unsaved when you leave goes through `lh.pad.late`.
+- The paper zooms from 40 to 400 percent, with two fingers or the buttons under it; 100 percent fits the notepad's width. When whole layers would take more than 6 million pixels, `ink.js` draws only what is in view and a margin around it. A sideways swipe turns the page only while the paper fits.
+- Text and notepad share the screen: more text, half and half, more paper (in the **Aa** menu; the divider catches on the same places), or the notepad alone. The text always keeps lines of about 35 characters, so very large text takes some room from the notepad. While the notepad is open, two fingers on the text change the text size.
 - `lesson.js` reacts to the space it takes (`--padw`, `--padh`, event `lh:room`): the side contents appear only when 1180 px are left for the module.
 
 The writing itself is `site/engine/ink.js`: the Pencil writes, a finger scrolls, strokes are kept as points in units of the paper's width so they fit any screen. Paper is dark or black, dotted, ruled or blank, with seven light inks (`INKS` and `PAPERS` in the same file), and there is a highlighter under the ink; the choice is remembered in `lh.pad`. `site/pencil.html`, not linked from the app, tests the same engine and reports what the browser delivered: points per second, delay, pressure, palm touches, lost strokes.
