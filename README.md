@@ -1,8 +1,8 @@
 # Learning Hub
 
 One app for everything you study, in four fields: **Computer Science · Physics · Maths · Space**.
-- **Learn**: four icons, one per field, each opening its learning paths of interactive modules (Space has lectures only, for now). The modules come from the private `knowledge-vault` repo, **only the ones you publish**.
-- **Watch & read**: university lectures and course series from YouTube, news and papers, and blogs. The video library still files AI under a track of its own (`ai` in `site/channels.txt`); the app shows it as part of Computer Science. AI means how AI works (models, theory, the maths), not using AI tools.
+- **Learn**: four icons, one per field, each opening the same tabs: **Modules · Videos · Blogs · What's new** (Space has no modules yet, so it opens on Videos). The modules come from the private `knowledge-vault` repo, **only the ones you publish**.
+- **Videos** are university courses and talks from YouTube, **Blogs** are people worth reading (`site/blogs.txt`), **What's new** holds papers, news and launches (`site/news.txt`). The video library still files AI under a track of its own (`ai` in `site/channels.txt`); the app shows it as part of Computer Science. AI means how AI works (models, theory, the maths), not using AI tools.
 
 Site: https://amit2601rai.github.io/learning-hub/ (open in Safari → Share → **Add to Home Screen**). The old `/lecture-hub/` address stops working after the rename.
 
@@ -19,7 +19,7 @@ The field comes from the top folder (`01-computer-science-and-engineering`, `06-
 ## Learning paths
 `scripts/cs-plan/plan.py` lists the computer-science paths: modules, prerequisites, stages, and the levels Core, Deep and Advanced for the paths that have them (Databases, AI). After a change run `python3 scripts/cs-plan/gen.py ../knowledge-vault`, which writes the registry into `site/engine/lesson.js` and the map from old notes to modules into `scripts/cs-plan/notes.json`. Module ids (`dr06`) never change, since progress is stored under them; the number shown (Databases 17) is the position in the path. In maths and physics every folder is a path.
 
-Addresses: `#learn`, `#learn/cs/db`, `#watch`, `#list`. Pages that were removed are listed in `scripts/moved.json` and forward to their successor.
+Addresses: `#learn`, `#learn/cs` (modules), `#courses/cs`, `#browse/cs` (talks), `#blogs/cs`, `#news/cs`, `#learn/cs/db` (a path), `#blogs/brooker` (one blog), `#list`. Links without a field open the one you used last; `#watch` opens Home. Pages that were removed are listed in `scripts/moved.json` and forward to their successor.
 
 ## Open problems
 Every `### 2.1 Title [named]` (or `[reading]`) in a published `open-problems.md` is one problem. The build writes its Known / Open / First experiment / Where lines into the modules named under *Learn it here*, in the section marked `data-open`. The app marks these modules, and the section, with a small green diamond (filled: a paper names the problem as open; outline: our own reading). There is no separate list.
@@ -60,12 +60,15 @@ That's all. **Optional API key:** adding a `YT_API_KEY` repository secret switch
 - `ios/` — native SwiftUI version (see `ios/README.md`)
 
 ## Videos
-Videos is one entry in the sidebar and one tab on each subject page. It holds two sections, **Courses · Talks** (single lectures and talks together), with counts for the chosen topic; the topic stays chosen when you switch. Each section keeps its address (`#courses`, `#browse`, e.g. `#browse/cs/databases`; `#talks` opens the same list), and `#videos` opens the one you used last.
+Videos is a tab in each field, with two sections side by side, **Courses · Talks** (single lectures and talks together), and a list of topics; the topic stays chosen when you switch. Each section keeps its address (`#courses/cs`, `#browse/cs/databases`; `#talks` opens the same list), and `#videos` opens the one you used last. A learning path ends with a *Related* box: a course, a talk, a post and a new paper or story on its subject, matched by the topic words in `site/core.js`.
+
+## Blogs and What's new
+A person's or lab's own blog goes in `site/blogs.txt` (`field=` says which field shows it), everything else in `site/news.txt` (`stream=`, and `kind=` paper, news or launch). Posts are kept for good, news for 60 days. Under *All*, each day shows its stories and launches first and then a few papers, taking turns between sources; *Papers* lists every one.
 
 ## My learning
 The top of the sidebar (Home, To-do, Favourites, Continue, Progress) is about your own study, all built from `site/engine/me.js` and `site/index.html`:
 
-- **Home** (`#home`): what you were in the middle of, up next, the last 7 days, tasks due today, four daily picks (a video, a module you're ready for, a blog post, a paper or news item) and new lectures and talks. Picks and new videos are ranked by the topics you've opened, starred and planned lately; picks change daily or with Shuffle.
+- **Home** (`#home`): what you were in the middle of, up next, the last 7 days, tasks due today, and *New across all fields*: one post, story or talk per field that you haven't opened yet. Recent ones and the topics you've opened, starred and planned lately come first.
 - **Logo**: `site/icons/` (browser tab, bookmark, Home Screen) and `site/manifest.webmanifest`.
 - **Progress** (`#me`): study time over the last 14 days, totals, learning paths, progress by subject and what you finished recently.
 - **To-do**: tasks with an optional date. A task linked to a module or course ticks itself off when you finish that item. Tasks due today also show on Home.
@@ -86,8 +89,8 @@ Colour means category. Every subject, learning path, topic and content type has 
 Settings → Display has the tone (charcoal, warm, or warm at night) and text size. Both apply to the app and to every module page.
 
 ## Navigation
-Five places: **Home** (continue, today's tasks, your paths, the last week), **Learn**, **Search**, **Watch & read** and **My list** (to-dos, favourites, recently opened). They are a bar at the bottom of a phone, which hides while you scroll down, and a sidebar from 1000px, which also lists the paths you have started and can be put away. Progress opens from the week on Home, Settings from the icon at the top of Home.
+Four places: **Home** (continue, today's tasks, your paths, the last week, something new from each field), **Learn**, **Search** and **My list** (to-dos, favourites, recently opened). They are a bar at the bottom of a phone, which hides while you scroll down, and a sidebar from 1000px, which also lists the paths you have started and can be put away. Progress opens from the week on Home, Settings from the icon at the top of Home.
 
 In a path, a module's title opens it and the arrow shows its sections. A line under the title says what to finish first. Subjects and topics of videos and news are chosen from one list that slides up. Notes have a contents list and a progress line. `/` or Ctrl/Cmd+K opens search. The back arrow returns to the page you came from, at the same place. Old addresses (`#modules/dr`, `#articles/cs`, `#me/todo` …) still work.
 
-News comes from the feeds in `site/news.txt`; a dot marks items newer than your last visit. Links like `#browse/cs/databases` open straight into a topic. Each build writes a coverage report (items per topic, share in "Other") to the Action's summary page.
+A dot on *What's new* marks items newer than your last visit. Links like `#browse/cs/databases` open straight into a topic. Each build writes a coverage report (items per topic, share in "Other") to the Action's summary page.
