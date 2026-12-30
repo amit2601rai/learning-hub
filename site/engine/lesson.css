@@ -24,7 +24,7 @@ code{font:calc(14px*var(--fs)) var(--mono);background:var(--panel2);padding:2px 
 .katex-display{position:relative;overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:10px 0}
 
 /* top bar */
-.lbar{min-height:var(--bar);position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px var(--pad);padding-top:max(12px,var(--top));background:var(--bg);border-bottom:1px solid var(--line)}
+.lbar{container:bar/inline-size;min-height:var(--bar);position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px var(--pad);padding-top:max(12px,var(--top));background:var(--bg);border-bottom:1px solid var(--line)}
 .lbar .back{display:flex;align-items:center;gap:6px;flex:0 1 auto;white-space:nowrap;overflow:hidden;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;min-height:40px;padding-right:6px}
 .lbar .back::before{content:"";flex:none;width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px}
 .lbar .back b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
@@ -41,6 +41,15 @@ main{max-width:1440px;margin:0 auto;padding:18px var(--pad) 120px}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
 .meta span{font-size:calc(12.5px*var(--fs));color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
 
+/* focus mode: the bar and the side contents go; .foc-x leads back (with the notepad open its own tools have that button) */
+.foc-b,.foc-x{flex:none;width:44px;height:44px;border:0;border-radius:11px;background:none;color:var(--dim);cursor:pointer;place-items:center}.foc-b{display:grid}.foc-x{display:none}
+:is(.foc-b,.foc-x,.foc-r) svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.foc-r{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:12px;padding:0 12px;border:0;border-radius:12px;background:var(--bg);color:var(--text);font:500 14px Inter,sans-serif;cursor:pointer}
+.focus{--bar:calc(max(12px,var(--top)) + 6px)}.focus .lbar{display:none}
+.focus .foc-x{display:grid;position:fixed;z-index:14;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;background:var(--panel2);color:var(--mute);box-shadow:0 0 0 1px var(--line2)}.focus:is(.pad-side,.pad-bot) .foc-x{display:none}
+@media(hover:hover){.foc-b:hover,.foc-x:hover{color:var(--ink)}}
+@media print{.foc-x{display:none!important}}
+
 /* the Aa button: text size, and how text and notepad share the screen */
 .vb{flex:none;width:44px;height:44px;border:0;border-radius:11px;background:none;color:var(--dim);font:600 17px "Space Grotesk",Inter,sans-serif;cursor:pointer}.vb[aria-expanded=true]{background:var(--panel2);color:var(--ink)}
 .vw{position:absolute;right:max(12px,calc(var(--pad) - 6px));top:calc(100% + 6px);width:276px;max-width:calc(100% - 24px);padding:14px;border-radius:16px;background:var(--panel2);box-shadow:0 14px 44px rgba(0,0,0,.5),0 0 0 1px var(--line2);color:var(--mute);font:14px/1.4 Inter,sans-serif}.vw[hidden],.vw [hidden]{display:none}
@@ -48,6 +57,8 @@ main{max-width:1440px;margin:0 auto;padding:18px var(--pad) 120px}
 .vw .seg button{flex:1;min-width:0;height:42px;padding:0 4px;border:0;border-radius:9px;background:none;color:var(--text);font:500 14px Inter,sans-serif;cursor:pointer}.vw .seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}.vw .seg button:disabled{opacity:.35;cursor:default}
 .vw .seg output{flex:1.2;color:var(--ink);font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 @media(hover:hover){.vb:hover{color:var(--ink)}}
+
+@container bar (max-width:520px){.foc-b{display:none}}      /* then it is in the Aa menu */
 
 /* contents: a side panel where there is room, a sheet elsewhere */
 .tbtn{flex:none;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font:600 13px Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
@@ -146,7 +157,7 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 .sim label{display:grid;grid-template-columns:minmax(0,auto) minmax(84px,1fr) auto;gap:10px;align-items:center;font-size:calc(13.5px*var(--fs));color:var(--mute)}
 .sim label output{font:calc(13px*var(--fs)) var(--mono);color:var(--ink);min-width:5ch;text-align:right}
 .sim input[type=range]{width:100%;accent-color:var(--c);height:28px}
-@container (max-width:18em){.sim .ctl label{grid-template-columns:1fr auto;gap:2px 10px}.sim .ctl label>:is(input[type=range],select){grid-area:2/1/3/-1;max-width:100%}}      /* large text on a phone: the slider gets its own line */
+@container (max-width:18em){.sim .ctl label{grid-template-columns:minmax(min-content,1fr) minmax(0,auto);gap:2px 10px}.sim .ctl label>:is(input[type=range],select){grid-area:2/1/3/-1;max-width:100%}}      /* large text on a phone: the slider gets its own line */
 .sim .readout{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 16px 12px;font:calc(13px*var(--fs)) var(--mono);color:var(--mute)}
 .sim .readout b{color:var(--ink);font-weight:600}
 .sim .btns{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 14px}
