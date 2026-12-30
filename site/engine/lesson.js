@@ -293,7 +293,7 @@
     document.body.prepend(h('div', { class: 'edge', 'aria-hidden': 'true' }), bar);      // see theme.css
     paintXP();
     addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - innerHeight; $('.lprog').style.width = (max > 0 ? 100 * scrollY / max : 0) + '%'; }, { passive: true });
-    viewMenu(); contents();
+    viewMenu(); focusButtons(); contents();
   }
 
   // ---------------------------------------------------------------- text size, and the place in the text
@@ -307,10 +307,33 @@
   function textSize(n) {
     if (n === LOOK.step()) return; mark(); LOOK.set({ size: n }); document.dispatchEvent(new CustomEvent('lh:size')); back(); dispatchEvent(new Event('resize'));      // simulations redraw on resize
   }
+  // ---------------------------------------------------------------- focus mode: nothing but the text and the notepad
+  // On a computer it is full screen as well. Not on an iPad: Safari's full screen closes at every downward swipe, which no page can stop,
+  // and this page is made of swipes and pen strokes. There our bars go; the Home Screen app has none of Safari's in the first place.
+  const IOS = CSS.supports('-webkit-touch-callout', 'none'), SCREEN = s => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${s}"/></svg>`;
+  const focus = {
+    icon: { on: SCREEN('M9.5 4.5v5h-5M14.5 4.5v5h5M9.5 19.5v-5h-5M14.5 19.5v-5h5'), off: SCREEN('M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15') },
+    on: () => document.body.classList.contains('focus'),
+    set(on) {
+      if (on === focus.on()) return; mark(); document.body.classList.toggle('focus', on); document.body.classList.remove('toc-open');
+      try { on ? sessionStorage.setItem('lh.focus', '1') : sessionStorage.removeItem('lh.focus'); } catch {}
+      for (const n of ['lh:focus', 'lh:room']) document.dispatchEvent(new CustomEvent(n)); back(); dispatchEvent(new Event('resize'));
+      const page = document.documentElement; if (!IOS) { if (on && page.requestFullscreen && !document.fullscreenElement) page.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+      if (on && IOS && !navigator.standalone && !matchMedia('(display-mode:standalone)').matches) try { if (!localStorage.getItem('lh.focus.tip')) { localStorage.setItem('lh.focus.tip', '1'); if (window.ME) ME.toast('To lose Safari’s bars too, open the Learning Hub from your Home Screen', '', null, 6500); } } catch {}
+    },
+  };
+  function focusButtons() {
+    const b = h('button', { type: 'button', class: 'foc-b', 'aria-label': 'Focus mode' }, focus.icon.off), x = h('button', { type: 'button', class: 'foc-x', 'aria-label': 'Leave focus mode' }, focus.icon.on);
+    $('.lbar').append(b); document.body.append(x); b.onclick = () => focus.set(true); x.onclick = () => focus.set(false);
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) focus.set(false); });      // Esc, or the browser's own way out
+    addEventListener('keydown', e => { if (e.key === 'Escape' && focus.on() && !$('.pd-m:not([hidden]),.pd.full,.pd.col') && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) focus.set(false); });
+  }
+
   function viewMenu() {
     if (!window.LOOK || !LOOK.fs) return;
     const b = h('button', { type: 'button', class: 'vb', 'aria-label': 'Text size and layout', 'aria-expanded': 'false', 'aria-controls': 'view' }, 'Aa');
-    const w = h('div', { class: 'vw', id: 'view', hidden: '' }, `<small>Text size</small><div class="seg"><button type="button" data-ts="-1" aria-label="Smaller text" style="font-size:14px">A</button><output aria-live="polite"></output><button type="button" data-ts="1" aria-label="Larger text" style="font-size:21px">A</button></div>`);
+    const w = h('div', { class: 'vw', id: 'view', hidden: '' }, `<small>Text size</small><div class="seg"><button type="button" data-ts="-1" aria-label="Smaller text" style="font-size:14px">A</button><output aria-live="polite"></output><button type="button" data-ts="1" aria-label="Larger text" style="font-size:21px">A</button></div><button type="button" class="foc-r">${focus.icon.off}<span>Focus mode</span></button>`);
+    $('.foc-r', w).onclick = () => { show(false); focus.set(true); };
     $('.lbar').append(b, w);
     const paint = () => { const s = LOOK.step(); $('output', w).textContent = Math.round(100 * LOOK.fs()) + '%'; $('[data-ts="-1"]', w).disabled = s <= LOOK.MIN; $('[data-ts="1"]', w).disabled = s >= LOOK.MAX; };
     const show = on => { w.hidden = !on; b.setAttribute('aria-expanded', on); if (on) paint(); };
@@ -340,7 +363,7 @@
     const back = h('div', { class: 'tb' }), btn = h('button', { type: 'button', class: 'tbtn', 'aria-controls': 'toc', 'aria-expanded': 'false' }, '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"/></svg><span></span>');
     $('.lbar').append(btn); document.body.append(back, side); document.body.classList.add('has-toc');
     // the side panel needs 1180 px beside the notepad (engine/pad.js sets --padw)
-    const wide = { matches: false }, room = () => { const w = innerWidth - (parseFloat(document.documentElement.style.getPropertyValue('--padw')) || 0) >= 1180; if (w === wide.matches) return; wide.matches = w; document.body.classList.toggle('toc-side', w); document.body.classList.remove('toc-open'); if (cur >= 0) paintBtn(); };
+    const wide = { matches: false }, room = () => { const w = innerWidth - (parseFloat(document.documentElement.style.getPropertyValue('--padw')) || 0) >= 1180 && !focus.on(); if (w === wide.matches) return; wide.matches = w; document.body.classList.toggle('toc-side', w); document.body.classList.remove('toc-open'); if (cur >= 0) paintBtn(); };
     const li = $$('.ts>li', side);
     let cur = -1, sub = '', hid = false; try { hid = localStorage.getItem('lh.toc') === '0'; } catch {}
     const shown = () => wide.matches ? !hid : document.body.classList.contains('toc-open');
@@ -747,7 +770,7 @@
     });
   }
 
-  window.LH = { stage, controls, loop, drag, fmt, award, toast, COL, COURSE, ROOT, num, textSize, line: { mark, back } };
+  window.LH = { stage, controls, loop, drag, fmt, award, toast, COL, COURSE, ROOT, num, textSize, line: { mark, back }, focus };
   // One problem set: the multiple-choice questions (conceptual, first) and the worked problems (then), no tiers or points.
   function mergeSets() {
     const pset = $('.pset'), qz = $('.quiz');
@@ -801,6 +824,7 @@
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
     document.head.append(fonts);
     if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = document.documentElement.dataset.tone === 'warm' ? '#1c1916' : '#19191b'; document.head.append(tc); }
+    try { if (sessionStorage.getItem('lh.focus')) document.body.classList.add('focus'); } catch {}
     // the notepad was open on the last page: reserve its space at once, so that the text is laid out only one time
     try { const p = JSON.parse(sessionStorage.getItem('lh.pad.open')); if (p && p.c && p.W === innerWidth && p.H === innerHeight) { document.body.classList.add(p.c); document.documentElement.style.setProperty(p.k, p.v); } } catch {}
     mergeSets(); chrome(); steps(); problems(); openProblems(); nextBox(); references();

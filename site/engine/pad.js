@@ -37,6 +37,17 @@
 .pd-c{display:flex;order:1;flex:1 0 100%;align-items:center}
 @container (min-width:720px){.pd-c{order:0;flex:1 1 0;max-width:470px;margin:0 auto;padding:0 12px}.pd-e{margin:0}}
 @container (max-width:430px){.pd-r button{width:40px}.pd-r .gap{width:2px}}
+/* focus mode: one row of tools. The colours open from the coloured dot, over the paper; Clear is in the menu, two fingers zoom */
+.pd .pd-fo,.pd .pd-cd,.pd-m .pd-cl{display:none}.focus .pd .pd-fo,.pd.full .pd-fo{display:grid}
+.focus .pd-f{display:none}.focus .pd.fail .pd-f{display:flex}
+.focus .pd-m .pd-cl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;border-radius:12px;background:var(--bg);color:var(--text);font-weight:500}.pd-m .pd-cl svg{width:19px;height:19px}
+.pd-cd i{width:20px;height:20px;border-radius:50%;background:var(--now)}
+@container (max-width:719.9px){
+  .focus .pd-t{position:relative;z-index:2;padding-bottom:4px}.focus .pd .pd-cd{display:grid}
+  .focus .pd-c{display:none;position:absolute;left:10px;right:10px;top:100%;padding:3px 8px;border-radius:14px;background:var(--panel2);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px var(--line2)}.focus .pd.col .pd-c{display:flex}
+  .focus .pd-k [aria-pressed=true] i{box-shadow:0 0 0 3px var(--panel2),0 0 0 5px var(--k)}.focus .pd-w [aria-pressed=true]{background:var(--bg)}
+}
+@container (max-width:430px){.focus .pd-r{gap:0}.focus .pd-r button{width:35px}}
 .pd-c>div{display:flex}.pd-k{flex:7 1 0}.pd-w{flex:3 1 0;max-width:150px;margin-left:auto}.pd-c button{flex:1 1 0;max-width:46px}
 .pd-k i{width:22px;height:22px;border-radius:50%;background:var(--k)}.pd-k [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--k)}
 .pd-w i{display:block;width:20px;border-radius:6px;background:currentColor}
@@ -130,8 +141,8 @@
   }
 
   function foot() {
-    const c = P.can(); $('.pd-f p').textContent = failed; $('.pd-h').hidden = P.strokes.some(s => !s.off);
-    for (const k of ['undo', 'redo', 'clear']) $(`[data-do=${k}]`).setAttribute('aria-disabled', !c[k]);
+    const c = P.can(); $('.pd-f p').textContent = failed; el.classList.toggle('fail', !!failed); $('.pd-h').hidden = P.strokes.some(s => !s.off);
+    for (const k of ['undo', 'redo', 'clear']) el.querySelectorAll(`[data-do=${k}]`).forEach(b => b.setAttribute('aria-disabled', !c[k]));
   }
 
   async function asPdf(white) {
@@ -144,34 +155,37 @@
   const press = (sel, f) => el.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', !!f(b)));
   function tool(t) {
     if (t !== 'eraser') last = t; const m = last === 'mark'; P.set({ tool: t, colour: m ? pref.mark : pref.ink, size: m ? pref.msize : pref.size });
-    press('[data-tool]', b => b.dataset.tool === t); press('[data-ink]', b => b.dataset.ink === P.state.colour); press('[data-w]', b => WIDTH[last][b.dataset.w] === P.state.size);
+    press('[data-tool]', b => b.dataset.tool === t); press('[data-ink]', b => b.dataset.ink === P.state.colour); press('[data-w]', b => WIDTH[last][b.dataset.w] === P.state.size); el.style.setProperty('--now', INK.INKS[P.state.colour]);
   }
   const WIDTH = { pen: [1.6, 2.4, 4], mark: [13, 20, 30] };
   function paintMenu() { if (!el) return; press('[data-paper]', b => b.dataset.paper === pref.paper); press('[data-lines]', b => b.dataset.lines === lines); }
   const menu = on => { $('.pd-m').hidden = !on; $('[data-do=more]').setAttribute('aria-expanded', on); };
-  const DO = { undo: () => P.undo(), redo: () => P.redo(), more: () => menu($('.pd-m').hidden), full: () => only(!full), close: () => close(), clear };
+  const DO = { undo: () => P.undo(), redo: () => P.redo(), more: () => menu($('.pd-m').hidden), full: () => only(!full), close: () => close(), clear() { menu(false); clear(); }, col: () => colours(!el.classList.contains('col')), focus: () => LH.focus.set(!LH.focus.on()) };
+  const colours = on => { el.classList.toggle('col', on); $('[data-do=col]').setAttribute('aria-expanded', on); };
+  function paintFocus() { if (!el) return; const on = LH.focus.on(), b = $('[data-do=focus]'); b.innerHTML = on ? LH.focus.icon.on : LH.focus.icon.off; b.setAttribute('aria-label', on ? 'Leave focus mode' : 'Focus mode'); colours(false); }
+  document.addEventListener('lh:focus', paintFocus);
 
   function build() {
     el = document.createElement('aside'); el.className = 'pd'; el.id = 'pad'; el.setAttribute('aria-label', 'Notepad');
     const b = (k, v, label, icon, x = '') => `<button type="button" data-${k}="${v}" aria-label="${label}" ${x}>${icon}</button>`, cap = s => s[0].toUpperCase() + s.slice(1);
     el.innerHTML = `<div class="pd-g" role="separator" tabindex="0" aria-label="Size of the notepad" aria-valuemin="0" aria-valuemax="100"></div>
-      <div class="pd-t"><div class="pd-r">${b('tool', 'pen', 'Pen', I.pen)}${b('tool', 'mark', 'Highlighter', I.mark)}${b('tool', 'eraser', 'Eraser', I.eraser)}<span class="gap"></span>${b('do', 'undo', 'Undo', I.undo)}${b('do', 'redo', 'Redo', I.redo)}</div>
+      <div class="pd-t"><div class="pd-r">${b('tool', 'pen', 'Pen', I.pen)}${b('tool', 'mark', 'Highlighter', I.mark)}${b('tool', 'eraser', 'Eraser', I.eraser)}${b('do', 'col', 'Colour and width', '<i></i>', 'class="pd-cd" aria-expanded="false"')}<span class="gap"></span>${b('do', 'undo', 'Undo', I.undo)}${b('do', 'redo', 'Redo', I.redo)}</div>
       <div class="pd-c"><div class="pd-k" role="group" aria-label="Colour">${Object.keys(INK.INKS).map(k => b('ink', k, cap(k), '<i></i>', `style="--k:${INK.INKS[k]}"`)).join('')}</div><div class="pd-w" role="group" aria-label="Width">${['Thin', 'Medium', 'Thick'].map((t, i) => b('w', i, t, `<i style="height:${[2, 4, 7][i]}px"></i>`)).join('')}</div></div>
-      <div class="pd-r pd-e">${b('do', 'more', 'Paper and PDF', I.more, 'aria-expanded="false"')}${b('do', 'full', 'Notepad only', I.full, 'aria-pressed="false"')}${b('do', 'close', 'Close notepad', I.x)}</div></div>
+      <div class="pd-r pd-e">${b('do', 'more', 'Paper and PDF', I.more, 'aria-expanded="false"')}${b('do', 'full', 'Notepad only', I.full, 'aria-pressed="false"')}${b('do', 'focus', 'Focus mode', LH.focus.icon.off, 'class="pd-fo"')}${b('do', 'close', 'Close notepad', I.x)}</div></div>
       <div class="pd-s"><div><div class="pd-p" role="img" aria-label="Paper to write on"><p class="pd-h" style="margin:0"><b>Write here with the Pencil</b><span>A finger scrolls, two fingers zoom.</span></p></div></div></div>
       <div class="pd-f">${b('do', 'clear', 'Clear the notepad', I.bin + '<span>Clear</span>', 'class="cl"')}<p class="er" aria-live="polite"></p><span class="sp"></span>${b('zoom', '-1', 'Zoom out', I.zout)}${b('zoom', '0', 'Zoom: fit the width', '100%', 'class="zv"')}${b('zoom', '1', 'Zoom in', I.zin)}</div>
-      <div class="pd-m" hidden><small>Paper</small><div class="seg">${b('paper', 'dark', 'Dark paper', 'Dark')}${b('paper', 'black', 'Black paper', 'Black')}</div><small>Lines</small><div class="seg">${b('lines', 'dots', 'Dotted', 'Dotted')}${b('lines', 'ruled', 'Ruled', 'Ruled')}${b('lines', 'blank', 'Blank', 'Blank')}</div><small>Save as PDF</small><div class="seg">${b('pdf', 'dark', 'PDF as it looks', 'As it looks')}${b('pdf', 'white', 'PDF on white paper', 'On white')}</div></div>`;
+      <div class="pd-m" hidden><small>Paper</small><div class="seg">${b('paper', 'dark', 'Dark paper', 'Dark')}${b('paper', 'black', 'Black paper', 'Black')}</div><small>Lines</small><div class="seg">${b('lines', 'dots', 'Dotted', 'Dotted')}${b('lines', 'ruled', 'Ruled', 'Ruled')}${b('lines', 'blank', 'Blank', 'Blank')}</div><small>Save as PDF</small><div class="seg">${b('pdf', 'dark', 'PDF as it looks', 'As it looks')}${b('pdf', 'white', 'PDF on white paper', 'On white')}</div>${b('do', 'clear', 'Clear the notepad', I.bin + '<span>Clear the notepad</span>', 'class="pd-cl"')}</div>`;
     body.append(el); fit(); P = INK.paper($('.pd-p'), { onchange: changed, view: $('.pd-s') }); new ResizeObserver(fit).observe($('.pd-s'));
     el.addEventListener('click', e => {
-      const x = e.target.closest('button'); if (!e.target.closest('.pd-m,[data-do=more]')) menu(false); if (!x || x.getAttribute('aria-disabled') === 'true') return; const d = x.dataset;
+      const x = e.target.closest('button'); if (!e.target.closest('.pd-m,[data-do=more]')) menu(false); if (!e.target.closest('.pd-c [data-w],[data-do=col]')) colours(false); if (!x || x.getAttribute('aria-disabled') === 'true') return; const d = x.dataset;
       if (d.tool) tool(d.tool); else if (d.ink) { keepPref({ [last === 'mark' ? 'mark' : 'ink']: d.ink }); tool(last); } else if (d.w) { keepPref({ [last === 'mark' ? 'msize' : 'size']: WIDTH[last][d.w] }); tool(last); }
       else if (d.zoom) step(+d.zoom); else if (d.pdf) { menu(false); asPdf(d.pdf === 'white'); } else if (d.paper) { keepPref({ paper: d.paper }); P.set({ paper: d.paper }); paintMenu(); }
       else if (d.lines) { keepPref({ lines: d.lines }); lines = d.lines; P.set({ lines }); paintMenu(); if (inked()) { stale.add(Math.min(...P.strokes.filter(s => !s.off).map(s => s.n))); save(); } } else if (d.do) DO[d.do]();
     });
     // writing puts the menu away
-    $('.pd-p').addEventListener('pointerdown', () => menu(false));
+    $('.pd-p').addEventListener('pointerdown', () => { menu(false); colours(false); });
     let t0 = 0; $('.pd-s').addEventListener('scroll', () => { clearTimeout(t0); t0 = setTimeout(spot, 200); }, { passive: true });
-    divider(); pinch(); shares(); tool('pen');
+    divider(); pinch(); shares(); tool('pen'); paintFocus();
     // The hand that writes rests on the buttons under the paper, or on the text: a touch that began or ended around a stroke is no tap.
     let tap = null; const near = ms => P.busy() || P.sincePen() < ms, wait = t => (t.closest('.pd-f') ? 900 : t.closest('.pd') ? 0 : 350);
     addEventListener('pointerdown', e => { tap = e.pointerType === 'touch' && isOpen ? { t: performance.now(), palm: near(wait(e.target)) } : null; }, true);
@@ -205,7 +219,7 @@
   let share = null;
   function shares() {
     const v = document.getElementById('view'); if (!v) return;
-    share = document.createElement('div'); share.innerHTML = `<small>Text and notepad</small><div class="seg">${SHARES.map(([a, t]) => `<button type="button" data-share="${a}" aria-label="${t}"><i style="--a:${100 * a}%"></i></button>`).join('')}</div>`; share.style.marginTop = '14px'; v.append(share);
+    share = document.createElement('div'); share.innerHTML = `<small>Text and notepad</small><div class="seg">${SHARES.map(([a, t]) => `<button type="button" data-share="${a}" aria-label="${t}"><i style="--a:${100 * a}%"></i></button>`).join('')}</div>`; share.style.marginTop = '14px'; v.insertBefore(share, v.querySelector('.foc-r'));
     share.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) move(() => keepPref({ [side() ? 'w' : 'h']: +b.dataset.share })); });
     paintShares();
   }
@@ -285,7 +299,7 @@
   function close() { if (P.busy()) return; spot(); save(); menu(false); if (full) only(false); move(() => { isOpen = false; }); btn.setAttribute('aria-expanded', 'false'); remember(''); btn.focus({ preventScroll: true }); }
 
   addEventListener('keydown', e => {
-    if (!isOpen) return; if (e.key === 'Escape' && !$('.pd-m').hidden) return menu(false); if (e.key === 'Escape' && full) return only(false);
+    if (!isOpen) return; if (e.key === 'Escape' && !$('.pd-m').hidden) return menu(false); if (e.key === 'Escape' && el.classList.contains('col')) return colours(false); if (e.key === 'Escape' && full) return only(false);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) { e.preventDefault(); e.shiftKey ? P.redo() : P.undo(); }
   });
   // leaving: write now. Coming back: another window may have written on the same paper
