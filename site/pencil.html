@@ -109,7 +109,7 @@ function pick(kind,v){const b=document.querySelector(`[data-${kind}="${v}"]`);if
 document.querySelectorAll('[data-ink],[data-size],[data-paper],[data-lines]').forEach(b=>b.onclick=()=>{
   const kind=Object.keys(PICK).find(k=>k in b.dataset);pick(kind,b.dataset[kind]);
   if(kind==='ink'||kind==='size'){press('[data-tool]',document.querySelector('[data-tool=pen]'));pad.set({tool:'pen'})}
-  try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(Object.entries(PICK).map(([k,f])=>[k,pad.state[f]]))))}catch{}
+  try{localStorage.setItem(KEY,JSON.stringify({...JSON.parse(localStorage.getItem(KEY)),...Object.fromEntries(Object.entries(PICK).map(([k,f])=>[k,pad.state[f]]))}))}catch{}
 });
 try{const s=JSON.parse(localStorage.getItem(KEY))||{};for(const k in PICK)if(s[k])pick(k,s[k])}catch{}
 const finger=on=>{$('finger').setAttribute('aria-pressed',on);pad.set({finger:on})};

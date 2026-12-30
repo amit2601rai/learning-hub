@@ -315,7 +315,9 @@
       ${me ? `<details class="tm"><summary>All ${L.length} modules in ${PATHS[me.pth].title}</summary><ol>${L.map(mod).join('')}</ol></details><p class="tl"><a href="${pathOf(me)}">All modules</a>${nx ? `<a class="nx" href="${ROOT}notes/${nx.path}">Next module</a>` : ''}</p>` : ''}`);
     const back = h('div', { class: 'tb' }), btn = h('button', { type: 'button', class: 'tbtn', 'aria-controls': 'toc', 'aria-expanded': 'false' }, '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01"/></svg><span></span>');
     $('.lbar').append(btn); document.body.append(back, side); document.body.classList.add('has-toc');
-    const wide = matchMedia('(min-width:1180px)'), li = $$('.ts>li', side);
+    // the side panel needs 1180 px beside the notepad (engine/pad.js sets --padw)
+    const wide = { matches: false }, room = () => { const w = innerWidth - (parseFloat(document.documentElement.style.getPropertyValue('--padw')) || 0) >= 1180; if (w === wide.matches) return; wide.matches = w; document.body.classList.toggle('toc-side', w); document.body.classList.remove('toc-open'); if (cur >= 0) paintBtn(); };
+    const li = $$('.ts>li', side);
     let cur = -1, sub = '', hid = false; try { hid = localStorage.getItem('lh.toc') === '0'; } catch {}
     const shown = () => wide.matches ? !hid : document.body.classList.contains('toc-open');
     const paintBtn = () => { document.body.classList.toggle('toc-hid', hid); btn.setAttribute('aria-expanded', shown()); side.inert = !shown(); $('span', btn).textContent = `${cur + 1} / ${parts.length}`; btn.setAttribute('aria-label', `Contents, section ${cur + 1} of ${parts.length}`); };
@@ -326,22 +328,23 @@
     };
     btn.onclick = () => open(!shown()); back.onclick = () => open(false); $('.tc', side).onclick = () => open(false);
     addEventListener('keydown', e => { if (e.key === 'Escape' && !wide.matches && shown()) open(false); });
-    wide.addEventListener('change', () => { document.body.classList.remove('toc-open'); paintBtn(); });
+    addEventListener('resize', room); document.addEventListener('lh:room', room); room();
     side.addEventListener('click', e => {
       const x = e.target.closest('.tx'); if (x) { const l = x.closest('li'), on = l.classList.toggle('op'); x.setAttribute('aria-expanded', on); return; }
       if (e.target.closest('.ts a') && !wide.matches) { document.body.classList.remove('toc-open'); paintBtn(); }
     });
     const marks = () => { const s = seen(), d = parts.filter(p => s[p.id]).length; li.forEach((l, i) => l.classList.toggle('done', !!s[parts[i].id] && i !== cur)); $('.tp span', side).textContent = `${d} of ${parts.length} sections opened`; $('.tp u', side).style.width = 100 * d / parts.length + '%'; };
     const spy = () => {
-      let c = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * 0.3) c = i; });
+      const eye = (innerHeight - (parseFloat(document.documentElement.style.getPropertyValue('--padh')) || 0)) * 0.3;      // what the notepad covers doesn't count
+      let c = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top < eye) c = i; });
       if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) c = parts.length - 1;
-      let s = ''; for (const x of subs[c]) if (x.el.getBoundingClientRect().top < innerHeight * 0.3) s = x.id;
+      let s = ''; for (const x of subs[c]) if (x.el.getBoundingClientRect().top < eye) s = x.id;
       if (c !== cur) {
         if (li[cur]) { li[cur].classList.remove('on'); $('a', li[cur]).removeAttribute('aria-current'); }
         cur = c; li[c].classList.add('on'); $('a', li[c]).setAttribute('aria-current', 'true');
         if (wide.matches) { const a = li[c].offsetTop; if (a < side.scrollTop + 90 || a > side.scrollTop + side.clientHeight - 120) side.scrollTop = a - side.clientHeight / 3; }
         if (MOD && scrollY > 200) { const m = ms(MOD); m.seen = m.seen || {}; m.seen[parts[c].id] = 1; m.at = parts[c].id; save(); }
-        marks(); paintBtn();
+        marks(); paintBtn(); document.dispatchEvent(new CustomEvent('lh:section'));
       }
       if (s !== sub) { sub = s; $$('ul a', side).forEach(a => a.classList.toggle('on', a.hash === '#' + s)); }
     };
@@ -350,6 +353,8 @@
     if (ai > 0 && !location.hash && !S.mods[MOD].mastered) { const m = $('.meta') || $('.lede'); if (m) m.after(h('p', { class: 'resume' }, `<a href="#${at}">Continue at ${ai + 1} · ${name(parts[ai])}</a>`)); }
     let tick = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; spy(); }); }, { passive: true });
     spy(); marks(); paintBtn();
+    LH.section = () => ({ id: parts[cur].id, t: name(parts[cur]) });
+    document.addEventListener('lh:pages', e => li.forEach((l, i) => l.classList.toggle('inked', e.detail.has(parts[i].id))));      // sections with handwritten pages
     // previous and next module at the end of the page
     if (pv || nx) $('main').append(h('nav', { class: 'pn', 'aria-label': 'Previous and next module' }, [[pv, 'Previous'], [nx, 'Next']].map(([m, w]) => m ? `<a class="${w.toLowerCase()}" href="${ROOT}notes/${m.path}"><small>${w} · ${label(m)}</small><b>${m.t}</b></a>` : '<span></span>').join('')));
   }
@@ -759,6 +764,7 @@
     e.onload = () => window.ME && ME.lesson({ id, title: byId[MOD] ? byId[MOD].t : document.title, track: meta('lh-track') || 'physics', area: 'Module · ' + (byId[MOD] ? label(byId[MOD]) : meta('lh-area')),
       more: $$('.openp').map(p => ({ k: 'p', id: p.dataset.problem, t: p.dataset.title, s: 'cs', sub: 'Open problem, ' + (byId[MOD] ? PATHS[byId[MOD].pth].title + ' ' + byId[MOD].n : ''), u: 'notes/' + id + '.html#' + p.id })) });
     document.head.append(e);
+    document.head.append(Object.assign(document.createElement('script'), { src: ROOT + 'engine/pad.js' }));      // the notepad
   }
   function boot() {
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
