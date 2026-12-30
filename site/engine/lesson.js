@@ -290,7 +290,7 @@
     const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}"><b>${(me && me.kind === 'cs' ? PATHS[me.pth].title : area) || 'Learn'}</b></a><span class="sp"></span>
       <i class="lprog"></i>`);
     const kick = $('.kicker'); if (kick && me && me.kind === 'cs') kick.textContent = `${label(me)} · ${PATHS[me.pth].title}${levelOf(me) ? ', ' + levelOf(me) : ''}`;
-    document.body.prepend(bar);
+    document.body.prepend(h('div', { class: 'edge', 'aria-hidden': 'true' }), bar);      // see theme.css
     paintXP();
     addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - innerHeight; $('.lprog').style.width = (max > 0 ? 100 * scrollY / max : 0) + '%'; }, { passive: true });
     viewMenu(); contents();
@@ -327,7 +327,7 @@
     const me = MOD && byId[MOD], seen = () => (MOD && S.mods[MOD] && S.mods[MOD].seen) || {};
     // headings and simulations inside a section become its sub-entries
     const subs = parts.map((p, n) => p.id === 'problems' ? [] : $$('h3, .sim .st > b', p).filter(x => !x.closest('.prob,.quiz,details')).map((x, k) => {
-      const sim = !x.matches('h3'), el = sim ? x.closest('.sim') : x; if (!el.id) el.id = `${p.id}-${k + 1}`; el.style.scrollMarginTop = '76px';
+      const sim = !x.matches('h3'), el = sim ? x.closest('.sim') : x; if (!el.id) el.id = `${p.id}-${k + 1}`; el.style.scrollMarginTop = 'calc(var(--bar) + 11px)';
       return { id: el.id, el, t: plain(x), sim };
     }));
     const name = p => p.dataset.short || plain(p.querySelector('h2') || p);
@@ -725,7 +725,7 @@
       if (busy) return; const el = new Set(); ms.forEach(m => m.addedNodes.forEach(n => { const e = n.nodeType === 1 ? n : n.parentElement; if (e && e.isConnected && !e.closest('.sim,.katex,.toc,svg')) el.add(e); }));
       if (!el.size) return; busy = true; el.forEach(e => e.isConnected && linkRefs(e)); queueMicrotask(() => { busy = false; });
     }).observe(main, { childList: true, subtree: true });
-    const go = () => { const h = /^#([sp])(\d+)$/.exec(location.hash); if (!h) return; const e = (h[1] === 's' ? $$('section.part[id]') : $$('.prob'))[h[2] - 1]; if (e) { e.style.scrollMarginTop = '76px'; e.scrollIntoView(); } };
+    const go = () => { const h = /^#([sp])(\d+)$/.exec(location.hash); if (!h) return; const e = (h[1] === 's' ? $$('section.part[id]') : $$('.prob'))[h[2] - 1]; if (e) { e.style.scrollMarginTop = 'calc(var(--bar) + 11px)'; e.scrollIntoView(); } };
     addEventListener('hashchange', go); go(); addEventListener('load', () => setTimeout(go, 400));
   }
 

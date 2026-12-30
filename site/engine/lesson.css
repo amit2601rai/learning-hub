@@ -1,7 +1,7 @@
 @import url("theme.css");
 /* Learning Hub interactive lessons: shared styles (dark, matches the app). */
 :root{color-scheme:dark;
-  --c:var(--physics);--pad:max(4vw,16px);--r:14px;
+  --c:var(--physics);--pad:max(4vw,16px);--bar:calc(max(12px,var(--top)) + 55px);--r:14px;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 html{background:var(--bg)}
@@ -24,7 +24,7 @@ code{font:calc(14px*var(--fs)) var(--mono);background:var(--panel2);padding:2px 
 .katex-display{position:relative;overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:10px 0}
 
 /* top bar */
-.lbar{min-height:calc(max(10px,env(safe-area-inset-top)) + 55px);position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px var(--pad);padding-top:max(10px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line)}
+.lbar{min-height:var(--bar);position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px var(--pad);padding-top:max(12px,var(--top));background:var(--bg);border-bottom:1px solid var(--line)}
 .lbar .back{display:flex;align-items:center;gap:6px;flex:0 1 auto;white-space:nowrap;overflow:hidden;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;min-height:40px;padding-right:6px}
 .lbar .back::before{content:"";flex:none;width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px}
 .lbar .back b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
@@ -86,7 +86,7 @@ main{max-width:1440px;margin:0 auto;padding:18px var(--pad) 120px}
 /* .toc-side is set by lesson.js when 1180 px are left for the module: the window less the notepad */
 @media screen{
   .toc-side .tb{display:none}
-  .toc-side .toc{inset:0 auto 0 0;width:300px;max-height:none;padding:calc(62px + env(safe-area-inset-top)) 14px 24px;border-radius:0;border-right:1px solid var(--line);background:var(--bg);transform:none;visibility:visible;z-index:10;font-size:calc(14px*var(--fs));transition:none}
+  .toc-side .toc{inset:0 auto 0 0;width:300px;max-height:none;padding:calc(var(--bar) + 2px) 14px 24px;border-radius:0;border-right:1px solid var(--line);background:var(--bg);transform:none;visibility:visible;z-index:10;font-size:calc(14px*var(--fs));transition:none}
   .toc-side :is(.th,.tc){display:none}.toc-side :is(.tr a,.tm li a){min-height:36px}.toc-side .tx{width:32px}
   .toc-side:not(.toc-hid) main{margin-left:300px;max-width:1240px}
   .toc-side .ts li.on>ul{display:block}
@@ -98,7 +98,7 @@ main{max-width:1440px;margin:0 auto;padding:18px var(--pad) 120px}
 html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
 @media print{.toc,.tb,.lbar{display:none}main{margin:0!important}}
 
-section.part{padding-top:30px;margin-top:18px;border-top:1px solid var(--line);scroll-margin-top:70px}
+section.part{padding-top:30px;margin-top:18px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--bar) + 5px)}
 section.part>.tag{display:inline-block;font-size:calc(12px*var(--fs));font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-bottom:6px}
 
 /* boxes */
@@ -247,7 +247,7 @@ main :not(pre)>code,.opt,.prob .ph b{overflow-wrap:anywhere}
 .steps+.row{margin-bottom:18px}
 /* open problems */
 section[data-open]>.tag{color:var(--h-lime)}
-.openp{margin:22px 0;padding:20px 20px 18px;border-radius:18px;background:color-mix(in srgb,var(--h-lime) 9%,var(--bg2));scroll-margin-top:76px}
+.openp{margin:22px 0;padding:20px 20px 18px;border-radius:18px;background:color-mix(in srgb,var(--h-lime) 9%,var(--bg2));scroll-margin-top:calc(var(--bar) + 11px)}
 .openp h3{margin:0 0 10px}
 .openp p{margin:0 0 12px}
 .openp .ol{display:flex;align-items:center;gap:9px;margin-bottom:8px;color:var(--h-lime);font-weight:600;font-size:calc(14px*var(--fs))}

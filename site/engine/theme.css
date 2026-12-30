@@ -21,3 +21,14 @@ html[data-tone=warm]{
 /* the marker for open problems: filled when a paper names the problem as open, an outline when it's our own reading */
 .dm{flex:none;display:inline-block;width:10px;height:10px;margin:0 2px;border:2px solid var(--h-lime);border-radius:2px;transform:rotate(45deg)}
 .dm.full{background:var(--h-lime)}
+/* The top edge on iPhone and iPad. Since iOS 26 the system blurs the top of a web page, about 40px further down than the status bar, and
+   that softened our bars. It leaves the edge alone only where a solid fixed box spans (nearly) the whole width: .edge is that box, since
+   our bars share the width with the sidebar or the notepad.
+   --top: what to keep free at the top. A Home Screen icon added before December 30, 2026 still puts the page under the status bar, where
+   the blur can't be avoided; there the bars start below it. A new icon puts the page under the bar's lower edge, and nothing is lost. */
+:root{--top:env(safe-area-inset-top)}
+.edge{display:none}
+@supports (-webkit-touch-callout:none){
+  .edge{display:block;position:fixed;z-index:26;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));background-color:var(--bg);pointer-events:none}
+  @supports (anchor-name:--a){@media(display-mode:standalone){:root{--top:calc(env(safe-area-inset-top) + min(42px,env(safe-area-inset-top)*1000))}}}
+}

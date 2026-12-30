@@ -22,7 +22,7 @@
 }
 .pd-b[aria-expanded=true]{color:var(--ink);background:var(--panel2)}
 .pd-b.has::after{content:"";position:absolute;right:8px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}.pd-b{position:relative}
-.pd{container-type:inline-size;position:fixed;z-index:15;right:0;bottom:0;flex-direction:column;background:var(--bg2);color:var(--mute);font:14px/1.4 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.pd{container-type:inline-size;position:fixed;z-index:15;right:0;bottom:0;flex-direction:column;background:var(--bg);color:var(--mute);font:14px/1.4 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .pad-side .pd{top:0;width:var(--padw);border-left:1px solid var(--line2)}
 .pad-bot .pd{left:0;height:var(--padh);border-top:1px solid var(--line2)}
 :is(.pad-side,.pad-bot) .pd.full{left:0;top:0;width:auto;height:auto;border:0;z-index:25}.pd.full .pd-g{display:none}
@@ -30,7 +30,7 @@
 .pd button:focus-visible,.pd-g:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .pd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .pd [aria-disabled=true]{opacity:.35;cursor:default}
-.pd-t{flex:none;display:flex;flex-wrap:wrap;align-items:center;padding:max(8px,env(safe-area-inset-top)) 10px 6px}
+.pd-t{flex:none;display:flex;flex-wrap:wrap;align-items:center;padding:max(12px,var(--top)) 10px 6px}
 .pad-bot .pd:not(.full) .pd-t{padding-top:10px}
 .pd-r{display:flex;align-items:center;gap:2px}.pd-r button{width:44px}.pd-r .gap{width:8px}.pd-e{margin-left:auto}
 .pd-r [aria-pressed=true],.pd-w [aria-pressed=true]{background:var(--panel2);color:var(--ink)}
@@ -38,7 +38,7 @@
 @container (min-width:720px){.pd-c{order:0;flex:1 1 0;max-width:470px;margin:0 auto;padding:0 12px}.pd-e{margin:0}}
 @container (max-width:430px){.pd-r button{width:40px}.pd-r .gap{width:2px}}
 .pd-c>div{display:flex}.pd-k{flex:7 1 0}.pd-w{flex:3 1 0;max-width:150px;margin-left:auto}.pd-c button{flex:1 1 0;max-width:46px}
-.pd-k i{width:22px;height:22px;border-radius:50%;background:var(--k)}.pd-k [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--k)}
+.pd-k i{width:22px;height:22px;border-radius:50%;background:var(--k)}.pd-k [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--k)}
 .pd-w i{display:block;width:20px;border-radius:6px;background:currentColor}
 .pd-s{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
 .pd-s>div{box-sizing:border-box;width:max-content;min-width:100%;min-height:calc(100% + 1px);padding:0 10px}
@@ -48,7 +48,7 @@
 .pd-f{flex:none;display:flex;align-items:center;gap:6px;padding:2px 10px max(4px,env(safe-area-inset-bottom))}
 .pd-f button{flex:0 0 44px;width:44px}.pd-f .zv{flex-basis:54px;color:var(--text);font-variant-numeric:tabular-nums}.pd-f p{flex:0 1 auto;margin:0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .pd-f .cl{display:flex;align-items:center;gap:7px;flex:none;width:auto;padding:0 10px}.pd-f .cl svg{width:19px;height:19px}.pd-f .er{color:var(--h-amber)}.pd-f .sp{flex:1}
-.pd-m{position:absolute;z-index:3;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:272px;padding:14px;border-radius:16px;background:var(--panel2);box-shadow:0 14px 44px rgba(0,0,0,.5),0 0 0 1px var(--line2)}
+.pd-m{position:absolute;z-index:3;right:10px;top:calc(max(12px,var(--top)) + 46px);width:272px;padding:14px;border-radius:16px;background:var(--panel2);box-shadow:0 14px 44px rgba(0,0,0,.5),0 0 0 1px var(--line2)}
 .pd-m[hidden]{display:none}.pd-m small{display:block;margin:0 2px 6px;font-size:13px}.pd-m .seg{display:flex;gap:2px;margin-bottom:14px;padding:3px;border-radius:12px;background:var(--bg)}.pd-m .seg button{flex:1;height:40px;border-radius:9px;color:var(--mute);font-weight:500}.pd-m .seg [aria-pressed=true]{background:var(--panel2);color:var(--ink)}
 .pd-m .seg:last-child{margin-bottom:0}
 .pd-g{position:absolute;z-index:2;touch-action:none}.pd-g::after{content:"";position:absolute;border-radius:3px;background:var(--dim)}
