@@ -1,32 +1,16 @@
 /* The notepad beside a module: paper to write on with the Apple Pencil (or a mouse) while you read.
  * lesson.js loads this on every module page; the writing itself is ink.js, loaded when the notepad opens.
  *
- * Pages live in this browser's IndexedDB, database 'learning-hub', store 'pages', one record per page:
- *   {id, mod: 'db09', t: module title, u: its address, lines: 'dots'|'ruled'|'blank', at: created, up: changed, strokes: [see ink.js]}
- * A module has one notepad, its pages in the order they were begun. A page exists from its first stroke on; one that is left empty is
- * dropped.
+ * A module has one notepad: one long paper that grows as you write. pages.js keeps it.
  * Choices are in localStorage 'lh.pad': colours, widths, paper, the zoom, and the notepad's share of the screen.
  */
 (function (root) {
   'use strict';
   const SRC = document.currentScript.src;
 
-  // ------------------------------------------------------------- storage
-  let dbp = null;
-  const db = () => dbp || (dbp = new Promise((ok, no) => {
-    const r = indexedDB.open('learning-hub', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('pages', { keyPath: 'id' }).createIndex('mod', 'mod');
-    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; r.result.onclose = () => { dbp = null; }; ok(r.result); };
-    r.onerror = () => { dbp = null; no(r.error); };
-  }));
-  const run = (mode, f) => db().then(d => new Promise((ok, no) => { const t = d.transaction('pages', mode), q = f(t.objectStore('pages')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error || q.error); }));
-  const PAGES = root.PAGES = {
-    list: mod => run('readonly', s => (mod ? s.index('mod').getAll(mod) : s.getAll())).then(l => l.sort((a, b) => a.at - b.at)),
-    put: p => run('readwrite', s => s.put(p)), del: id => run('readwrite', s => s.delete(id)),
-  };
-
   const MOD = (document.querySelector('meta[name="lh-module"]') || {}).content, html = document.documentElement, body = document.body, bar = document.querySelector('.lbar');
-  if (!MOD || !bar || !root.indexedDB || !root.LH || !LH.line) return;
+  if (!MOD || !bar || !root.PAGES || !root.LH || !LH.line) return;
+  const { forget } = PAGES;
 
   // ------------------------------------------------------------- styles
   const st = document.createElement('style'); st.textContent = `
@@ -59,22 +43,19 @@
 .pd-s{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
 .pd-s>div{box-sizing:border-box;width:max-content;min-width:100%;min-height:calc(100% + 1px);padding:0 10px}
 .pd-s.wide,.pd-s.wide .pd-p{touch-action:pan-x pan-y}
-.pd-p{position:relative;margin:0 auto;aspect-ratio:1000/1414;border-radius:10px;overflow:hidden;cursor:crosshair;touch-action:pan-y;box-shadow:0 0 0 1px var(--line)}
-.pd-p.n{animation:pd-n .2s ease}.pd-p.p{animation:pd-p .2s ease}
-@keyframes pd-n{from{transform:translateX(36px);opacity:0}}@keyframes pd-p{from{transform:translateX(-36px);opacity:0}}
+.pd-p{position:relative;margin:0 auto;border-radius:10px;overflow:hidden;cursor:crosshair;touch-action:pan-y;box-shadow:0 0 0 1px var(--line)}
 .pd-h{position:absolute;inset:0;z-index:1;display:grid;place-content:start center;justify-items:center;gap:4px;padding:130px 24px 0;text-align:center;color:var(--mute);font-size:15px;pointer-events:none}.pd-h[hidden]{display:none}.pd-h b{color:var(--text);font-weight:600;font-size:16px}
 .pd-f{flex:none;display:flex;align-items:center;gap:6px;padding:2px 10px max(4px,env(safe-area-inset-bottom))}
 .pd-f button{flex:0 0 44px;width:44px}.pd-f .zv{flex-basis:54px;color:var(--text);font-variant-numeric:tabular-nums}.pd-f p{flex:0 1 auto;margin:0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.pd-f b{color:var(--text);font-weight:600}.pd-f .er{color:var(--h-amber)}.pd-f .sp{flex:1}
+.pd-f .cl{display:flex;align-items:center;gap:7px;flex:none;width:auto;padding:0 10px}.pd-f .cl svg{width:19px;height:19px}.pd-f .er{color:var(--h-amber)}.pd-f .sp{flex:1}
 .pd-m{position:absolute;z-index:3;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:272px;padding:14px;border-radius:16px;background:var(--panel2);box-shadow:0 14px 44px rgba(0,0,0,.5),0 0 0 1px var(--line2)}
 .pd-m[hidden]{display:none}.pd-m small{display:block;margin:0 2px 6px;font-size:13px}.pd-m .seg{display:flex;gap:2px;margin-bottom:14px;padding:3px;border-radius:12px;background:var(--bg)}.pd-m .seg button{flex:1;height:40px;border-radius:9px;color:var(--mute);font-weight:500}.pd-m .seg [aria-pressed=true]{background:var(--panel2);color:var(--ink)}
-.pd-m .del{width:100%;border-radius:12px;color:var(--h-coral);font-weight:600}
+.pd-m .seg:last-child{margin-bottom:0}
 .pd-g{position:absolute;z-index:2;touch-action:none}.pd-g::after{content:"";position:absolute;border-radius:3px;background:var(--dim)}
 .pad-side .pd-g{left:-15px;top:0;bottom:0;width:28px;cursor:col-resize}.pad-side .pd-g::after{left:12px;top:calc(50% - 26px);width:5px;height:52px}
 .pad-bot .pd-g{top:-14px;left:0;right:0;height:26px;cursor:row-resize}.pad-bot .pd-g::after{top:12px;left:calc(50% - 26px);width:52px;height:5px}
 .pd-g:hover::after,.pd.drag .pd-g::after{background:var(--ink)}
 @media(hover:hover){.pd button:hover{color:var(--ink)}}
-@media(prefers-reduced-motion:reduce){.pd-p.n,.pd-p.p{animation:none}}
 @media screen{html:has(:is(.pad-side,.pad-bot)){touch-action:pan-x pan-y}}
 .pd-z{position:fixed;z-index:60;left:50%;top:42%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:14px;background:#38383e;color:#f0f0f3;font:600 17px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 8px 30px rgba(0,0,0,.45);pointer-events:none}
 .vw .seg i{display:flex;width:34px;height:24px;margin:auto;border:1.6px solid currentColor;border-radius:5px;overflow:hidden}.vw .seg i::after{content:"";width:var(--a);height:100%;margin-left:auto;background:currentColor;opacity:.55}
@@ -86,7 +67,7 @@
     pad: svg('<path d="M12.5 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h12a1.5 1.5 0 0 0 1.5-1.5v-6.5M10 14l.700-3L18 3.7 20.3 6 13 13.3z"/>'),
     pen: svg('<path d="m4.5 19.5 1-4.5L16 4.5 19.5 8 9 18.5zM13.5 7 17 10.5"/>'), mark: svg('<path d="m9 11.5 7.5-7.5 4 4-7.5 7.5M9 11.5l4 4M9 11.5l-2 4.5 1.5 1.5 4.5-2M7 16l-3.5 3.5H7l1.5-2"/>'), eraser: svg('<path d="m8.5 19.5-4.5-4.5L14 5l5.5 5.5-9 9zM9.5 9.5 15 15M8.5 19.5H20"/>'),
     undo: svg('<path d="M8.5 5 4 9.5 8.5 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/>'), redo: svg('<path d="M15.5 5 20 9.5 15.5 14M20 9.5H10a5.5 5.5 0 0 0 0 11h3"/>'),
-    more: svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>'), x: svg('<path d="M6 6l12 12M18 6 6 18"/>'), prev: svg('<path d="m14.5 6-6 6 6 6"/>'), next: svg('<path d="m9.5 6 6 6-6 6"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), full: svg('<path d="M14 4.5h5.5V10M19.5 4.5 13.5 10.5M10 19.5H4.5V14M4.5 19.5l6-6"/>'), split: svg('<path d="M19.5 10H14V4.5M14 10l6-6M4.5 14H10v5.5M10 14l-6 6"/>'),
+    more: svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>'), x: svg('<path d="M6 6l12 12M18 6 6 18"/>'), bin: svg('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7M10.3 10.5v5.5M13.7 10.5v5.5"/>'), full: svg('<path d="M14 4.5h5.5V10M19.5 4.5 13.5 10.5M10 19.5H4.5V14M4.5 19.5l6-6"/>'), split: svg('<path d="M19.5 10H14V4.5M14 10l6-6M4.5 14H10v5.5M10 14l-6 6"/>'),
     zout: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5"/>'), zin: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/>'),
   };
 
@@ -99,67 +80,63 @@
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'me-b pd-b'; btn.innerHTML = I.pad; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pad');
   bar.insertBefore(btn, bar.querySelector('.tbtn')); btn.onclick = () => (isOpen ? close() : open());
 
-  let el = null, isOpen = false, P = null, list = [], page = null, failed = '';
-  const $ = s => el.querySelector(s);
-  const inked = p => p.strokes.some(s => !s.off);
-  const say = (m, a, f) => root.ME && ME.toast(m, a, f);
+  let el = null, isOpen = false, P = null, failed = '';
+  const $ = s => el.querySelector(s), say = (m, a, f, ms) => root.ME && ME.toast(m, a, f, ms);
+  const inked = () => (P ? P.strokes.some(s => !s.off) : !!(PAGES.sums() || {})[MOD]);
+  function paintBtn() { const on = inked(); btn.classList.toggle('has', on); btn.setAttribute('aria-label', on ? 'Notepad, has notes' : 'Notepad'); }
 
-  function paintBtn() { const n = list.filter(inked).length; btn.classList.toggle('has', n > 0); btn.setAttribute('aria-label', 'Notepad' + (n ? `, ${n} page${n > 1 ? 's' : ''}` : '')); }
-
-  // ------------------------------------------------------------- pages
-  let timer = 0, dirty = false, writing = 0;
-  const fresh = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), mod: MOD, t: (((root.LH || {}).COURSE || []).find(m => m.id === MOD) || {}).t || document.title, u: 'notes/' + decodeURIComponent(location.pathname.split('/notes/')[1] || ''), lines: pref.lines, at: 0, up: 0, strokes: [] });
-  const at = () => list.indexOf(page);                                    // -1: a new page without ink
-  const note = () => { try { sessionStorage.setItem(AT, page.id); } catch {} };
-  function changed() {
-    page.strokes = P.strokes.slice(); if (!page.at && !page.strokes.length) return;
-    if (!page.at) { page.at = Date.now(); list.push(page); note(); }
-    page.up = Date.now(); dirty = true; clearTimeout(timer); timer = setTimeout(save, 250); foot();
+  // ------------------------------------------------------------- the paper: one per module, as long as you need
+  // It is kept in pieces (pages.js). pieces: place from the top -> {id, at, up}; stale: places that changed since the last save.
+  const TITLE = (((root.LH || {}).COURSE || []).find(m => m.id === MOD) || {}).t || document.title, HERE = 'notes/' + decodeURIComponent(location.pathname.split('/notes/')[1] || '');
+  let pieces = new Map(), stale = new Set(), going = new Set(), timer = 0, lines = pref.lines, tall = PAGES.TALL;
+  function changed(op) {
+    for (const s of [...(op.on || []), ...(op.off || [])]) { if (s.n == null) s.n = Math.max(0, Math.floor(s.p[1] / PAGES.TALL)); stale.add(s.n); }
+    if (stale.size) { clearTimeout(timer); timer = setTimeout(save, 250); } grow(); foot();
   }
-  const record = ({ secs, ...p }) => Object.assign(p, { strokes: p.strokes.filter(s => !s.off).map(s => (s.h ? { c: s.c, z: s.z, p: s.p, h: 1 } : { c: s.c, z: s.z, p: s.p })) });
+  function piece(n) {
+    const q = pieces.get(n) || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: Date.now() }; q.up = Date.now(); pieces.set(n, q);
+    return { id: q.id, mod: MOD, n, t: TITLE, u: HERE, lines, at: q.at, up: q.up, strokes: PAGES.cut(P.strokes, n) };
+  }
   async function save() {
-    clearTimeout(timer); if (!dirty) return; if (P.busy()) { timer = setTimeout(save, 250); return; }   // never in the middle of a stroke
-    dirty = false; const p = record(page); writing++;
+    clearTimeout(timer); if (!stale.size) return; if (P.busy()) { timer = setTimeout(save, 250); return; }   // never in the middle of a stroke
+    const now = [...stale]; stale.clear(); now.forEach(n => going.add(n));
     try {
-      if (p.strokes.length) { await PAGES.put(p); if (!save.asked && navigator.storage && navigator.storage.persist) { save.asked = 1; navigator.storage.persist().catch(() => {}); } }
-      else await PAGES.del(p.id);
-      failed = ''; if (!dirty) forget();
-    } catch (e) { failed = 'Not saved: ' + (e && e.name === 'QuotaExceededError' ? 'this device has no room left' : 'this browser can’t keep pages here'); }
-    writing--; paintBtn(); foot();
+      await PAGES.write(now.map(piece)); failed = ''; now.forEach(n => going.delete(n)); if (!stale.size && !going.size) forget();
+      if (!save.asked && navigator.storage && navigator.storage.persist) { save.asked = 1; navigator.storage.persist().catch(() => {}); }
+      const on = new Set(P.strokes.filter(s => !s.off).map(s => s.n)); PAGES.note(MOD, [...on].map(n => pieces.get(n)).filter(Boolean));
+    } catch (e) { now.forEach(n => { going.delete(n); stale.add(n); }); failed = 'Not saved: ' + (e && e.name === 'QuotaExceededError' ? 'this device has no room left' : 'this browser can’t keep notes here'); }
+    paintBtn(); foot();
   }
-  // The database can't finish a save once you leave the page, so what isn't in it yet goes to localStorage, and from there into the
-  // database when the next module opens.
-  const LATE = 'lh.pad.late', forget = () => { try { localStorage.removeItem(LATE); } catch {} };
-  function leave() { if (!page) return; const left = dirty || writing; save(); if (left) try { localStorage.setItem(LATE, JSON.stringify(record(page), (k, v) => (v instanceof Float32Array ? Array.from(v, x => +x.toFixed(2)) : v))); } catch {} }
-  async function late() {
-    let p; try { p = JSON.parse(localStorage.getItem(LATE)); } catch {} if (!p || !p.id || !Array.isArray(p.strokes)) return;
-    const old = (await PAGES.list(p.mod)).find(x => x.id === p.id); if (!old || old.up < p.up) { p.strokes.forEach(s => { s.p = Float32Array.from(s.p); }); await (p.strokes.length ? PAGES.put(p) : PAGES.del(p.id)); } forget();
+  // leaving the module: what isn't saved yet is finished when the next page opens (pages.js)
+  function leave() { P.finish(); const left = [...new Set([...stale, ...going])]; spot(); if (left.length) PAGES.keepLate(left.map(piece)); save(); }
+  async function load() {
+    const l = PAGES.place(await PAGES.list(MOD)); pieces = new Map(l.map(p => [p.n, { id: p.id, at: p.at, up: p.up }])); stale.clear(); lines = l.length ? l[0].lines : pref.lines;
+    P.load(PAGES.join(l), { lines, paper: pref.paper }); const moved = l.filter(p => p.changed).map(({ changed, secs, ...p }) => p); if (moved.length) PAGES.write(moved).catch(() => {});      // pages from the first version get their place
   }
-  function show(p, way) {
-    if (page) { P.busy() && P.load([]); if (dirty) save(); if (page !== p) { page.strokes = page.strokes.filter(s => !s.off); if (page.at && !page.strokes.length) list.splice(list.indexOf(page), 1); } }
-    page = p; note(); P.load(p.strokes, { lines: p.lines, paper: pref.paper }); $('.pd-s').scrollTop = 0;
-    const s = $('.pd-p'); s.classList.remove('n', 'p'); if (way) { void s.offsetWidth; s.classList.add(way > 0 ? 'n' : 'p'); }
-    foot(); paintMenu();
+  // there is always a screen of empty paper below the last stroke
+  function grow() {
+    const s = $('.pd-s'), w = parseFloat($('.pd-p').style.width) || 1, u = 1000 / w; if (!s.clientHeight) return;
+    tall = Math.max(PAGES.TALL, Math.ceil((P.depth() + 1.2 * s.clientHeight * u) / 200) * 200, Math.ceil((s.scrollTop + s.clientHeight) * u)); $('.pd-p').style.height = Math.round(tall / u) + 'px';
   }
-  function turn(d) {
-    const i = at(), n = list.length;
-    if (d < 0) { const j = i < 0 ? n - 1 : i - 1; if (j >= 0) show(list[j], -1); }
-    else if (i >= 0) show(i + 1 < n ? list[i + 1] : fresh(), 1);
+  // where you were: kept while the app is open; otherwise the notepad opens at what you wrote last
+  function spot() { const s = $('.pd-s'); if (s.clientHeight) try { sessionStorage.setItem(AT, Math.round(s.scrollTop * 1000 / parseFloat($('.pd-p').style.width))); } catch {} }
+  function goTo() {
+    const s = $('.pd-s'), k = parseFloat($('.pd-p').style.width) / 1000; let y = null; try { y = sessionStorage.getItem(AT); } catch {}
+    if (y == null) { const n = [...pieces].sort((a, b) => b[1].up - a[1].up).map(p => p[0])[0], q = P.strokes.filter(t => t.n === n && !t.off).pop(); y = q ? Math.max(0, q.p[1] - 0.6 * s.clientHeight / k) : 0; }
+    s.scrollTop = y * k; s.scrollLeft = 0;
   }
-  function remove() {
-    const p = page, i = at(); if (i < 0) return; clearTimeout(timer); dirty = false; forget(); list.splice(i, 1); PAGES.del(p.id).catch(() => {}); page = null;
-    show(list[i] || list[i - 1] || fresh()); paintBtn();
-    say('Page deleted', 'Undo', () => { list.push(p); list.sort((a, b) => a.at - b.at); show(p); dirty = true; save(); });
+  function clear() {
+    if (P.busy()) return; const on = P.clear(); $('.pd-s').scrollTop = 0; grow(); if (on.length) say('Notepad cleared', 'Undo', () => P.bring(on), 8000);
   }
-  // open at the page you had open, or else the one you wrote on last
-  function best() { let id = ''; try { id = sessionStorage.getItem(AT); } catch {} return list.find(p => p.id === id) || list.slice().sort((a, b) => b.up - a.up)[0] || fresh(); }
 
   function foot() {
-    if (!el || !page) return; const i = at(), c = P.can(), b = document.createElement('b');
-    b.className = failed ? 'er' : ''; b.textContent = failed || (i < 0 ? 'New page' : `Page ${i + 1} of ${list.length}`); $('.pd-f p').replaceChildren(b);
-    const last = i === list.length - 1, nx = $('[data-turn="1"]'); nx.innerHTML = last && i >= 0 ? I.plus : I.next; nx.setAttribute('aria-label', last && i >= 0 ? 'New page' : 'Next page'); nx.setAttribute('aria-disabled', i < 0); $('[data-turn="-1"]').setAttribute('aria-disabled', i < 0 ? !list.length : i === 0);
-    $('[data-do=undo]').setAttribute('aria-disabled', !c.undo); $('[data-do=redo]').setAttribute('aria-disabled', !c.redo); $('.del').setAttribute('aria-disabled', i < 0);
-    $('.pd-h').hidden = list.length > 0;
+    const c = P.can(); $('.pd-f p').textContent = failed; $('.pd-h').hidden = P.strokes.some(s => !s.off);
+    for (const k of ['undo', 'redo', 'clear']) $(`[data-do=${k}]`).setAttribute('aria-disabled', !c[k]);
+  }
+
+  async function asPdf(white) {
+    if (!inked()) return say('Nothing written yet');
+    try { await ME.deliver(await PAGES.file(TITLE, P.strokes, lines, white)); } catch { say('The PDF couldn’t be made'); }
   }
 
   // ------------------------------------------------------------- tools
@@ -170,9 +147,9 @@
     press('[data-tool]', b => b.dataset.tool === t); press('[data-ink]', b => b.dataset.ink === P.state.colour); press('[data-w]', b => WIDTH[last][b.dataset.w] === P.state.size);
   }
   const WIDTH = { pen: [1.6, 2.4, 4], mark: [13, 20, 30] };
-  function paintMenu() { if (!el) return; press('[data-paper]', b => b.dataset.paper === pref.paper); press('[data-lines]', b => b.dataset.lines === page.lines); }
+  function paintMenu() { if (!el) return; press('[data-paper]', b => b.dataset.paper === pref.paper); press('[data-lines]', b => b.dataset.lines === lines); }
   const menu = on => { $('.pd-m').hidden = !on; $('[data-do=more]').setAttribute('aria-expanded', on); };
-  const DO = { undo: () => P.undo(), redo: () => P.redo(), more: () => menu($('.pd-m').hidden), full: () => only(!full), close: () => close(), del: () => { menu(false); remove(); } };
+  const DO = { undo: () => P.undo(), redo: () => P.redo(), more: () => menu($('.pd-m').hidden), full: () => only(!full), close: () => close(), clear };
 
   function build() {
     el = document.createElement('aside'); el.className = 'pd'; el.id = 'pad'; el.setAttribute('aria-label', 'Notepad');
@@ -180,24 +157,20 @@
     el.innerHTML = `<div class="pd-g" role="separator" tabindex="0" aria-label="Size of the notepad" aria-valuemin="0" aria-valuemax="100"></div>
       <div class="pd-t"><div class="pd-r">${b('tool', 'pen', 'Pen', I.pen)}${b('tool', 'mark', 'Highlighter', I.mark)}${b('tool', 'eraser', 'Eraser', I.eraser)}<span class="gap"></span>${b('do', 'undo', 'Undo', I.undo)}${b('do', 'redo', 'Redo', I.redo)}</div>
       <div class="pd-c"><div class="pd-k" role="group" aria-label="Colour">${Object.keys(INK.INKS).map(k => b('ink', k, cap(k), '<i></i>', `style="--k:${INK.INKS[k]}"`)).join('')}</div><div class="pd-w" role="group" aria-label="Width">${['Thin', 'Medium', 'Thick'].map((t, i) => b('w', i, t, `<i style="height:${[2, 4, 7][i]}px"></i>`)).join('')}</div></div>
-      <div class="pd-r pd-e">${b('do', 'more', 'Paper and page', I.more, 'aria-expanded="false"')}${b('do', 'full', 'Notepad only', I.full, 'aria-pressed="false"')}${b('do', 'close', 'Close notepad', I.x)}</div></div>
-      <div class="pd-s"><div><div class="pd-p" role="img" aria-label="Paper to write on"><p class="pd-h" style="margin:0"><b>Write here with the Pencil</b><span>A finger scrolls, or turns the page with a swipe.</span></p></div></div></div>
-      <div class="pd-f">${b('turn', '-1', 'Previous page', I.prev)}<p aria-live="polite"></p>${b('turn', '1', 'Next page', I.next)}<span class="sp"></span>${b('zoom', '-1', 'Zoom out', I.zout)}${b('zoom', '0', 'Zoom: fit the width', '100%', 'class="zv"')}${b('zoom', '1', 'Zoom in', I.zin)}</div>
-      <div class="pd-m" hidden><small>Paper</small><div class="seg">${b('paper', 'dark', 'Dark paper', 'Dark')}${b('paper', 'black', 'Black paper', 'Black')}</div><small>This page</small><div class="seg">${b('lines', 'dots', 'Dotted', 'Dotted')}${b('lines', 'ruled', 'Ruled', 'Ruled')}${b('lines', 'blank', 'Blank', 'Blank')}</div>${b('do', 'del', 'Delete this page', 'Delete this page', 'class="del"')}</div>`;
+      <div class="pd-r pd-e">${b('do', 'more', 'Paper and PDF', I.more, 'aria-expanded="false"')}${b('do', 'full', 'Notepad only', I.full, 'aria-pressed="false"')}${b('do', 'close', 'Close notepad', I.x)}</div></div>
+      <div class="pd-s"><div><div class="pd-p" role="img" aria-label="Paper to write on"><p class="pd-h" style="margin:0"><b>Write here with the Pencil</b><span>A finger scrolls, two fingers zoom.</span></p></div></div></div>
+      <div class="pd-f">${b('do', 'clear', 'Clear the notepad', I.bin + '<span>Clear</span>', 'class="cl"')}<p class="er" aria-live="polite"></p><span class="sp"></span>${b('zoom', '-1', 'Zoom out', I.zout)}${b('zoom', '0', 'Zoom: fit the width', '100%', 'class="zv"')}${b('zoom', '1', 'Zoom in', I.zin)}</div>
+      <div class="pd-m" hidden><small>Paper</small><div class="seg">${b('paper', 'dark', 'Dark paper', 'Dark')}${b('paper', 'black', 'Black paper', 'Black')}</div><small>Lines</small><div class="seg">${b('lines', 'dots', 'Dotted', 'Dotted')}${b('lines', 'ruled', 'Ruled', 'Ruled')}${b('lines', 'blank', 'Blank', 'Blank')}</div><small>Save as PDF</small><div class="seg">${b('pdf', 'dark', 'PDF as it looks', 'As it looks')}${b('pdf', 'white', 'PDF on white paper', 'On white')}</div></div>`;
     body.append(el); fit(); P = INK.paper($('.pd-p'), { onchange: changed, view: $('.pd-s') }); new ResizeObserver(fit).observe($('.pd-s'));
     el.addEventListener('click', e => {
       const x = e.target.closest('button'); if (!e.target.closest('.pd-m,[data-do=more]')) menu(false); if (!x || x.getAttribute('aria-disabled') === 'true') return; const d = x.dataset;
       if (d.tool) tool(d.tool); else if (d.ink) { keepPref({ [last === 'mark' ? 'mark' : 'ink']: d.ink }); tool(last); } else if (d.w) { keepPref({ [last === 'mark' ? 'msize' : 'size']: WIDTH[last][d.w] }); tool(last); }
-      else if (d.turn) turn(+d.turn); else if (d.zoom) step(+d.zoom); else if (d.paper) { keepPref({ paper: d.paper }); P.set({ paper: d.paper }); paintMenu(); }
-      else if (d.lines) { keepPref({ lines: d.lines }); page.lines = d.lines; P.set({ lines: d.lines }); paintMenu(); if (page.at) { page.up = Date.now(); dirty = true; save(); } } else if (d.do) DO[d.do]();
+      else if (d.zoom) step(+d.zoom); else if (d.pdf) { menu(false); asPdf(d.pdf === 'white'); } else if (d.paper) { keepPref({ paper: d.paper }); P.set({ paper: d.paper }); paintMenu(); }
+      else if (d.lines) { keepPref({ lines: d.lines }); lines = d.lines; P.set({ lines }); paintMenu(); if (inked()) { stale.add(Math.min(...P.strokes.filter(s => !s.off).map(s => s.n))); save(); } } else if (d.do) DO[d.do]();
     });
     // writing puts the menu away
     $('.pd-p').addEventListener('pointerdown', () => menu(false));
-    // a sideways flick with a finger turns the page; not while the hand that writes is resting on it
-    let f = null; const s = $('.pd-s');
-    s.addEventListener('touchstart', e => { const t = e.touches[0]; f = e.touches.length === 1 && !e.defaultPrevented && t.touchType !== 'stylus' && P.sincePen() > 900 && !s.classList.contains('wide') ? { x: t.clientX, y: t.clientY, t: performance.now() } : null; }, { passive: true });
-    s.addEventListener('touchcancel', () => { f = null; });
-    s.addEventListener('touchend', e => { const g = f, t = e.changedTouches[0]; f = null; if (!g || !t || P.busy() || P.sincePen() < 900) return; const dx = t.clientX - g.x, dy = t.clientY - g.y; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && performance.now() - g.t < 600) turn(dx < 0 ? 1 : -1); });
+    let t0 = 0; $('.pd-s').addEventListener('scroll', () => { clearTimeout(t0); t0 = setTimeout(spot, 200); }, { passive: true });
     divider(); pinch(); shares(); tool('pen');
     // The hand that writes rests on the buttons under the paper, or on the text: a touch that began or ended around a stroke is no tap.
     let tap = null; const near = ms => P.busy() || P.sincePen() < ms, wait = t => (t.closest('.pd-f') ? 900 : t.closest('.pd') ? 0 : 350);
@@ -250,14 +223,14 @@
   // 1 fits the paper to the notepad's width; the place under the fingers, or else the last stroke, stays where it is
   const ZMIN = 0.4, ZMAX = 4, STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
   function fit() {
-    const s = $('.pd-s'), w = Math.min(s.clientWidth - 20, 900); if (w <= 0) return; const p = Math.round(w * pref.z); $('.pd-p').style.width = p + 'px';
+    const s = $('.pd-s'), w = Math.min(s.clientWidth - 20, 900); if (w <= 0) return; const p = Math.round(w * pref.z), was = parseFloat($('.pd-p').style.width) || p, top = s.scrollTop; $('.pd-p').style.width = p + 'px'; if (P) grow(); if (p !== was) s.scrollTop = top * p / was;
     s.classList.toggle('wide', p > s.clientWidth - 18); const v = $('.zv'); if (v) v.textContent = Math.round(100 * pref.z) + '%';
     $('[data-zoom="-1"]').setAttribute('aria-disabled', pref.z <= STEPS[0]); $('[data-zoom="1"]').setAttribute('aria-disabled', pref.z >= ZMAX);
   }
-  function anchor(x, y) { const r = $('.pd-p').getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; }
+  function anchor(x, y) { const r = $('.pd-p').getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.width]; }
   function zoom(z, [u, v], x, y) {
     pref.z = clamp(z, ZMIN, ZMAX); fit(); const s = $('.pd-s'), r = $('.pd-p').getBoundingClientRect();
-    s.scrollLeft += r.left + u * r.width - x; s.scrollTop += r.top + v * r.height - y;
+    s.scrollLeft += r.left + u * r.width - x; s.scrollTop += r.top + v * r.width - y;
   }
   function step(d) {
     const z = d ? (d > 0 ? STEPS.find(v => v > pref.z + 0.01) || ZMAX : STEPS.filter(v => v < pref.z - 0.01).pop() || STEPS[0]) : 1;
@@ -298,32 +271,31 @@
 
   // ------------------------------------------------------------- open and close
   const need = src => new Promise((ok, no) => { if (root.INK) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('offline')); }; document.head.append(s); });
-  async function refresh() { list = await PAGES.list(MOD); }
   let busy = false;
   async function open(quiet) {
     if (busy || isOpen) return; busy = true;
     try {
-      await need(SRC.replace(/pad\.js.*$/, 'ink.js')); try { await loaded; await refresh(); failed = ''; } catch { list = []; failed = 'Pages can’t be saved in this browser window'; }
-      if (!el) build();
-      move(() => { isOpen = true; }); btn.setAttribute('aria-expanded', 'true'); page = null; show(best()); paintBtn();
+      await need(SRC.replace(/pad\.js.*$/, 'ink.js')); if (!el) build();
+      try { await PAGES.ready; await save(); await load(); failed = ''; } catch { failed = 'Notes can’t be saved in this browser window'; }
+      move(() => { isOpen = true; }); btn.setAttribute('aria-expanded', 'true'); fit(); grow(); goTo(); foot(); paintMenu(); paintBtn();
       if (!quiet) $('[data-tool=pen]').focus({ preventScroll: true });
     } catch { if (!isOpen) { remember(''); place(); } say('The notepad needs a connection the first time'); }
     busy = false;
   }
-  function close() { if (P.busy()) return; save(); menu(false); if (full) only(false); move(() => { isOpen = false; }); btn.setAttribute('aria-expanded', 'false'); remember(''); btn.focus({ preventScroll: true }); }
+  function close() { if (P.busy()) return; spot(); save(); menu(false); if (full) only(false); move(() => { isOpen = false; }); btn.setAttribute('aria-expanded', 'false'); remember(''); btn.focus({ preventScroll: true }); }
 
   addEventListener('keydown', e => {
     if (!isOpen) return; if (e.key === 'Escape' && !$('.pd-m').hidden) return menu(false); if (e.key === 'Escape' && full) return only(false);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) { e.preventDefault(); e.shiftKey ? P.redo() : P.undo(); }
   });
-  // leaving: write now. Coming back: another window may have added to the same pages
+  // leaving: write now. Coming back: another window may have written on the same paper
   addEventListener('pagehide', () => { if (isOpen) leave(); });
   addEventListener('pointerdown', e => { if (isOpen && !el.contains(e.target)) save(); }, true);
   document.addEventListener('visibilitychange', async () => {
-    if (!isOpen) return; if (document.hidden) return leave(); if (dirty || P.busy()) return;
-    try { const old = page, had = at() >= 0; await refresh(); if (dirty || P.busy() || page !== old) return; const p = list.find(x => x.id === old.id); if (p && p.up === old.up) { list[list.indexOf(p)] = old; foot(); } else if (p) show(p); else if (had) { page = null; show(best()); } else foot(); paintBtn(); } catch {}
+    if (!isOpen) return; if (document.hidden) return leave(); if (stale.size || going.size || P.busy()) return;
+    try { const l = await PAGES.list(MOD), same = l.length === [...new Set(P.strokes.filter(s => !s.off).map(s => s.n))].length && l.every(p => (pieces.get(p.n) || {}).up === p.up); if (!same && !stale.size && !P.busy()) { await load(); grow(); foot(); paintBtn(); } } catch {}
   });
-  const loaded = late().then(refresh).then(paintBtn, () => { paintBtn(); });
+  PAGES.ready.then(paintBtn); paintBtn();
   if (wasOpen()) open(true);
-  root.PAD = { open, close, get state() { return { isOpen, list, page, P, dirty }; } };
+  root.PAD = { open, close, get state() { return { isOpen, P, pieces, stale, tall, lines }; } };
 })(window);

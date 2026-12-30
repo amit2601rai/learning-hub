@@ -77,7 +77,7 @@ The top of the sidebar (Home, To-do, Favourites, Continue, Progress) is about yo
 
 A module is completed at 80% of its questions, or with "mark as completed" above its problem set. Study time counts only while a module or video is open and in use (it stops 3 minutes after the last touch; 90 for videos).
 
-Everything is in the browser's localStorage (`lh.*` keys), so it doesn't sync between devices. Settings → Your learning data saves a backup file and merges one back in. The date and merge rules are tested by `scripts/me-selftest.js`.
+Everything is in the browser's localStorage (`lh.*` keys), so it doesn't sync between devices. Settings → Your learning data saves a backup file and merges one back in. The date and merge rules are tested by `scripts/me-selftest.js`, notepads and their PDF by `scripts/pages-selftest.js`.
 
 ## Colours and comfort
 Colour means category. Every subject, learning path, topic and content type has one soft hue and one icon, the same wherever it appears; a module path, its notes folder and its video topic share an entry (Databases is always teal with a cylinder).
@@ -98,9 +98,11 @@ A dot on *What's new* marks items newer than your last visit. Links like `#brows
 ## The notepad
 Every module has a notepad for the Apple Pencil (or a mouse), opened from the bar: beside the text on a wide screen, below it on a tall one, with a divider to drag. It needs 560×500 px, so phones don't show it. `site/engine/pad.js` holds the panel and the pages:
 
-- A module has one notepad, its pages in the order they were begun; pages aren't tied to sections. A page exists from its first stroke on, and an empty one is dropped. The notepad opens at the page you had open, or else the one you wrote on last. A dot on the button says that the module has pages.
-- Pages are kept in this browser's IndexedDB (`learning-hub`, store `pages`; the record is described at the top of the file). They are not in the backup file yet. Saving runs a quarter of a second after a stroke; what is unsaved when you leave goes through `lh.pad.late`.
-- The paper zooms from 40 to 400 percent, with two fingers or the buttons under it; 100 percent fits the notepad's width. When whole layers would take more than 6 million pixels, `ink.js` draws only what is in view and a margin around it. A sideways swipe turns the page only while the paper fits.
+- A module has one notepad: one long paper without pages, which always has a screen of empty paper below the last stroke. It opens where you were, or else at what you wrote last. **Clear** empties it, with undo. A dot on the button says that there are notes.
+- `site/engine/pages.js` keeps it in this browser's IndexedDB (`learning-hub`, store `pages`; the record is described at the top of the file), in pieces 1400 units tall, so that a stroke on a long notepad saves only its own piece. Saving runs a quarter of a second after a stroke; what is unsaved when you leave goes through `lh.pad.late`. `lh.pads` is a short summary for lists.
+- **My list → Notepads** (`#me/notepads`) shows them with a picture of the latest part. A notepad can be saved as a PDF, as it looks or on white paper, from there or from the notepad's menu: A4 sheets with the ink as lines, divided at gaps between lines of writing. On an iPad it goes through the share sheet.
+- The backup file holds the notepads too (`pages`, next to `data`). Restoring adds what is missing and keeps the newer version of each piece.
+- The paper zooms from 40 to 400 percent, with two fingers or the buttons under it; 100 percent fits the notepad's width. When whole layers would take more than 6 million pixels, `ink.js` draws only what is in view and a margin around it.
 - Text and notepad share the screen: more text, half and half, more paper (in the **Aa** menu; the divider catches on the same places), or the notepad alone. The text always keeps lines of about 35 characters, so very large text takes some room from the notepad. While the notepad is open, two fingers on the text change the text size.
 - `lesson.js` reacts to the space it takes (`--padw`, `--padh`, event `lh:room`): the side contents appear only when 1180 px are left for the module.
 

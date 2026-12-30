@@ -743,7 +743,7 @@
     add('link', { rel: 'stylesheet', href: CDN + 'katex.min.css' });
     add('script', { src: CDN + 'katex.min.js' }).then(() => add('script', { src: CDN + 'contrib/auto-render.min.js' })).then(() => {
       if (window.renderMathInElement) renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }, { left: '$', right: '$', display: false }], throwOnError: false, ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'input', 'canvas'] });
-      cb && cb(); wideMath();
+      wideMath(); cb && cb();
     });
   }
 
@@ -795,7 +795,7 @@
     e.onload = () => window.ME && ME.lesson({ id, title: byId[MOD] ? byId[MOD].t : document.title, track: meta('lh-track') || 'physics', area: 'Module · ' + (byId[MOD] ? label(byId[MOD]) : meta('lh-area')),
       more: $$('.openp').map(p => ({ k: 'p', id: p.dataset.problem, t: p.dataset.title, s: 'cs', sub: 'Open problem, ' + (byId[MOD] ? PATHS[byId[MOD].pth].title + ' ' + byId[MOD].n : ''), u: 'notes/' + id + '.html#' + p.id })) });
     document.head.append(e);
-    document.head.append(Object.assign(document.createElement('script'), { src: ROOT + 'engine/pad.js' }));      // the notepad
+    for (const f of ['pages', 'pad']) document.head.append(Object.assign(document.createElement('script'), { src: `${ROOT}engine/${f}.js`, async: false }));      // the notepad; in this order
   }
   function boot() {
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
@@ -806,7 +806,8 @@
     mergeSets(); chrome(); steps(); problems(); openProblems(); nextBox(); references();
     // formulas change the height of what's above: once they're set, go back to the address asked for, unless you've already moved on
     let moved = false; for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { moved = true; }, { once: true, passive: true });
-    typeset(() => { const el = !moved && location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView({ behavior: 'instant' }); });
+    const land = () => { const el = !moved && location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView({ behavior: 'instant' }); };
+    typeset(() => { land(); if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(land)); });      // and once more with the formulas' own letters
     progress(); mine();
     if (MOD) { const m = ms(MOD); m.last = Date.now(); save(); }
   }

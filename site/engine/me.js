@@ -101,16 +101,28 @@
   document.addEventListener('lh:award', e => { if (/^prob:/.test((e.detail || {}).key || '')) logDay(d => { d.q = (d.q || 0) + 1; }); });
 
   // ------------------------------------------------------------- backup file
-  function backupText() { const data = {}; for (const k in MERGE) { const v = get(k, null); if (v != null) data[k] = v; } return JSON.stringify({ format: FORMAT, version: 1, saved: new Date().toISOString(), data }); }
-  async function saveBackup() {
-    const name = `learning-hub-${ymd()}.json`, blob = new Blob([backupText()], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
-    if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Learning Hub backup' }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+  // Hands you a file: the share sheet on phones and tablets (Files, Goodnotes, AirDrop), a download elsewhere. Making a file can take
+  // longer than a tap counts for, and then the share sheet needs another tap. true: handed over, false: you closed the sheet.
+  async function deliver(file) {
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return true; }
+      catch (e) { if (e && e.name === 'AbortError') return false; if (e && e.name === 'NotAllowedError') return new Promise(ok => toast('Your file is ready', 'Share it', () => deliver(file).then(ok), 60000)); }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
   }
-  function restore(text) {
-    const theirs = readBackup(text), mine = {}; for (const k in MERGE) mine[k] = get(k, null);
+  // Notepads (engine/pages.js) stand next to the data, so older copies of the site can still read the rest.
+  const LAST = 'lh.backup', padsIn = l => new Set(l.map(p => p.mod)).size;
+  async function saveBackup() {
+    const data = {}; for (const k in MERGE) { const v = get(k, null); if (v != null) data[k] = v; }
+    const pages = root.PAGES ? await root.PAGES.forBackup() : [];         // if the notepads can't be read there is no backup: better than one without them
+    const file = new File([JSON.stringify({ format: FORMAT, version: 2, saved: new Date().toISOString(), data, pages })], `learning-hub-${ymd()}.json`, { type: 'application/json' });
+    if (!await deliver(file)) return null; set(LAST, Date.now()); return { pads: padsIn(pages) };
+  }
+  async function restore(text) {
+    const theirs = readBackup(text), pages = root.PAGES ? root.PAGES.readPages(JSON.parse(text).pages) : [], mine = {}; for (const k in MERGE) mine[k] = get(k, null);
     const out = mergeBackup(mine, theirs); for (const k in out) if (!set(k, out[k])) throw new Error('This device has no room left to store the backup.');
-    paintButtons(); changed('restore'); return { favs: (theirs['lh.favs'] || []).length, todos: (theirs['lh.todos'] || []).length, mods: Object.keys((theirs['lh.lessons'] || {}).mods || {}).length };
+    if (root.PAGES) await root.PAGES.merge(pages);
+    paintButtons(); changed('restore'); return { pads: padsIn(pages), favs: (theirs['lh.favs'] || []).length, todos: (theirs['lh.todos'] || []).length, mods: Object.keys((theirs['lh.lessons'] || {}).mods || {}).length };
   }
 
   // ------------------------------------------------------------- shared interface pieces
@@ -157,13 +169,13 @@ dialog.me-sheet::backdrop{background:rgba(4,5,12,.62)}
     for (const b of document.querySelectorAll('[data-plan]')) { const on = T.has(b.dataset.plan); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^(On your to-do list|Add to to-do list)/, on ? 'On your to-do list' : 'Add to to-do list')); }
   }
   let toastT = 0;
-  function toast(msg, action, fn) {
+  function toast(msg, action, fn, ms) {
     document.querySelectorAll('.me-toast').forEach(e => e.remove());
     const e = document.createElement('div'); e.className = 'me-toast'; e.setAttribute('role', 'status'); e.innerHTML = `<span style="padding:8px 8px 8px 0">${esc(msg)}</span>`;
     if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action; b.onclick = ev => { ev.stopPropagation(); e.remove(); fn(); }; e.append(b); }
     ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(e);     // above an open player
     requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on')));
-    clearTimeout(toastT); toastT = setTimeout(() => { e.classList.remove('on'); setTimeout(() => e.remove(), 220); }, action ? 5000 : 2400);
+    clearTimeout(toastT); toastT = setTimeout(() => { e.classList.remove('on'); setTimeout(() => e.remove(), 220); }, ms || (action ? 5000 : 2400));
   }
   // The "when?" sheet: adds x to the list, or edits an existing task.
   function sheet(t, x) {
@@ -199,5 +211,5 @@ dialog.me-sheet::backdrop{background:rgba(4,5,12,.62)}
     set('lh.hist', [{ k: 'a', id: x.id, at: Date.now() }, ...get('lh.hist', []).filter(h => !(h.k === 'a' && h.id === x.id))].slice(0, 60));
     clock(() => ({ track: o.track })); paintButtons();
   }
-  root.ME = Object.assign({}, pure, { get, set, esc, ref, favs, todos, isFav, openTodo, toggleFav, addTodo, editTodo, removeTodos, finish, clock, days: () => get('lh.days', {}), saveBackup, restore, star, plan, toast, sheet, icons: I, onChange: f => subs.push(f), setResolver: f => { resolve = f; }, lesson });
+  root.ME = Object.assign({}, pure, { get, set, esc, ref, favs, todos, isFav, openTodo, toggleFav, addTodo, editTodo, removeTodos, finish, clock, days: () => get('lh.days', {}), saveBackup, lastBackup: () => get(LAST, 0), restore, deliver, star, plan, toast, sheet, icons: I, onChange: f => subs.push(f), setResolver: f => { resolve = f; }, lesson });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
