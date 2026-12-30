@@ -94,3 +94,6 @@ Four places: **Home** (continue, today's tasks, your paths, the last week, somet
 In a path, a module's title opens it and the arrow shows its sections. A line under the title says what to finish first. Subjects and topics of videos and news are chosen from one list that slides up. Notes have a contents list and a progress line. `/` or Ctrl/Cmd+K opens search. The back arrow returns to the page you came from, at the same place. Old addresses (`#modules/dr`, `#articles/cs`, `#me/todo` …) still work.
 
 A dot on *What's new* marks items newer than your last visit. Links like `#browse/cs/databases` open straight into a topic. Each build writes a coverage report (items per topic, share in "Other") to the Action's summary page.
+
+## Writing with the Apple Pencil (trial)
+`site/pencil.html` is a trial page, not linked from the app: paper to write on, and a Results sheet with what the browser reported (points per second, delay, pressure, palm touches, lost strokes). The writing itself is `site/engine/ink.js`: the Pencil writes, a finger scrolls, strokes are kept as points in units of the paper's width so they fit any screen.

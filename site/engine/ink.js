@@ -1,0 +1,127 @@
+/* Handwriting on a sheet of paper: the Pencil (or a mouse) writes, a finger scrolls.
+ *   const p = INK.paper(sheet, {onchange});   sheet: an element with position:relative and a set size
+ *   p.set({tool:'pen'|'eraser', size:2.4, finger:false}); p.undo(); p.redo(); p.clear(); p.redraw(); p.strokes; p.stats
+ * A stroke is {c: colour role, z: size, p: [x, y, width, …]} in paper units: the sheet is always 1000 units wide, so ink keeps its
+ * place on any screen. Three layers: base (finished strokes), live (the settled part of this stroke), tail (its last few
+ * millimetres, redrawn every time), so that one move never costs more than a few short lines. */
+(function (root) {
+  'use strict';
+  const W = 1000, now = () => performance.now();
+  const COLOURS = { ink: '--ink', teal: '--h-teal', amber: '--h-amber', rose: '--h-rose' };
+
+  function paper(sheet, o = {}) {
+    const layer = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; sheet.append(c); return c; };
+    const [base, live, tail] = [layer(), layer(), layer()], [bx, lx, tx] = [base, live, tail].map(c => c.getContext('2d'));
+    const st = { tool: 'pen', size: 2.4, colour: 'ink', finger: false }, strokes = [], done = [], undone = [];
+    // what the trial page reports
+    const stats = { strokes: 0, dots: 0, moves: 0, points: 0, ms: 0, delay: [], gaps: [], pMin: 1, pMax: 0, rescued: 0, palms: 0, cancelled: 0, scrolled: 0, coalesced: 'getCoalescedEvents' in (root.PointerEvent || {}).prototype, predicted: 'getPredictedEvents' in (root.PointerEvent || {}).prototype, pen: false };
+    let k = 1, dpr = 1, cur = null, lastPen = -1e9, dirty = null;   // k: screen pixels per paper unit
+    const colour = c => getComputedStyle(sheet).getPropertyValue(COLOURS[c] || COLOURS.ink).trim() || '#e8e8ea';
+
+    // ------------------------------------------------------------- drawing
+    const pen = (x, c) => { x.strokeStyle = x.fillStyle = c; x.lineCap = x.lineJoin = 'round'; };
+    const dot = (x, a) => { x.beginPath(); x.arc(a[0], a[1], a[2] / 2, 0, 7); x.fill(); };
+    // from the middle of a–b to the middle of b–c, bending at b
+    function bend(x, a, b, c) { x.lineWidth = (a[2] + 2 * b[2] + c[2]) / 4; x.beginPath(); x.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); x.quadraticCurveTo(b[0], b[1], (b[0] + c[0]) / 2, (b[1] + c[1]) / 2); x.stroke(); }
+    function line(x, a, b) { x.lineWidth = (a[2] + b[2]) / 2; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+    const at = (s, i) => [s.p[3 * i], s.p[3 * i + 1], s.p[3 * i + 2]], len = s => s.p.length / 3, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    function whole(x, s) {
+      pen(x, colour(s.c)); const n = len(s); if (n === 1) return dot(x, at(s, 0));
+      line(x, at(s, 0), mid(at(s, 0), at(s, 1)));
+      for (let i = 1; i < n - 1; i++) bend(x, at(s, i - 1), at(s, i), at(s, i + 1));
+      line(x, mid(at(s, n - 2), at(s, n - 1)), at(s, n - 1));
+    }
+    const wipe = x => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, base.width, base.height); x.restore(); };
+    function redraw() { wipe(bx); for (const s of strokes) if (!s.off) whole(bx, s); }
+    function resize() {
+      const w = sheet.clientWidth, h = sheet.clientHeight; if (!w || !h) return;
+      dpr = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(16e6 / (w * h))); k = w / W;      // Safari draws nothing above 16.7 million pixels
+      for (const c of [base, live, tail]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      for (const x of [bx, lx, tx]) x.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+      redraw();
+    }
+    // the tail: from the last settled point to the tip, and on to where the browser expects the Pencil next
+    function drawTail(s, guess) {
+      if (dirty) { tx.clearRect(...dirty); dirty = null; }
+      const n = len(s), a = n > 1 ? mid(at(s, n - 2), at(s, n - 1)) : at(s, 0), pts = [a, at(s, n - 1), ...guess];
+      pen(tx, colour(s.c)); for (let i = 1; i < pts.length; i++) line(tx, pts[i - 1], pts[i]); if (n === 1) dot(tx, a);
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), m = 12 + s.z * 3; dirty = [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) - Math.min(...xs) + 2 * m, Math.max(...ys) - Math.min(...ys) + 2 * m];
+    }
+
+    // ------------------------------------------------------------- one stroke
+    let box = null; const place = (x, y) => [(x - box.left) / k, (y - box.top) / k];
+    const width = p => st.size / k * (0.45 + 1.25 * Math.pow(p, 0.75));          // light 0.45×, full pressure 1.7×
+    function begin(x, y, p, how) {
+      box = sheet.getBoundingClientRect(); const [a, b] = place(x, y);
+      cur = { how, erase: st.tool === 'eraser', gone: [], pr: p, t: now(), x: a, y: b, s: { c: st.colour, z: st.size / k, p: [a, b, width(p)] } };
+      if (cur.erase) rub(a, b); else { pen(lx, colour(st.colour)); drawTail(cur.s, []); }
+    }
+    function add(x, y, p) {
+      const [a, b] = place(x, y), s = cur.s; if (cur.erase) return rub(a, b);
+      const n = len(s), q = at(s, n - 1); cur.pr += (p - cur.pr) * 0.35;                        // pressure comes in steps: smooth it a little
+      if (Math.hypot(a - q[0], b - q[1]) * k < 0.4) return;
+      s.p.push(+a.toFixed(2), +b.toFixed(2), +width(cur.pr).toFixed(2)); stats.points++;
+      if (n === 1) line(lx, at(s, 0), mid(at(s, 0), at(s, 1))); else bend(lx, at(s, n - 2), at(s, n - 1), at(s, n));
+    }
+    function end(ok) {
+      const c = cur; if (!c) return; cur = null; if (dirty) { tx.clearRect(...dirty); dirty = null; }
+      wipe(lx); stats.ms += now() - c.t;
+      if (c.erase) { if (c.gone.length) { done.push({ off: c.gone }); undone.length = 0; } }
+      else if (ok || len(c.s) > 3) { strokes.push(c.s); whole(bx, c.s); done.push({ on: [c.s] }); undone.length = 0; len(c.s) === 1 ? stats.dots++ : stats.strokes++; }
+      if (o.onchange) o.onchange();
+    }
+    // the eraser takes whole strokes
+    function rub(x, y) {
+      const r = 11 / k, hit = (a, b, c, d) => { const vx = c - a, vy = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (y - b) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(x - a - t * vx, y - b - t * vy) < r; };
+      let any = false;
+      for (const s of strokes) { if (s.off) continue; for (let i = 0; i < Math.max(1, len(s) - 1); i++) { const a = at(s, i), b = at(s, Math.min(i + 1, len(s) - 1)); if (hit(a[0], a[1], b[0], b[1])) { s.off = true; cur.gone.push(s); any = true; break; } } }
+      if (any) redraw();
+    }
+
+    // ------------------------------------------------------------- the Pencil, through pointer events
+    const writes = e => e.pointerType === 'pen' || e.pointerType === 'mouse' && e.button <= 0 || e.pointerType === 'touch' && st.finger;
+    const press = e => (e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5);
+    const note = e => { const d = now() - e.timeStamp; if (d >= 0 && d < 500 && stats.delay.length < 5000) stats.delay.push(d); };
+    const seen = e => { if (e.pointerType !== 'pen') return; stats.pen = true; if (e.pressure > 0) { stats.pMin = Math.min(stats.pMin, e.pressure); stats.pMax = Math.max(stats.pMax, e.pressure); } };
+    let id = null, last = 0;
+    sheet.addEventListener('pointerdown', e => {
+      if (cur || !writes(e)) return;
+      id = e.pointerId; last = 0; try { sheet.setPointerCapture(id); } catch {}
+      if (e.pointerType === 'pen') lastPen = now(); if (e.pointerType !== 'touch') e.preventDefault(); seen(e); begin(e.clientX, e.clientY, press(e), 'pointer');
+    });
+    sheet.addEventListener('pointermove', e => {
+      if (!cur || cur.how !== 'pointer' || e.pointerId !== id) return;
+      const t = now(); if (last && stats.gaps.length < 5000) stats.gaps.push(t - last); last = t; stats.moves++; if (e.pointerType === 'pen') lastPen = t;
+      const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];                          // their pointerId can't be trusted in Safari 18
+      for (const q of all.length ? all : [e]) { seen(q); add(q.clientX, q.clientY, press(q)); }
+      if (!cur.erase) drawTail(cur.s, (e.getPredictedEvents ? e.getPredictedEvents() : []).slice(0, 2).map(q => [...place(q.clientX, q.clientY), width(cur.pr)]));
+      note(e);
+    });
+    const up = ok => e => { if (!cur || cur.how !== 'pointer' || e.pointerId !== id) return; if (!ok) stats.cancelled++; if (e.pointerType === 'pen') lastPen = now(); end(ok); };
+    sheet.addEventListener('pointerup', up(true)); sheet.addEventListener('pointercancel', up(false));
+
+    // ------------------------------------------------------------- touch events, for what Safari does on its own
+    // Safari scrolls with the Pencil as it does with a finger, unless the touch is refused here. A stroke whose pointerdown never
+    // came (it happens with quick taps) is drawn from the touch itself. While you write, other touches are your hand.
+    const stylus = t => t.touchType === 'stylus', find = e => [...e.changedTouches].find(stylus);
+    sheet.addEventListener('touchstart', e => {
+      const t = find(e);
+      if (t) { e.preventDefault(); lastPen = now(); stats.pen = true; if (!cur) { stats.rescued++; begin(t.clientX, t.clientY, t.force || 0.5, 'touch'); } return; }
+      if (cur || now() - lastPen < 350 || [...e.changedTouches].some(x => x.radiusX > 34)) { stats.palms++; e.preventDefault(); return; }
+      if (st.finger) e.preventDefault();
+    }, { passive: false });
+    sheet.addEventListener('touchmove', e => { if (cur && e.cancelable) e.preventDefault(); const t = cur && cur.how === 'touch' && find(e); if (t) { lastPen = now(); add(t.clientX, t.clientY, t.force || 0.5); if (!cur.erase) drawTail(cur.s, []); } }, { passive: false });
+    for (const [n, ok] of [['touchend', true], ['touchcancel', false]]) sheet.addEventListener(n, e => { if (find(e)) { lastPen = now(); if (cur && cur.how === 'touch') end(ok); } });
+    for (const n of ['gesturestart', 'contextmenu', 'selectstart', 'dragstart']) sheet.addEventListener(n, e => e.preventDefault());
+    let sy = null; addEventListener('scroll', () => { const y = root.scrollY; if (cur && sy != null) stats.scrolled += Math.abs(y - sy); sy = y; if (cur) box = sheet.getBoundingClientRect(); }, { passive: true, capture: true });
+
+    const flip = (op, on) => { for (const s of op.on || []) s.off = !on; for (const s of op.off || []) s.off = on; redraw(); if (o.onchange) o.onchange(); };
+    new ResizeObserver(resize).observe(sheet); resize();
+    return { strokes, stats, redraw, state: st,
+      set: p => Object.assign(st, p),
+      undo() { const op = done.pop(); if (op) { undone.push(op); flip(op, false); } }, redo() { const op = undone.pop(); if (op) { done.push(op); flip(op, true); } },
+      clear() { const on = strokes.filter(s => !s.off); if (on.length) { done.push({ off: on }); undone.length = 0; flip({ off: on }, true); } },
+      can: () => ({ undo: done.length > 0, redo: undone.length > 0, clear: strokes.some(s => !s.off) }) };
+  }
+  root.INK = { paper };
+})(window);
