@@ -32,7 +32,7 @@ open(LH, 'w').write(re.sub(r'  /\* CS-PATHS:BEGIN.*?CS-PATHS:END \*/\n', lambda 
 print(len(PATHS), 'paths', len(mods), 'modules,', sum(m['ready'] for m in mods), 'ready')
 
 # sanity: prerequisites exist
-ids = {m['id'] for m in mods} | {f'm{i:02d}' for i in range(1, 21)}   # maths modules live in lesson.js
+ids = {m['id'] for m in mods} | {f'm{i:02d}' for i in range(1, 21)} | {'lg01', 'lg02'}   # maths modules live in lesson.js
 for m in mods:
     for p in m['pre']: assert p in ids, (m['id'], p)
 # ------------------------------------------------ module -> its notes (read by build-articles.js): the ones it was built from, then further ones
