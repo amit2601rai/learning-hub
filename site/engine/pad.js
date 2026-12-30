@@ -2,9 +2,9 @@
  * lesson.js loads this on every module page; the writing itself is ink.js, loaded when the notepad opens.
  *
  * Pages live in this browser's IndexedDB, database 'learning-hub', store 'pages', one record per page:
- *   {id, mod: 'db09', t: module title, u: its address, secs: [{id, t}] the sections you were reading while writing on it,
- *    lines: 'dots'|'ruled'|'blank', at: created, up: changed, strokes: [see ink.js]}
- * A page exists from its first stroke on; one that is left empty is dropped.
+ *   {id, mod: 'db09', t: module title, u: its address, lines: 'dots'|'ruled'|'blank', at: created, up: changed, strokes: [see ink.js]}
+ * A module has one notepad, its pages in the order they were begun. A page exists from its first stroke on; one that is left empty is
+ * dropped.
  * Choices are in localStorage 'lh.pad': colours, widths, paper, and the notepad's share of the screen.
  */
 (function (root) {
@@ -33,19 +33,16 @@
 .pd,.lbar .pd-b{display:none}
 @media screen and (min-width:560px) and (min-height:500px){
   .lbar .pd-b{display:grid}
-  .pad-side{padding-right:var(--padw);--pad:clamp(16px,2.2vw,30px)}.pad-bot{padding-bottom:var(--padh)}
   :is(.pad-side,.pad-bot) .pd{display:flex}
   .pad-side :is(.toc,.tb){right:var(--padw)}
 }
-html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
 .pd-b[aria-expanded=true]{color:var(--ink);background:var(--panel2)}
 .pd-b.has::after{content:"";position:absolute;right:8px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}.pd-b{position:relative}
-.ts li.inked .tr a::after{content:"";flex:none;width:16px;height:16px;margin-left:auto;background:var(--c);-webkit-mask:var(--pen) center/contain no-repeat;mask:var(--pen) center/contain no-repeat}
 .pd{position:fixed;z-index:15;right:0;bottom:0;flex-direction:column;background:var(--bg2);color:var(--mute);font:14px/1.4 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .pad-side .pd{top:0;width:var(--padw);border-left:1px solid var(--line2)}
 .pad-bot .pd{left:0;height:var(--padh);border-top:1px solid var(--line2)}
 .pd button{display:grid;place-items:center;height:44px;min-width:0;padding:0;border:0;border-radius:11px;background:none;color:inherit;font:inherit;cursor:pointer}
-.pd button:focus-visible,.pd a:focus-visible,.pd-g:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.pd button:focus-visible,.pd-g:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .pd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .pd [aria-disabled=true]{opacity:.35;cursor:default}
 .pd-t{flex:none;display:flex;flex-wrap:wrap;align-items:center;padding:max(8px,env(safe-area-inset-top)) 10px 6px}
@@ -65,7 +62,7 @@ html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
 .pd-h{position:absolute;inset:0;z-index:1;display:grid;place-content:start center;justify-items:center;gap:4px;padding:130px 24px 0;text-align:center;color:var(--mute);font-size:15px;pointer-events:none}.pd-h[hidden]{display:none}.pd-h b{color:var(--text);font-weight:600;font-size:16px}
 .pd-f{flex:none;display:flex;align-items:center;gap:6px;padding:2px 10px max(4px,env(safe-area-inset-bottom))}
 .pd-f button{flex:0 0 44px;width:44px}.pd-f p{flex:1;margin:0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.pd-f b{color:var(--text);font-weight:600;margin-right:8px}.pd-f a{display:inline-block;padding:11px 0;color:var(--mute);text-decoration:none}.pd-f .er{color:var(--h-amber)}
+.pd-f b{color:var(--text);font-weight:600}.pd-f .er{color:var(--h-amber)}
 .pd-m{position:absolute;z-index:3;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:272px;padding:14px;border-radius:16px;background:var(--panel2);box-shadow:0 14px 44px rgba(0,0,0,.5),0 0 0 1px var(--line2)}
 .pd-m[hidden]{display:none}.pd-m small{display:block;margin:0 2px 6px;font-size:13px}.pd-m .seg{display:flex;gap:2px;margin-bottom:14px;padding:3px;border-radius:12px;background:var(--bg)}.pd-m .seg button{flex:1;height:40px;border-radius:9px;color:var(--mute);font-weight:500}.pd-m .seg [aria-pressed=true]{background:var(--panel2);color:var(--ink)}
 .pd-m .del{width:100%;border-radius:12px;color:var(--h-coral);font-weight:600}
@@ -73,51 +70,45 @@ html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
 .pad-side .pd-g{left:-15px;top:0;bottom:0;width:28px;cursor:col-resize}.pad-side .pd-g::after{left:12px;top:calc(50% - 26px);width:5px;height:52px}
 .pad-bot .pd-g{top:-14px;left:0;right:0;height:26px;cursor:row-resize}.pad-bot .pd-g::after{top:12px;left:calc(50% - 26px);width:52px;height:5px}
 .pd-g:hover::after,.pd.drag .pd-g::after{background:var(--ink)}
-@media(hover:hover){.pd button:hover,.pd-f a:hover{color:var(--ink)}}
+@media(hover:hover){.pd button:hover{color:var(--ink)}}
 @media(prefers-reduced-motion:reduce){.pd-p.n,.pd-p.p{animation:none}}
 @media print{body{padding:0!important}}`;
   document.head.append(st);
-  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, PEN = 'm4.5 19.5 1-4.5L16 4.5 19.5 8 9 18.500zM13.5 7 17 10.5';
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const I = {
-    pad: svg('<path d="M12.5 4.500H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.500h12a1.5 1.5 0 0 0 1.5-1.500v-6.500M10 14l.700-3L18 3.7 20.3 6 13 13.300z"/>'),
-    pen: svg(`<path d="${PEN}"/>`), mark: svg('<path d="m9 11.5 7.5-7.5 4 4-7.5 7.500M9 11.500l4 4M9 11.500l-2 4.5 1.5 1.5 4.5-2M7 16l-3.5 3.500H7l1.5-2"/>'), eraser: svg('<path d="m8.5 19.5-4.5-4.500L14 5l5.5 5.5-9 9zM9.5 9.5 15 15M8.5 19.500H20"/>'),
-    undo: svg('<path d="M8.5 5 4 9.5 8.5 14M4 9.500h10a5.5 5.5 0 0 1 0 11h-3"/>'), redo: svg('<path d="M15.5 5 20 9.5 15.5 14M20 9.500H10a5.5 5.5 0 0 0 0 11h3"/>'),
+    pad: svg('<path d="M12.5 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h12a1.5 1.5 0 0 0 1.5-1.5v-6.5M10 14l.700-3L18 3.7 20.3 6 13 13.3z"/>'),
+    pen: svg('<path d="m4.5 19.5 1-4.5L16 4.5 19.5 8 9 18.5zM13.5 7 17 10.5"/>'), mark: svg('<path d="m9 11.5 7.5-7.5 4 4-7.5 7.5M9 11.5l4 4M9 11.5l-2 4.5 1.5 1.5 4.5-2M7 16l-3.5 3.5H7l1.5-2"/>'), eraser: svg('<path d="m8.5 19.5-4.5-4.5L14 5l5.5 5.5-9 9zM9.5 9.5 15 15M8.5 19.5H20"/>'),
+    undo: svg('<path d="M8.5 5 4 9.5 8.5 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/>'), redo: svg('<path d="M15.5 5 20 9.5 15.5 14M20 9.5H10a5.5 5.5 0 0 0 0 11h3"/>'),
     more: svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>'), x: svg('<path d="M6 6l12 12M18 6 6 18"/>'), prev: svg('<path d="m14.5 6-6 6 6 6"/>'), next: svg('<path d="m9.5 6 6 6-6 6"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'),
   };
-  html.style.setProperty('--pen', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${PEN}"/></svg>`)}")`);
 
   // ------------------------------------------------------------- choices
   const KEY = 'lh.pad', pref = Object.assign({ ink: 'white', size: 2.4, mark: 'yellow', msize: 20, paper: 'dark', lines: 'dots', w: 0.46, h: 0.5 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } })());
   const keepPref = p => { Object.assign(pref, p); try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch {} };
-  const OPEN = 'lh.pad.open', wasOpen = () => { try { return sessionStorage.getItem(OPEN) === '1'; } catch { return false; } }, remember = on => { try { on ? sessionStorage.setItem(OPEN, '1') : sessionStorage.removeItem(OPEN); } catch {} };
+  const OPEN = 'lh.pad.open', wasOpen = () => { try { return !!sessionStorage.getItem(OPEN); } catch { return false; } }, AT = 'lh.pad.at.' + MOD, remember = v => { try { v ? sessionStorage.setItem(OPEN, v) : sessionStorage.removeItem(OPEN); } catch {} };
 
   // ------------------------------------------------------------- the button in the bar
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'me-b pd-b'; btn.innerHTML = I.pad; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'pad');
   bar.insertBefore(btn, bar.querySelector('.tbtn')); btn.onclick = () => (isOpen ? close() : open());
 
   let el = null, isOpen = false, P = null, list = [], page = null, failed = '';
-  const $ = s => el.querySelector(s), section = () => (root.LH && LH.section ? LH.section() : null);
+  const $ = s => el.querySelector(s);
   const inked = p => p.strokes.some(s => !s.off);
   const say = (m, a, f) => root.ME && ME.toast(m, a, f);
 
-  function paintMarks() {
-    const L = list.filter(inked); btn.classList.toggle('has', L.length > 0); btn.setAttribute('aria-label', 'Notepad' + (L.length ? `, ${L.length} page${L.length > 1 ? 's' : ''}` : ''));
-    document.dispatchEvent(new CustomEvent('lh:pages', { detail: new Set(L.flatMap(p => p.secs.map(s => s.id))) }));
-  }
+  function paintBtn() { const n = list.filter(inked).length; btn.classList.toggle('has', n > 0); btn.setAttribute('aria-label', 'Notepad' + (n ? `, ${n} page${n > 1 ? 's' : ''}` : '')); }
 
   // ------------------------------------------------------------- pages
   let timer = 0, dirty = false, writing = 0;
-  const fresh = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), mod: MOD, t: (((root.LH || {}).COURSE || []).find(m => m.id === MOD) || {}).t || document.title, u: 'notes/' + decodeURIComponent(location.pathname.split('/notes/')[1] || ''), secs: [], lines: pref.lines, at: 0, up: 0, strokes: [] });
+  const fresh = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), mod: MOD, t: (((root.LH || {}).COURSE || []).find(m => m.id === MOD) || {}).t || document.title, u: 'notes/' + decodeURIComponent(location.pathname.split('/notes/')[1] || ''), lines: pref.lines, at: 0, up: 0, strokes: [] });
   const at = () => list.indexOf(page);                                    // -1: a new page without ink
-  function changed(e) {
-    page.strokes = P.strokes.slice(); const s = section(), n = P.strokes.length;
-    if (!page.at && !n) return;
-    if (!page.at) { page.at = Date.now(); list.push(page); }
-    if (s && n > seen && !page.secs.some(x => x.id === s.id)) page.secs.push(s);   // more strokes than before: this section was being read
-    seen = n; page.up = Date.now(); dirty = true; clearTimeout(timer); timer = setTimeout(save, 250); foot();
+  const note = () => { try { sessionStorage.setItem(AT, page.id); } catch {} };
+  function changed() {
+    page.strokes = P.strokes.slice(); if (!page.at && !page.strokes.length) return;
+    if (!page.at) { page.at = Date.now(); list.push(page); note(); }
+    page.up = Date.now(); dirty = true; clearTimeout(timer); timer = setTimeout(save, 250); foot();
   }
-  let seen = 0;
-  const record = p => Object.assign({}, p, { strokes: p.strokes.filter(s => !s.off).map(s => (s.h ? { c: s.c, z: s.z, p: s.p, h: 1 } : { c: s.c, z: s.z, p: s.p })) });
+  const record = ({ secs, ...p }) => Object.assign(p, { strokes: p.strokes.filter(s => !s.off).map(s => (s.h ? { c: s.c, z: s.z, p: s.p, h: 1 } : { c: s.c, z: s.z, p: s.p })) });
   async function save() {
     clearTimeout(timer); if (!dirty) return; if (P.busy()) { timer = setTimeout(save, 250); return; }   // never in the middle of a stroke
     dirty = false; const p = record(page); writing++;
@@ -126,7 +117,7 @@ html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
       else await PAGES.del(p.id);
       failed = ''; if (!dirty) forget();
     } catch (e) { failed = 'Not saved: ' + (e && e.name === 'QuotaExceededError' ? 'this device has no room left' : 'this browser can’t keep pages here'); }
-    writing--; paintMarks(); foot();
+    writing--; paintBtn(); foot();
   }
   // The database can't finish a save once you leave the page, so what isn't in it yet goes to localStorage, and from there into the
   // database when the next module opens.
@@ -138,7 +129,7 @@ html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
   }
   function show(p, way) {
     if (page) { P.busy() && P.load([]); if (dirty) save(); if (page !== p) { page.strokes = page.strokes.filter(s => !s.off); if (page.at && !page.strokes.length) list.splice(list.indexOf(page), 1); } }
-    page = p; seen = p.strokes.length; P.load(p.strokes, { lines: p.lines, paper: pref.paper }); $('.pd-s').scrollTop = 0;
+    page = p; note(); P.load(p.strokes, { lines: p.lines, paper: pref.paper }); $('.pd-s').scrollTop = 0;
     const s = $('.pd-p'); s.classList.remove('n', 'p'); if (way) { void s.offsetWidth; s.classList.add(way > 0 ? 'n' : 'p'); }
     foot(); paintMenu();
   }
@@ -149,15 +140,15 @@ html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
   }
   function remove() {
     const p = page, i = at(); if (i < 0) return; clearTimeout(timer); dirty = false; forget(); list.splice(i, 1); PAGES.del(p.id).catch(() => {}); page = null;
-    show(list[i] || list[i - 1] || fresh()); paintMarks();
+    show(list[i] || list[i - 1] || fresh()); paintBtn();
     say('Page deleted', 'Undo', () => { list.push(p); list.sort((a, b) => a.at - b.at); show(p); dirty = true; save(); });
   }
-  // open where it helps: the newest page of the section you are reading, or else the page you wrote on last
-  function best() { const s = section(), here = s && list.filter(p => p.secs.some(x => x.id === s.id)).pop(); return here || list.slice().sort((a, b) => b.up - a.up)[0] || fresh(); }
+  // open at the page you had open, or else the one you wrote on last
+  function best() { let id = ''; try { id = sessionStorage.getItem(AT); } catch {} return list.find(p => p.id === id) || list.slice().sort((a, b) => b.up - a.up)[0] || fresh(); }
 
   function foot() {
-    if (!el || !page) return; const i = at(), c = P.can(), now = section(), secs = i < 0 ? (now ? [now] : []) : page.secs, esc = t => t.replace(/[&<>"]/g, x => `&#${x.charCodeAt(0)};`);
-    $('.pd-f p').innerHTML = failed ? `<span class="er">${esc(failed)}</span>` : `<b>${i < 0 ? 'New page' : `Page ${i + 1} of ${list.length}`}</b>` + secs.map(s => (i < 0 ? esc(s.t) : `<a href="#${s.id}">${esc(s.t)}</a>`)).join(', ');
+    if (!el || !page) return; const i = at(), c = P.can(), b = document.createElement('b');
+    b.className = failed ? 'er' : ''; b.textContent = failed || (i < 0 ? 'New page' : `Page ${i + 1} of ${list.length}`); $('.pd-f p').replaceChildren(b);
     const last = i === list.length - 1, nx = $('[data-turn="1"]'); nx.innerHTML = last && i >= 0 ? I.plus : I.next; nx.setAttribute('aria-label', last && i >= 0 ? 'New page' : 'Next page'); nx.setAttribute('aria-disabled', i < 0); $('[data-turn="-1"]').setAttribute('aria-disabled', i < 0 ? !list.length : i === 0);
     $('[data-do=undo]').setAttribute('aria-disabled', !c.undo); $('[data-do=redo]').setAttribute('aria-disabled', !c.redo); $('.del').setAttribute('aria-disabled', i < 0);
     $('.pd-h').hidden = list.length > 0;
@@ -222,9 +213,12 @@ html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
     body.classList.toggle('pad-side', on && s); body.classList.toggle('pad-bot', on && !s);
     html.style.setProperty('--padw', on && s ? px + 'px' : '0px'); html.style.setProperty('--padh', on && !s ? px + 'px' : '0px');
     if (el) { const g = $('.pd-g'); g.setAttribute('aria-orientation', s ? 'vertical' : 'horizontal'); g.setAttribute('aria-valuenow', Math.round(100 * px / (s ? innerWidth : innerHeight))); }
+    // lesson.js reserves the same space when the next page starts, before the browser goes back to where you were reading
+    if (isOpen) remember(JSON.stringify({ W: innerWidth, H: innerHeight, c: on ? (s ? 'pad-side' : 'pad-bot') : '', k: s ? '--padw' : '--padh', v: px + 'px' }));
     document.dispatchEvent(new CustomEvent('lh:room'));
   }
-  const move = f => { mark(); f(); place(); back(); dispatchEvent(new Event('resize')); };      // simulations redraw on resize
+  const reserved = () => /pad-(side|bot)/.test(body.className);
+  const move = f => { const still = reserved() && !isOpen; if (!still) mark(); f(); place(); if (!still) back(); dispatchEvent(new Event('resize')); };      // simulations redraw on resize
   addEventListener('resize', e => { if (e.isTrusted && isOpen) { place(); back(); } });
   let sT = 0; addEventListener('scroll', () => { if (!isOpen) return; clearTimeout(sT); sT = setTimeout(mark, 160); }, { passive: true });
   function divider() {
@@ -246,14 +240,13 @@ html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
     try {
       await need(SRC.replace(/pad\.js.*$/, 'ink.js')); try { await loaded; await refresh(); failed = ''; } catch { list = []; failed = 'Pages can’t be saved in this browser window'; }
       if (!el) build();
-      move(() => { isOpen = true; }); btn.setAttribute('aria-expanded', 'true'); remember(true); page = null; show(best()); paintMarks();
+      move(() => { isOpen = true; }); btn.setAttribute('aria-expanded', 'true'); page = null; show(best()); paintBtn();
       if (!quiet) $('[data-tool=pen]').focus({ preventScroll: true });
-    } catch { say('The notepad needs a connection the first time'); }
+    } catch { if (!isOpen) { remember(''); place(); } say('The notepad needs a connection the first time'); }
     busy = false;
   }
-  function close() { if (P.busy()) return; save(); menu(false); move(() => { isOpen = false; }); btn.setAttribute('aria-expanded', 'false'); remember(false); btn.focus({ preventScroll: true }); }
+  function close() { if (P.busy()) return; save(); menu(false); move(() => { isOpen = false; }); btn.setAttribute('aria-expanded', 'false'); remember(''); btn.focus({ preventScroll: true }); }
 
-  document.addEventListener('lh:section', () => { if (isOpen && page && at() < 0) foot(); });
   addEventListener('keydown', e => {
     if (!isOpen) return; if (e.key === 'Escape' && !$('.pd-m').hidden) return menu(false);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) { e.preventDefault(); e.shiftKey ? P.redo() : P.undo(); }
@@ -263,9 +256,9 @@ html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
   addEventListener('pointerdown', e => { if (isOpen && !el.contains(e.target)) save(); }, true);
   document.addEventListener('visibilitychange', async () => {
     if (!isOpen) return; if (document.hidden) return leave(); if (dirty || P.busy()) return;
-    try { const old = page, had = at() >= 0; await refresh(); if (dirty || P.busy() || page !== old) return; const p = list.find(x => x.id === old.id); if (p && p.up === old.up) { list[list.indexOf(p)] = old; foot(); } else if (p) show(p); else if (had) { page = null; show(best()); } else foot(); paintMarks(); } catch {}
+    try { const old = page, had = at() >= 0; await refresh(); if (dirty || P.busy() || page !== old) return; const p = list.find(x => x.id === old.id); if (p && p.up === old.up) { list[list.indexOf(p)] = old; foot(); } else if (p) show(p); else if (had) { page = null; show(best()); } else foot(); paintBtn(); } catch {}
   });
-  const loaded = late().then(refresh).then(paintMarks, () => { paintMarks(); });
+  const loaded = late().then(refresh).then(paintBtn, () => { paintBtn(); });
   if (wasOpen()) open(true);
   root.PAD = { open, close, get state() { return { isOpen, list, page, P, dirty }; } };
 })(window);

@@ -84,6 +84,9 @@ main{max-width:1440px;margin:0 auto;padding:18px var(--pad) 120px}
   .toc-side.toc-hid .toc{display:none}
 }
 @media(prefers-reduced-motion:reduce){.toc,.tb,.tx::before{transition:none}}
+/* the notepad (engine/pad.js) takes its space beside or below the module */
+@media screen and (min-width:560px) and (min-height:500px){.pad-side{padding-right:var(--padw);--pad:clamp(16px,2.2vw,30px)}.pad-bot{padding-bottom:var(--padh)}}
+html:has(.pad-bot){scroll-padding-bottom:var(--padh)}
 @media print{.toc,.tb,.lbar{display:none}main{margin:0!important}}
 
 section.part{padding-top:30px;margin-top:18px;border-top:1px solid var(--line);scroll-margin-top:70px}
