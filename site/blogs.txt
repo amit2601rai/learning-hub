@@ -25,6 +25,5 @@ https://johncarlosbaez.wordpress.com/feed/            baez     field=physics  # 
 https://nanoscale.blogspot.com/feeds/posts/default  natelson field=physics  max=400  # Douglas Natelson (Nanoscale Views): condensed matter, materials and the ideas behind them
 
 # ---- Space ----
-https://aasnova.org/feed/                           aasnova  field=space  # AAS Nova: the American Astronomical Society explains new papers from its journals
-https://bigthink.com/starts-with-a-bang/feed/       siegel   field=space  # Ethan Siegel (Starts With a Bang): cosmology and astrophysics, explained from the evidence
+https://aasnova.org/feed/                           aasnova  field=space  max=400  # AAS Nova: the American Astronomical Society explains new papers from its journals
 https://www.centauri-dreams.org/feed/               centauri field=space  # Centauri Dreams (Paul Gilster): interstellar flight, exoplanets and deep-space missions
