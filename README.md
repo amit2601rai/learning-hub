@@ -88,6 +88,9 @@ Colour means category. Every subject, learning path, topic and content type has 
 
 Settings → Display has the tone (charcoal, warm, or warm at night) and text size. Both apply to the app and to every module page. In a module the **Aa** button has eight sizes, 82 to 170 percent; the app itself uses the first three from 100. `look.js` sets the size as `--fs`, so every text size in `lesson.css` is `calc(…px*var(--fs))`, and the build rewrites sizes written inside a module the same way. Figures and simulations grow too: `LH.stage` draws in pixels of the default size and scales the canvas.
 
+## The top edge on iPhone and iPad
+Since iOS 26 the system blurs the top of a web page, in Safari and in the Home Screen app, and further down than the status bar. It stops where a solid fixed or sticky box spans nearly the whole width, so every page has one (`.edge`, in `theme.css`, first in the body): our own bars share the width with the sidebar or the notepad. `index.html` asks for the `default` status bar; with `black-translucent` the blur can't be avoided. iOS reads that only when the icon is added, so older icons get their bars below the blur (`--top`). Use `var(--top)`, not `env(safe-area-inset-top)`, for anything at the top.
+
 ## Navigation
 Four places: **Home** (continue, today's tasks, your paths, the last week, something new from each field), **Learn**, **Search** and **My list** (to-dos, favourites, recently opened). They are a bar at the bottom of a phone, which hides while you scroll down, and a sidebar from 1000px, which also lists the paths you have started and can be put away. Progress opens from the week on Home, Settings from the icon at the top of Home.
 
