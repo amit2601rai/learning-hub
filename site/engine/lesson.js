@@ -344,7 +344,7 @@
         cur = c; li[c].classList.add('on'); $('a', li[c]).setAttribute('aria-current', 'true');
         if (wide.matches) { const a = li[c].offsetTop; if (a < side.scrollTop + 90 || a > side.scrollTop + side.clientHeight - 120) side.scrollTop = a - side.clientHeight / 3; }
         if (MOD && scrollY > 200) { const m = ms(MOD); m.seen = m.seen || {}; m.seen[parts[c].id] = 1; m.at = parts[c].id; save(); }
-        marks(); paintBtn(); document.dispatchEvent(new CustomEvent('lh:section'));
+        marks(); paintBtn();
       }
       if (s !== sub) { sub = s; $$('ul a', side).forEach(a => a.classList.toggle('on', a.hash === '#' + s)); }
     };
@@ -353,8 +353,6 @@
     if (ai > 0 && !location.hash && !S.mods[MOD].mastered) { const m = $('.meta') || $('.lede'); if (m) m.after(h('p', { class: 'resume' }, `<a href="#${at}">Continue at ${ai + 1} · ${name(parts[ai])}</a>`)); }
     let tick = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; spy(); }); }, { passive: true });
     spy(); marks(); paintBtn();
-    LH.section = () => ({ id: parts[cur].id, t: name(parts[cur]) });
-    document.addEventListener('lh:pages', e => li.forEach((l, i) => l.classList.toggle('inked', e.detail.has(parts[i].id))));      // sections with handwritten pages
     // previous and next module at the end of the page
     if (pv || nx) $('main').append(h('nav', { class: 'pn', 'aria-label': 'Previous and next module' }, [[pv, 'Previous'], [nx, 'Next']].map(([m, w]) => m ? `<a class="${w.toLowerCase()}" href="${ROOT}notes/${m.path}"><small>${w} · ${label(m)}</small><b>${m.t}</b></a>` : '<span></span>').join('')));
   }
@@ -770,6 +768,8 @@
     const fonts = h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap' });
     document.head.append(fonts);
     if (!document.querySelector('meta[name=theme-color]')) { const tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = document.documentElement.dataset.tone === 'warm' ? '#1c1916' : '#19191b'; document.head.append(tc); }
+    // the notepad was open on the last page: reserve its space at once, so that the text is laid out only one time
+    try { const p = JSON.parse(sessionStorage.getItem('lh.pad.open')); if (p && p.c && p.W === innerWidth && p.H === innerHeight) { document.body.classList.add(p.c); document.documentElement.style.setProperty(p.k, p.v); } } catch {}
     mergeSets(); chrome(); steps(); problems(); openProblems(); nextBox(); references();
     // formulas change the height of what's above: once they're set, go back to the address asked for, unless you've already moved on
     let moved = false; for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { moved = true; }, { once: true, passive: true });

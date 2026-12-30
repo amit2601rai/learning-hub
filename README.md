@@ -98,8 +98,8 @@ A dot on *What's new* marks items newer than your last visit. Links like `#brows
 ## The notepad
 Every module has a notepad for the Apple Pencil (or a mouse), opened from the bar: beside the text on a wide screen, below it on a tall one, with a divider to drag. It needs 560×500 px, so phones don't show it. `site/engine/pad.js` holds the panel and the pages:
 
-- A page belongs to its module and to the sections that were on screen while you wrote on it. It exists from the first stroke on, and an empty one is dropped. Opening the notepad shows the newest page of the section you're reading, or else the page you wrote on last. The contents list marks sections that have pages.
+- A module has one notepad, its pages in the order they were begun; pages aren't tied to sections. A page exists from its first stroke on, and an empty one is dropped. The notepad opens at the page you had open, or else the one you wrote on last. A dot on the button says that the module has pages.
 - Pages are kept in this browser's IndexedDB (`learning-hub`, store `pages`; the record is described at the top of the file). They are not in the backup file yet. Saving runs a quarter of a second after a stroke; what is unsaved when you leave goes through `lh.pad.late`.
-- `lesson.js` tells it the current section (`LH.section`, event `lh:section`) and reacts to the space it takes (`--padw`, `--padh`, event `lh:room`): the side contents appear only when 1180 px are left for the module.
+- `lesson.js` reacts to the space it takes (`--padw`, `--padh`, event `lh:room`): the side contents appear only when 1180 px are left for the module.
 
 The writing itself is `site/engine/ink.js`: the Pencil writes, a finger scrolls, strokes are kept as points in units of the paper's width so they fit any screen. Paper is dark or black, dotted, ruled or blank, with seven light inks (`INKS` and `PAPERS` in the same file), and there is a highlighter under the ink; the choice is remembered in `lh.pad`. `site/pencil.html`, not linked from the app, tests the same engine and reports what the browser delivered: points per second, delay, pressure, palm touches, lost strokes.
