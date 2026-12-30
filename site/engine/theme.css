@@ -1,7 +1,7 @@
 /* Colours for the app and every module page.
    Twelve soft hues of nearly equal lightness (OKLCH L≈.77, C≈.10), so no category shouts louder than another and all of
    them read at 7:1 or better on the page. The greys stop short of black and white to keep glare down.
-   Which category gets which hue: engine/look.js. Tone and text size: html[data-tone], html[data-size], set there too. */
+   Which category gets which hue: engine/look.js. Tone and text size: html[data-tone] and --fs, set there too. */
 :root{
   --bg:#19191b;--bg2:#1f1f22;--panel:#26262a;--panel2:#2f2f34;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
   --ink:#e8e8ea;--text:#d2d2d7;--mute:#acacb3;--dim:#8d8d95;--pri:#4b5d99;
@@ -18,8 +18,6 @@ html[data-tone=warm]{
   --h-coral:#e79a88;--h-orange:#e4a878;--h-amber:#dfbd78;--h-lime:#bcc584;--h-green:#97c297;--h-teal:#92c0af;
   --h-cyan:#96bdc0;--h-blue:#a3aecb;--h-indigo:#b5a8c6;--h-violet:#c7a5c6;--h-pink:#e0a0b1;--h-rose:#e69798;
 }
-html[data-size="1"]{--fs:1.1}
-html[data-size="2"]{--fs:1.22}
 /* the marker for open problems: filled when a paper names the problem as open, an outline when it's our own reading */
 .dm{flex:none;display:inline-block;width:10px;height:10px;margin:0 2px;border:2px solid var(--h-lime);border-radius:2px;transform:rotate(45deg)}
 .dm.full{background:var(--h-lime)}
