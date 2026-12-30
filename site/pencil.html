@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#19191b">
+<title>Pencil trial · Learning Hub</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/theme.css">
+<script src="engine/look.js"></script>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:max(8px,env(safe-area-inset-top)) 16px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+h1{margin:0;font:600 18px/1.2 "Space Grotesk",sans-serif;color:var(--ink);margin-right:auto}
+.set{display:flex;gap:2px}
+.set button{display:grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border-radius:11px;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap}
+.set svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.set button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+.set button[aria-disabled=true]{color:var(--dim);opacity:.55;cursor:default}
+.wt i{display:block;width:22px;border-radius:5px;background:currentColor}
+.done{height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
+main{max-width:940px;margin:0 auto;padding:16px 16px 80px}
+.how{margin:0 0 16px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:6px 28px;font-size:15px;color:var(--text)}
+.how li{display:flex;gap:10px}.how b{color:var(--h-teal);font-weight:600}
+.say{margin:0 0 14px;color:var(--h-amber);font-size:15px}
+.sheet{position:relative;width:100%;aspect-ratio:1/1.55;border-radius:14px;background-color:#212124;background-image:radial-gradient(#434349 1.1px,transparent 1.3px);background-size:26px 26px;overflow:hidden;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sheet.light{--ink:#1d1d24;--h-teal:#0f6e66;background-color:#f6f4ee;background-image:radial-gradient(#c9c5b8 1.1px,transparent 1.3px)}
+.note{margin:12px 0 0;color:var(--mute);font-size:14px}
+dialog{width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto;border:0;border-radius:20px;background:var(--panel);color:var(--text);padding:24px}
+dialog::backdrop{background:rgba(6,6,10,.62)}
+dialog h2{margin:0 0 6px;font:600 20px/1.25 "Space Grotesk",sans-serif;color:var(--ink)}
+dialog p{margin:0 0 14px}
+dl{margin:0 0 18px;display:grid;grid-template-columns:auto 1fr}
+dt,dd{padding:9px 0;border-top:1px solid var(--line);margin:0;font-size:15px}dt{color:var(--mute);padding-right:20px}dd{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns button{min-height:46px;padding:0 20px;border-radius:23px;background:var(--panel2);color:var(--ink);font-weight:600;font-size:15px}.btns .main{background:var(--ink);color:var(--bg)}
+#raw{width:100%;height:150px;margin-top:14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--text);font:13px/1.5 ui-monospace,monospace;padding:10px}
+@media(max-width:900px){.top{gap:8px 4px;padding-left:12px;padding-right:12px}.set{gap:0}.set button{padding:0 8px}.done{padding:0 16px}h1{font-size:17px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Pencil trial</h1>
+  <div class="set" role="group" aria-label="Tool">
+    <button data-tool="pen" aria-pressed="true" aria-label="Pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 19.500 1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/></svg></button>
+    <button data-tool="eraser" aria-pressed="false" aria-label="Eraser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.500 19.500-4.500-4.500L14 5l5.500 5.500-9 9zM9.500 9.500 15 15M8.500 19.500H20"/></svg></button>
+  </div>
+  <div class="set wt" role="group" aria-label="Line width">
+    <button data-size="1.6" aria-pressed="false" aria-label="Thin"><i style="height:2px"></i></button>
+    <button data-size="2.4" aria-pressed="true" aria-label="Medium"><i style="height:4px"></i></button>
+    <button data-size="4" aria-pressed="false" aria-label="Thick"><i style="height:7px"></i></button>
+  </div>
+  <div class="set">
+    <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5 4 9.500 8.500 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
+    <button id="redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5 20 9.500 15.500 14M20 9.500H10a5.500 5.500 0 0 0 0 11h3"/></svg></button>
+    <button id="clear">Clear</button>
+    <button id="light" aria-pressed="false">Light paper</button>
+    <button id="finger" aria-pressed="false">Finger writes</button>
+  </div>
+  <button class="done" id="results">Results</button>
+</header>
+<main>
+  <ol class="how">
+    <li><b>1</b>Write two lines at your normal speed.</li>
+    <li><b>2</b>Rest your palm on the paper while you write.</li>
+    <li><b>3</b>Draw a line from very light to hard.</li>
+    <li><b>4</b>Tap a row of quick dots, like in “iiiii”.</li>
+    <li><b>5</b>Scroll with one finger, then write again.</li>
+    <li><b>6</b>Tap Results and send me what it says.</li>
+  </ol>
+  <p class="say" id="say" hidden></p>
+  <div class="sheet" id="sheet" role="img" aria-label="Paper to write on"></div>
+  <p class="note">This page is only a trial: closing or reloading it erases what you wrote.</p>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <h2 id="dt">Results</h2>
+  <p id="lead"></p>
+  <dl id="rows"></dl>
+  <div class="btns"><button class="main" id="copy">Copy results</button><button id="close">Keep writing</button></div>
+  <textarea id="raw" readonly aria-label="Results as text" hidden></textarea>
+</dialog>
+<script src="engine/ink.js"></script>
+<script>
+const $=id=>document.getElementById(id),sheet=$('sheet');
+const pad=INK.paper(sheet,{onchange:paint});
+function paint(){const c=pad.can();for(const k of['undo','redo','clear'])$(k).setAttribute('aria-disabled',!c[k])}
+paint();
+const press=(sel,b)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{press('[data-tool]',b);pad.set({tool:b.dataset.tool})});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{press('[data-size]',b);press('[data-tool]',document.querySelector('[data-tool=pen]'));pad.set({size:+b.dataset.size,tool:'pen'})});
+$('undo').onclick=()=>pad.undo();$('redo').onclick=()=>pad.redo();$('clear').onclick=()=>pad.clear();
+$('light').onclick=()=>{const on=sheet.classList.toggle('light');$('light').setAttribute('aria-pressed',on);pad.redraw()};
+const finger=on=>{$('finger').setAttribute('aria-pressed',on);pad.set({finger:on})};
+$('finger').onclick=()=>finger(!pad.state.finger);
+// a finger on a device without a Pencil: say what to do, once
+sheet.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&!pad.stats.pen&&!pad.state.finger){$('say').textContent='A finger scrolls the page. Use the Apple Pencil to write, or turn on “Finger writes”.';$('say').hidden=false}else if(pad.stats.pen)$('say').hidden=true});
+// screen refresh rate, measured over a second
+let hz=0;{let a=0,i=0;const f=t=>{if(!a)a=t;i++;if(t-a<1000)requestAnimationFrame(f);else hz=Math.round((i-1)*1000/(t-a))};requestAnimationFrame(f)}
+const q=(xs,p)=>{if(!xs.length)return null;const s=[...xs].sort((a,b)=>a-b);return s[Math.min(s.length-1,Math.floor(p*s.length))]},ms=x=>x==null?'none':x.toFixed(1)+' ms';
+function report(){
+  const s=pad.stats,sec=s.ms/1000,ua=navigator.userAgent,ver=(/Version\/([\d.]+)/.exec(ua)||[])[1]||(/Chrome\/(\d+)/.exec(ua)||[])[1]||'?';
+  return[['Pencil seen',s.pen?'yes':'no'],['Strokes and dots',`${s.strokes} and ${s.dots}`],['Points per second',sec>.2?Math.round(s.points/sec):'none'],['Updates per second',sec>.2?Math.round(s.moves/sec):'none'],
+    ['Delay to draw, typical',ms(q(s.delay,.5))],['Delay to draw, worst 5%',ms(q(s.delay,.95))],['Longest pause in a stroke',ms(q(s.gaps,1))],['Pressure, lightest to hardest',s.pMax?`${s.pMin.toFixed(2)} to ${s.pMax.toFixed(2)}`:'none'],
+    ['Touches ignored as palm',s.palms],['Strokes cut off by Safari',s.cancelled],['Strokes rescued',s.rescued],['Page moved while writing',Math.round(s.scrolled)+' px'],
+    ['Fine points, prediction',`${s.coalesced?'yes':'no'}, ${s.predicted?'yes':'no'}`],['Screen',`${innerWidth}×${innerHeight} at ${devicePixelRatio}×, ${hz} Hz`],['Browser version',ver+(navigator.standalone?', Home Screen':'')]];
+}
+$('results').onclick=()=>{
+  const r=report(),none=!pad.stats.strokes&&!pad.stats.dots;$('rows').replaceChildren(...r.flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));
+  $('lead').textContent=none?'Nothing written yet. Write a few lines first, then come back.':'Copy these into our chat, and add in a word or two how the writing felt.';$('raw').hidden=true;$('copy').textContent='Copy results';$('dlg').showModal();
+};
+$('close').onclick=()=>$('dlg').close();
+$('copy').onclick=async()=>{const t='Pencil trial\n'+report().map(([a,b])=>`${a}: ${b}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('raw').hidden=false;$('raw').value=t;$('raw').focus();$('raw').select()}};
+</script>
+</body>
+</html>
