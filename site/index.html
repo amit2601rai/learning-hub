@@ -88,7 +88,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .bar1 .ti{width:34px;height:34px;border-radius:10px;margin-right:6px}.bar1 .ti svg{width:19px;height:19px}
 .ttl{flex:1;cursor:default}
 .ttl p{margin:1px 0 0;font-size:12.5px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rbar{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--c)}
 .bar1 h1{margin:0;font:600 20px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar1>.icon:first-child,.bar1>#back{margin-left:-12px}
 .bar1>.icon:last-child{margin-right:-12px}
@@ -123,7 +122,7 @@ main{padding:10px var(--pad) calc(56px + env(safe-area-inset-bottom))}
 .flt::after{content:"";flex:none;width:7px;height:7px;margin:-4px 2px 0 0;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
 .flt.on{color:color-mix(in srgb,var(--c,var(--acc)) 78%,#fff)}
 
-/* ---------- sheets: topics, note contents ---------- */
+/* ---------- sheets: topics ---------- */
 .sheet{width:min(440px,94vw);max-height:82vh;border-radius:18px;padding:0 0 10px;background:var(--bg2)}
 .sheet h2{position:sticky;top:0;z-index:1;margin:0;padding:18px 20px 12px;background:var(--bg2);font:600 18px "Space Grotesk",sans-serif}
 .sheet ul{list-style:none;margin:0;padding:0 10px}
@@ -216,47 +215,11 @@ h3.sec a{color:inherit}
 .bl-about{color:var(--mute);font-size:14px;margin:-4px 0 14px;line-height:1.5}.bl-about a{color:color-mix(in srgb,var(--blogs) 75%,#fff);font-weight:600;white-space:nowrap}
 
 /* ---------- reader ---------- */
-.reader{max-width:1040px;margin:0 auto}
-.prose{font-size:calc(16px*var(--fs));line-height:1.75;color:var(--text);overflow-wrap:break-word}
-.prose h1,.prose h2,.prose h3,.prose h4,.prose h5{font-family:"Space Grotesk",sans-serif;color:var(--ink);line-height:1.25;letter-spacing:-.01em}
-.prose h1{font-size:28px;margin:6px 0 18px}
-.prose h2{font-size:22px;margin:38px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
-.prose h3{font-size:18px;margin:28px 0 10px}
-.prose h4,.prose h5{font-size:16px;margin:22px 0 8px}
-.prose p,.prose ul,.prose ol{margin:0 0 14px}
-.prose ul,.prose ol{padding-left:1.4em}
-.prose li{margin:4px 0}
-.prose li>ul,.prose li>ol{margin:4px 0 0}
-.prose a{color:color-mix(in srgb,var(--c) 70%,#fff);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--c) 40%,transparent);text-underline-offset:3px}
-.prose strong{color:var(--ink)}
-.prose hr{border:0;border-top:1px solid var(--line);margin:28px 0}
-.prose blockquote{margin:0 0 14px;padding:8px 16px;border-left:3px solid var(--c);background:var(--bg2);border-radius:0 10px 10px 0;color:var(--mute)}
-.prose blockquote p:last-child{margin:0}
-.prose code{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);padding:2px 6px;border-radius:6px}
-.prose pre{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:0 0 16px}
-.prose pre code{background:none;padding:0;font-size:13px;white-space:pre}
-.prose .hljs{background:none;padding:0}
-.prose .tw{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:12px}
-.prose table{border-collapse:collapse;font-size:14px;line-height:1.5;min-width:100%}
-.prose th,.prose td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.prose th{background:var(--bg2);color:var(--ink);font-weight:600;white-space:nowrap}
-.prose tr:last-child td{border-bottom:0}
-.prose img{max-width:100%;height:auto;border-radius:10px;background:#fff;display:block;margin:6px 0}
-.prose .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:8px 0}
-.prose details{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 14px}
-.prose summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px;display:list-item}
-.prose details[open] summary{margin-bottom:8px}
-.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
-.pn a{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font-weight:600;font-size:14px;line-height:1.35}
-.pn a:hover{background:var(--panel2)}
-.pn a span{display:block;color:var(--mute);font-weight:500;font-size:12px;margin-bottom:3px}
-.pn .nx{text-align:right;grid-column:2}
 
 /* ---------- favourites, to-do, progress ---------- */
 .cw{position:relative}
 .cw>.me-b{position:absolute;right:-12px;bottom:-12px}
 .d-acts{display:flex;gap:2px;margin:6px 0 -4px -12px}
-.rdone{display:flex;justify-content:center;margin-top:34px}
 .btn.on{color:var(--cs);border-color:color-mix(in srgb,var(--cs) 40%,transparent)}
 .mecols{display:grid;gap:0 56px;max-width:none}
 .mebox{margin:0 0 38px}
@@ -314,13 +277,6 @@ a.tt:hover,button.tt:hover{color:#fff}
 @media(min-width:1240px){.mecols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
 /* ---------- learn: fields, paths, levels ---------- */
-.fld h2{margin:0}
-.fld h2 button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;text-align:left}
-.fld .fn{flex:1;font:600 calc(18px*var(--fs))/1.3 "Space Grotesk",sans-serif;letter-spacing:-.01em;color:var(--ink)}
-.fld .fn small{margin-left:4px;font:400 13px Inter,sans-serif;letter-spacing:0;color:var(--mute)}
-.fld .chev{flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--mute);border-top:2px solid var(--mute);transform:translateY(-2px) rotate(135deg)}
-.fld [aria-expanded=true] .chev{transform:translateY(2px) rotate(-45deg)}
-.fld .ilist{margin-bottom:14px}.fld .ilist>:first-child{--ln:var(--line)}
 .chs{display:flex;flex-wrap:wrap;gap:6px;margin:-12px 0 24px}
 .chs button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12.5px;border-radius:22px;background:var(--panel);color:var(--text);font-size:14px;font-weight:500}
 .chs button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
@@ -329,15 +285,6 @@ a.tt:hover,button.tt:hover{color:#fff}
 .stg+.ilist{margin-bottom:22px}
 .mr .rt small{white-space:normal}.mr .rt small.on{color:var(--c)}
 
-/* a module's notes */
-.rdone+.nextup{margin-top:26px}
-.nts{margin:0 0 16px 52px;padding-top:12px;border-top:1px solid var(--line)}
-.nts h4{margin:0 0 2px;font:600 calc(13.5px*var(--fs))/1.4 Inter,sans-serif;color:var(--c)}
-.nt1{display:flex;align-items:center;gap:12px;min-height:44px;padding:5px 0;color:var(--text);font-size:calc(14.5px*var(--fs));line-height:1.35}
-.nt1 svg{flex:none;width:18px;height:18px;color:var(--mute)}.nt1 span{flex:1}.nt1 small{color:var(--dim);font-size:13px;white-space:nowrap}.nt1 .ok{color:var(--good);font-weight:700}
-.ilist>.nt1{min-height:52px;font-size:calc(15.5px*var(--fs));color:var(--ink);border-top:1px solid var(--line)}.ilist>.nt1:first-child{border-top:0}
-@media(hover:hover){.nt1:hover{color:var(--ink)}}
-
 /* my list, watch & read */
 .gap{margin-top:34px}
 @media(min-width:900px){.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}}
@@ -345,12 +292,9 @@ a.tt:hover,button.tt:hover{color:#fff}
 
 /* open problems */
 .rt small.op{display:flex;align-items:center;gap:7px;color:var(--h-lime)!important}.op .dm{width:8px;height:8px;border-width:1.8px}
+.opn .dm{display:inline-block;vertical-align:.08em;width:8px;height:8px;margin-left:5px}
 .secs .dm{align-self:center;width:8px;height:8px;margin-left:4px}
 .ti .dm{width:14px;height:14px;margin:0}.bar1 .ti .dm{width:12px;height:12px}
-.row.prb{gap:16px;padding-left:3px;align-items:flex-start}.prb>.dm{margin-top:18px}
-.row.allp{gap:16px;padding-left:5px;border-top:1px solid var(--line);margin-top:8px}
-.leg{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 22px;color:var(--mute);font-size:14px}.leg span{display:flex;align-items:center;gap:9px}
-h3.sec .dm{align-self:center}
 
 /* ---------- a module's sections ---------- */
 .mr:first-child>.rw{--ln:transparent}
@@ -365,6 +309,13 @@ h3.sec .dm{align-self:center}
 .secs i{flex:none;width:20px;text-align:right;color:var(--dim);font-style:normal;font-size:12.5px;font-variant-numeric:tabular-nums}
 .secs .ok i{font-size:0}.secs .ok i::before{content:"✓";font-size:13px;color:var(--good)}
 @media(hover:hover){.secs a:hover{background:var(--bg2);color:var(--ink)}}
+
+/* ---------- learn: four subjects ---------- */
+.four{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px}
+.sub4{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:clamp(150px,24vh,230px);padding:22px 10px 20px;border-radius:22px;text-align:center;color:var(--ink);background:color-mix(in srgb,var(--c) 11%,var(--bg2))}
+.sub4 .ti{width:68px;height:68px;border-radius:20px;margin-bottom:12px;font-size:28px;background:color-mix(in srgb,var(--c) 20%,transparent)}.sub4 .ti svg{width:36px;height:36px}
+.sub4 b{font:600 calc(17px*var(--fs))/1.25 "Space Grotesk",sans-serif;letter-spacing:-.01em}.sub4 small{color:var(--mute);font-size:calc(13.5px*var(--fs))}
+@media(hover:hover){.sub4:hover{background:color-mix(in srgb,var(--c) 17%,var(--bg2))}}
 
 /* ---------- home ---------- */
 .home{display:grid;gap:0 40px}
@@ -464,8 +415,6 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
   .stats b{font-size:20px}
   dialog,.sheet{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:96vh}
   .bars div{grid-template-columns:7.5em 1fr 3em}
-  .prose{font-size:calc(16px*var(--fs))}.prose h1{font-size:24px}.prose h2{font-size:20px}
-  .prose pre{margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad));border-radius:0;border-left:0;border-right:0}
 }
 </style>
 </head>
@@ -484,9 +433,8 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
     <a class="icon" id="back" hidden aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></a>
     <span class="ti" id="tile" aria-hidden="true" hidden></span>
     <div class="ttl" id="ttl"><h1 id="title"></h1><p id="sub"></p></div>
-    <input id="q" type="search" placeholder="Search modules, notes, lectures" autocomplete="off" enterkeyhint="search" aria-label="Search" hidden>
+    <input id="q" type="search" placeholder="Search modules, lectures, posts" autocomplete="off" enterkeyhint="search" aria-label="Search" hidden>
     <span class="acts" id="acts"></span>
-    <i class="rbar" id="rbar"></i>
   </div>
   <nav class="tabs" id="kinds" aria-label="Kinds"></nav>
 </header>
@@ -494,7 +442,6 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
 <main>
   <div class="crumb" id="crumb"></div>
   <section id="v-list"></section>
-  <section id="v-read" hidden></section>
   <section id="v-settings" class="set" hidden>
     <div class="box">
       <h3>Display</h3>
@@ -539,7 +486,6 @@ dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
 </dialog>
 
 <script src="core.js"></script>
-<script src="notes.js"></script>
 <script src="engine/me.js"></script>
 <script>
 {
@@ -566,7 +512,7 @@ const pos=LS.get('lh.pos',{});            // course -> last lesson index
 const done=LS.get('lh.done',{});          // course -> [lesson indices opened]
 let hist=LS.get('lh.hist',[]);            // [{k:'c'|'v'|'a', id, at}] newest first
 const READ=LS.get('lh.read',{});          // article -> {y: scroll fraction, at}
-let ART=LS.get('lh.art',{}),artLoaded=false;if(!ART.problems)ART={at:0,paths:[],problems:[],articles:[]};
+let ART=LS.get('lh.art',{}),artLoaded=false;if(!ART.problems||!ART.v2)ART={at:0,paths:[],problems:[],articles:[]};
 let NEWS=LS.get('lh.news',{at:0,sources:[],items:[]});   // papers, launches and research news from news.txt feeds
 let BLOG=LS.get('lh.blogs',{at:0,blogs:[],posts:[]});      // posts from blogs.txt feeds (open on the blog's site)
 let busy=false,shown=PAGE,loaded=!!lib.at,LESSONS=null,curCourse=null,curVideo=null;
@@ -591,10 +537,9 @@ prep();
 const dec=x=>{try{return decodeURIComponent(x)}catch{return x}};
 function route(){
   const h=location.hash||ui.last||'#home';
-  if(h.startsWith('#read/')){const [id,an]=h.slice(6).split('@');return{v:'read',s:'all',a:null,id:dec(id),an:an?dec(an):null}}
   let [v,s,a]=h.slice(1).split('/');
   if(v==='latest'||v==='talks')v='browse';                         // old addresses
-  if(v==='modules')v='learn';
+  if(v==='modules'||v==='problems'||v==='read')v='learn';           // a note's old address: render() forwards it to its module
   if(v==='list')v='me',s='todo';
   if(s==='dr'){s='cs';a=v==='learn'||v==='articles'?'db':null}
   if(s==='ai'){s='cs';a=v==='learn'||v==='articles'?'ai':v==='browse'||v==='courses'||v==='videos'?(a&&a!=='other'?'ai-'+a:'ai'):a}
@@ -605,10 +550,10 @@ function route(){
   if(v==='articles'&&s==='blogs')v='blogs',s=a,a=null;            // old #articles links: a folder of notes is now part of a path
   if(v==='articles'){v='learn';a=NOTE_AREA[a]||a;if(!ART.paths.some(p=>p.s===s&&p.g===a))a=null}
   if(!VIEWS.includes(v))v='home';
-  if(v==='home'||v==='settings'||v==='problems'||v==='watch')return{v,s:'all',a:null};
+  if(v==='home'||v==='settings'||v==='watch')return{v,s:'all',a:null};
   if(v==='blogs')return{v,s:'all',a:/^[a-z0-9-]+$/.test(s||'')?s:null};
   if(v==='news'){if(!NEWS_STREAMS.includes(s))s='all';return{v,s,a:NKIND[a]?a:null}}
-  if(v==='learn'){if(!ATR[s])s='all',a=null;return{v,s,a:s!=='all'&&/^[a-z0-9-]+$/.test(a||'')?a:null}}
+  if(v==='learn'){if(!ATR[s]||h.startsWith('#problems'))s='all',a=null;return{v,s,a:s!=='all'&&/^[a-z0-9-]+$/.test(a||'')?a:null}}
   if(!SUBJ[s])s='all',a=null;
   if(a&&a!=='other'&&!LABEL[s+':'+a])a=null;
   return{v,s,a:a||null};
@@ -635,13 +580,19 @@ async function loadNews(){
   try{const r=await fetch('news.json',{cache:'no-store'});if(r.ok){const b=await r.json();if(b&&Array.isArray(b.items)){NEWS=b;LS.set('lh.news',b)}}}catch{}
 }
 async function loadArticles(){
-  try{const r=await fetch('articles.json',{cache:'no-store'});if(r.ok){const a=await r.json();if(a&&Array.isArray(a.articles)&&a.paths&&a.problems){ART=a;LS.set('lh.art',a);tidyMoved()}}}catch{}
+  try{const r=await fetch('articles.json',{cache:'no-store'});if(r.ok){const a=await r.json();if(a&&Array.isArray(a.articles)&&a.paths&&a.problems&&a.v2){ART=a;LS.set('lh.art',a);tidyMoved()}}}catch{}
   artLoaded=true;
 }
-// Favourites and tasks that point at a page that has been replaced now open its successor
+// Favourites, tasks and history that point at a page that has been replaced (an old path page, or a note) now point at its successor
 function tidyMoved(){
-  const mv=ART.moved||{},fix=x=>{const to=x&&x.k==='a'&&mv[x.id];if(!to||x.u===to)return false;const[,s,g]=to.slice(1).split('/'),p=ART.paths.find(p=>p.s===s&&p.g===g);x.u=to;x.s=s;x.sub='Learning path';if(x.t)x.t=p?p.t:SUBJ[s];return true};
-  const f=ME.favs(),t=ME.todos();if(f.map(fix).some(Boolean))ME.set('lh.favs',f);if(t.map(x=>fix(x.r)).some(Boolean))ME.set('lh.todos',t);
+  const mv=ART.moved||{};let any=false;
+  const fix=x=>{const to=x&&x.k==='a'&&mv[x.id];if(!to||x.u===to)return x;any=true;
+    if(to[0]==='#'){const[,s,g]=to.slice(1).split('/'),p=ART.paths.find(p=>p.s===s&&p.g===g);return Object.assign({},x,{u:to,s,sub:'Learning path',t:p?p.t:SUBJ[s]})}
+    const m=ART.articles.find(y=>y.f===to);return m?Object.assign({},x,{id:m.id,t:m.t,s:m.s,sub:whereIs(m),u:m.f}):x};
+  const once=(xs,key)=>{const seen=new Set();return xs.filter(x=>{const k=key(x);if(seen.has(k))return false;seen.add(k);return true})},id=x=>x.k+'|'+x.id;
+  const f=once(ME.favs().map(fix),id);if(any)ME.set('lh.favs',f);any=false;
+  const t=ME.todos().map(x=>x.r?Object.assign({},x,{r:fix(x.r)}):x);if(any)ME.set('lh.todos',t);any=false;
+  const h=once(hist.map(x=>x.k==='a'&&/^notes\//.test(mv[x.id]||'')?Object.assign({},x,{id:fix({k:'a',id:x.id}).id}):x),id);if(any){hist=h;LS.set('lh.hist',h)}
 }
 async function lessonsData(){if(LESSONS)return LESSONS;try{const r=await fetch('lessons.json',{cache:'no-cache'});LESSONS=r.ok?await r.json():{}}catch{LESSONS={}}return LESSONS}
 async function refresh(){
@@ -658,25 +609,24 @@ const started=c=>pos[c.id]!=null;
 
 // ---------- categories: colour and icon (engine/look.js) ----------
 const topicOf=(x,s)=>x.tg&&(x.tg.find(t=>t.startsWith(s+':'))||'');
-// the category of a note, module, course, video, post or news item
+// the category of a module, course, video, post or news item
 function catOf(x){
   if(x.k==='h')return LOOK.cat(LOOK.module(x.m,x.s,x.a));
-  if(x.k!=='h'&&x.a&&x.s){const h=homeOf(x);if(h)return pathCat(h[0])}
   if(x.a&&x.s)return LOOK.cat(x.a==='general'?x.s:x.s+'/'+x.a);
   const s=(x.fs||x.s)[0],t=topicOf(x,s);return LOOK.cat(t?t.replace(':','/'):s);
 }
 const blogCat=id=>{const i=BLOG.blogs.findIndex(b=>b.id===id),b=BLOG.blogs[i];return{c:`var(--h-${HUES[(i<0?0:i)%8]})`,i:b?esc(b.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()):LOOK.cat('blogs').i}};
 // ... from a stored favourite or task
 function catRef(r){
-  if(r.k==='p')return OPENC;
+  if(r.k==='p'){const x=MODS()[(ART.problems.find(p=>p.id===r.id)||{m:[]}).m[0]];return x?catOf(x):LOOK.cat('cs')}
   if(/^#learn\/\w+\//.test(r.u||''))return LOOK.cat(r.u.slice(7));
   if(r.k==='a'){const x=artOf(r.id);if(x)return catOf(x)}
   if(r.k==='c'||r.k==='v'){const x=(r.k==='c'?lib.courses:lib.videos).find(y=>y.id===r.id);if(x)return catOf(x);const e=LOOK.cat(r.k==='c'?'courses':'videos');return{c:LOOK.cat(fieldOf(r.s)).c,i:e.i}}
   if(r.k==='b'){const q=BLOG.posts.find(y=>y.u===r.id);return q?blogCat(q.b):LOOK.cat('blogs')}
   if(r.k==='n')return LOOK.cat(r.s==='ai'||ATR[r.s]?r.s:'news');
-  return LOOK.cat(ATR[fieldOf(r.s)]?fieldOf(r.s):'notes');
+  return LOOK.cat(ATR[fieldOf(r.s)]?fieldOf(r.s):'modules');
 }
-const dm=full=>`<i class="dm${full?' full':''}" aria-hidden="true"></i>`,OPENC={c:'var(--h-lime)',i:dm(true)};      // open problems
+const dm=full=>`<i class="dm${full?' full':''}" aria-hidden="true"></i>`;      // marks a module or section that holds open research problems
 const tile=(c,cls='',inner,more='')=>`<span class="ti${cls}" style="--c:${c.c}${more}">${inner??c.i}</span>`;
 const sec=(kind,label,count,style='')=>{const c=LOOK.cat(kind);return`<h3 class="sec"${style}><span class="ki" style="--c:${c.c}">${c.i}</span>${label}${count!=null?`<span>${n(count)}</span>`:''}</h3>`};
 
@@ -699,7 +649,6 @@ const empty=(t,m)=>`<div class="empty"><b>${t}</b>${m}</div>`;
 
 // ---------- navigation: five places, in the bottom bar on phones and in the sidebar on computers ----------
 const isTalk=x=>x.f==='talk';
-const notesIn=s=>ART.articles.filter(x=>x.k!=='h'&&(s==='all'||x.s===s));
 const paths=s=>ART.paths.filter(p=>s==='all'||p.s===s);
 const kindCount=(k,s)=>(k==='courses'?lib.courses:lib.videos).filter(x=>inTrack(x,s)).length;
 // the section of Videos to open: the one used last if it has anything here, otherwise the first that does
@@ -712,7 +661,7 @@ const NAVS=[['home','#home','Home','<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H
   ['watch','#watch','Watch &amp; read','<path d="M4 6h16v12H4zM10.5 9.5v5l4-2.5z"/>'],
   ['list','#list','My list','<path d="m4 7 1.5 1.5L8.5 5.5M4 16l1.5 1.5 3-3M12.5 7H20M12.5 16H20"/>']];
 const KCAT={learn:'modules',videos:'videos',courses:'videos',browse:'videos',news:'news',blogs:'blogs'};
-const placeIn=r=>WATCH.includes(r.v)?'watch':r.v==='me'?(r.tab==='overview'?'home':'list'):['learn','problems','read'].includes(r.v)?'learn':r.v==='search'?'search':'home';
+const placeIn=r=>WATCH.includes(r.v)?'watch':r.v==='me'?(r.tab==='overview'?'home':'list'):r.v==='learn'?'learn':r.v==='search'?'search':'home';
 function sideNav(r){
   const going=pathsNow().slice(0,5),key='k'+going.map(({p})=>[p.s,p.g,p.done]).join();
   if($('nav').dataset.key!==key){                                  // built once, then only marked up, so focus and scroll stay put
@@ -722,7 +671,7 @@ function sideNav(r){
     $('dock').innerHTML=NAVS.map(([k,h,l,d])=>`<a data-k="${k}" href="${h}">${svg(d)}<span>${l}</span></a>`).join('');
     $('foot').innerHTML=`<a class="nv" data-k="settings" href="#settings">${svg(D_GEAR)}<span>Settings</span></a>`;
   }
-  const cur=placeIn(r),due=dueTodos().length,note=r.v==='read'&&artOf(r.id)&&homeOf(artOf(r.id)),at=r.v==='learn'&&r.a?r.s+'/'+r.a:note?note[0].s+'/'+note[0].g:'';
+  const cur=placeIn(r),due=dueTodos().length,at=r.v==='learn'&&r.a?r.s+'/'+r.a:'';
   const mark={list:due?`<b aria-label="${due} due">${due}</b>`:'',watch:r.v!=='news'&&newsNew('all')?'<u role="img" aria-label="new items"></u>':''};
   for(const a of document.querySelectorAll('#dock a,#side .nv')){
     const k=a.dataset.k,on=k==='settings'?r.v==='settings':k===cur&&!(r.v==='settings'&&a.closest('#side'));
@@ -734,8 +683,8 @@ function sideNav(r){
 function head(title,o={}){
   const r=route(),find=r.v==='search',watch=!o.up&&WATCH.includes(r.v);
   const cat=o.cat||null;
-  $('tile').hidden=!cat;if(cat){$('tile').innerHTML=cat.i;$('tile').style.setProperty('--c',cat.c);$('rbar').style.setProperty('--c',cat.c)}
-  $('title').textContent=title;$('sub').textContent=o.sub||'';$('ttl').hidden=find;$('q').hidden=!find;$('rbar').hidden=r.v!=='read';document.documentElement.classList.remove('dn');document.title=title==='Home'?'Learning Hub':title+' · Learning Hub';
+  $('tile').hidden=!cat;if(cat){$('tile').innerHTML=cat.i;$('tile').style.setProperty('--c',cat.c)}
+  $('title').textContent=title;$('sub').textContent=o.sub||'';$('ttl').hidden=find;$('q').hidden=!find;document.documentElement.classList.remove('dn');document.title=title==='Home'?'Learning Hub':title+' · Learning Hub';
   $('back').hidden=!o.up;if(o.up)$('back').href=NAV.up[curHash]||o.up;
   $('acts').innerHTML=o.acts||'';
   $('crumb').hidden=!o.sum&&!o.pick&&!o.seg;$('crumb').innerHTML=(o.seg||'')+(o.sum?`<span>${o.sum}</span>`:'')+(o.pick||'');
@@ -769,22 +718,26 @@ function vidSeg(r){
 }
 
 // ---------- rendering ----------
+// Notes became modules: an old note link opens the module on the same subject
+function forward(){
+  const h=location.hash;if(!h.startsWith('#read/'))return false;const to=(ART.moved||{})[dec(h.slice(6).split('@')[0])];
+  if(to&&to[0]!=='#'){location.replace(to);return true}
+  if(to||artLoaded){location.replace(to||'#learn');return true}
+  return false;
+}
 function render(){
-  const r=route();ui.last=r.v==='read'||r.v==='blogs'||r.v==='me'?(location.hash||'#'+r.v):href(r.v,r.s,r.a);
+  if(forward())return;const r=route();ui.last=r.v==='blogs'||r.v==='me'?(location.hash||'#'+r.v):href(r.v,r.s,r.a);
   if(VID.some(k=>k[0]===r.v))ui.vk=r.v;
   saveUI();
   if(r.v!=='news')newsStream=null;
-  if(r.v!=='read')tidyTodos();
+  tidyTodos();
   sideNav(r);
-  const settings=r.v==='settings',read=r.v==='read';
-  $('v-settings').hidden=!settings;$('v-list').hidden=settings||read;$('v-read').hidden=!read;
-  if(!read)$('v-read').dataset.id='';
+  const settings=r.v==='settings';
+  $('v-settings').hidden=!settings;$('v-list').hidden=settings;
   if(settings)return renderSettings();
   if(r.v==='home')return renderHome();
   if(r.v==='me')return renderMe(r);
-  if(read)return renderRead(r);
   if(r.v==='learn')return renderLearn(r);
-  if(r.v==='problems')return renderProblems();
   if(r.v==='watch')return renderWatch();
   if(r.v==='blogs')return renderBlogs(r);
   if(r.v==='news')return renderNews(r);
@@ -812,17 +765,14 @@ function render(){
       head('Search');const rs=hist.map(h=>snap(h.k,h.id)).filter(Boolean).slice(0,6);
       $('v-list').innerHTML=`<div class="awrap">${rs.length?`<h3 class="sec">Opened recently</h3><div class="ilist">${rs.map(anyRow).join('')}</div>`:''}<h3 class="sec">Browse a subject</h3><div class="ilist">${TRACKS.map(s=>{const gs=modGroups(s),m=gs.reduce((a,p)=>a+p.mods.length,0);return folderRow('#learn/'+s,s,ATR[s],m?`${many(gs.length,'path')}, ${many(m,'module')}`:`${many(TOPICS[s].length,'topic')}, lectures only`,'',LOOK.cat(s))}).join('')}</div></div>`;return}
     const cset=new Set(lib.courses),cs=list.filter(x=>cset.has(x)),vs=list.filter(x=>!cset.has(x));
-    const as=ART.articles.filter(x=>(r.s==='all'||x.s===r.s)&&(x.t+' '+whereIs(x)+' '+(x.g||'')+' '+(x.x||'')).toLowerCase().includes(q)),ms=as.filter(x=>x.k==='h'),ns=as.filter(x=>x.k!=='h');
+    const ms=ART.articles.filter(x=>(r.s==='all'||x.s===r.s)&&(x.t+' '+whereIs(x)+' '+(x.x||'')).toLowerCase().includes(q));
     // sections inside modules
     const ss=ART.articles.filter(x=>x.sc&&(r.s==='all'||x.s===r.s)).flatMap(x=>x.sc.filter(s=>s[1].toLowerCase().includes(q)).map(s=>[x,s])).slice(0,20);
-    const ps=r.s==='all'||r.s==='cs'?ART.problems.filter(p=>p.t.toLowerCase().includes(q)):[];
     const bs=r.s==='all'?BLOG.posts.filter(p=>p.t.toLowerCase().includes(q)):[];
-    head('Search',{sum:many(list.length+as.length+bs.length+ss.length+ps.length,'result'),pick});
+    head('Search',{sum:many(list.length+ms.length+bs.length+ss.length,'result'),pick});
     $('v-list').innerHTML=(cs.length?`${sec('courses','Courses',cs.length)}${strip(cs.slice(0,20),true,r)}`:'')+
       (ms.length?`${sec('modules','Modules',ms.length)}<div class="ilist awrap">${ms.slice(0,30).map(x=>arow(x,true)).join('')}</div>`:'')+
-      (ps.length?`<h3 class="sec">${dm(true)}Open problems<span>${n(ps.length)}</span></h3><div class="ilist awrap">${ps.map(p=>probRow(p)).join('')}</div>`:'')+
       (ss.length?`${sec('modules','Sections in modules',ss.length)}<div class="ilist awrap">${ss.map(([x,s])=>`<div class="rw"><a class="row" style="--c:${catOf(x).c}" href="${esc(x.f)}#${esc(s[0])}" data-art="${esc(x.id)}">${tile(catOf(x))}<span class="rt">${esc(s[1])}<small>${esc(x.t)}</small></span><span class="chev"></span></a></div>`).join('')}</div>`:'')+
-      (ns.length?`${sec('notes','Notes',ns.length)}<div class="ilist awrap">${ns.slice(0,40).map(x=>arow(x,true)).join('')}</div>`:'')+
       (bs.length?`${sec('blogs','Blog posts',bs.length)}<div class="ilist awrap">${bs.slice(0,30).map(p=>brow(p,true)).join('')}</div>`:'')+
       (vs.length?`${sec('videos','Videos',vs.length)}${grid(vs,false,r)}`:'')||empty('No matches','Try fewer words, or a channel name.');
     return;
@@ -842,7 +792,7 @@ const RELATED={'cs/ai':['ai/llm','ai/foundations','ai/math','ai/generative','ai/
 const canon=k=>LOOK.cat(k).key;
 const KLABEL={};for(const k in LABEL){const c=canon(k.replace(':','/'));KLABEL[c]=KLABEL[c]||LABEL[k]}
 Object.assign(KLABEL,{'cs/sd':'System Design','cs/ld':'Low-Level Design','cs/ai':'AI'});
-const keysOf=x=>x.k==='h'?[canon(LOOK.module(x.m,x.s,x.a))]:x.a?[canon(homeOf(x)?homeOf(x)[0].s+'/'+homeOf(x)[0].g:x.s)]:(x.tg||[]).map(k=>canon(k.replace(':','/')));
+const keysOf=x=>x.k==='h'?[canon(LOOK.module(x.m,x.s,x.a))]:x.a?[canon(x.s)]:(x.tg||[]).map(k=>canon(k.replace(':','/')));
 function interests(){
   const w={},add=(ks,v)=>{for(const k of ks){w[k]=(w[k]||0)+v;const s=fieldOf(k.split('/')[0]);if(s!==k)w[s]=(w[s]||0)+v/3;for(const r of RELATED[k]||[])w[r]=(w[r]||0)+v*.6}};
   const fade=at=>Math.exp(-Math.max(0,Date.now()-(at||0))/(14*864e5)),find=r=>r.k==='a'?artOf(r.id):r.k==='c'?lib.courses.find(c=>c.id===r.id):r.k==='v'?lib.videos.find(v=>v.id===r.id):null;
@@ -860,15 +810,15 @@ function newForYou(I){
   const seen=new Set(hist.filter(h=>h.k==='v').map(h=>h.id)),per={},pool=lib.videos.filter(x=>!seen.has(x.id));
   return pool.slice(0,400).map(x=>[I.fit(keysOf(x),x.fs[0])+1.2*fresh(x.at,14),x]).sort((a,b)=>b[0]-a[0]).map(e=>e[1]).filter(x=>(per[x.ch]=(per[x.ch]||0)+1)<=2).slice(0,12);
 }
-// Today's picks: one thing to watch, a note, a blog post and a paper or news item. Chosen once a day and kept, so they don't move around under you.
-const PICKS=[['v','Watch'],['a','Read'],['b','Blog'],['n','News']];
+// Today's picks: one thing to watch, a module you're ready for, a blog post and a paper or news item. Chosen once a day and kept, so they don't move around under you.
+const PICKS=[['v','Watch'],['a','Learn'],['b','Blog'],['n','News']];
 function dailyPicks(I,skip,shuffle){
   const d=ME.ymd(),old=ui.picks&&ui.picks.d===d?ui.picks:{d,it:{},was:[]},P={d,it:{},was:old.was};
   if(shuffle)P.was=[...old.was,...Object.values(old.it)];
   const opened=new Set(hist.map(h=>h.k+h.id));
   const pools={
     v:()=>lib.videos.filter(x=>!skip.has(x.id)&&!opened.has('v'+x.id)).map(x=>[I.fit(keysOf(x),x.fs[0])+.2*fresh(x.at,90),x.id]),
-    a:()=>notesIn('all').filter(x=>pctOf(x.id)<3&&(x.w||0)>250).map(x=>[I.fit(keysOf(x),x.s),x.id]),
+    a:()=>{const st=modState();return ART.articles.filter(x=>x.m&&!skip.has(x.id)&&!st[x.m]&&!unmet(x).length).map(x=>[I.fit(keysOf(x),x.s),x.id])},
     b:()=>BLOG.posts.filter(x=>!READ['b:'+x.u]).map(x=>[I.fit(LH.topicsFor(x.t,['cs']).map(k=>canon(k.replace(':','/'))),'cs')+.3*fresh(x.d,200),x.u]),
     n:()=>NEWS.items.filter(x=>!READ['n:'+x.u]&&Date.now()-x.d<21*864e5).map(x=>{const s=nsrc(x.src).stream;return[I.fit(LH.SUBJ[s]?LH.topicsFor(x.t,[s]).map(k=>canon(k.replace(':','/'))):[],fieldOf(s))+.5*fresh(x.d,5),x.u]})};
   for(const [k] of PICKS){
@@ -881,7 +831,7 @@ function dailyPicks(I,skip,shuffle){
 }
 function pickCard([label,x]){
   const c=catRef(x),a=x.k==='a'&&artOf(x.id),v=x.k==='v'&&lib.videos.find(y=>y.id===x.id),b=x.k==='b'&&BLOG.posts.find(y=>y.u===x.id),m=x.k==='n'&&NEWS.items.find(y=>y.u===x.id);
-  const by=v?v.ch:a?`${whereIs(a).replace('Note, ','')} · ${mins(a)} min`:b?(BLOG.blogs.find(y=>y.id===b.b)||{}).name||'':m?`${nsrc(m.src).name||m.src} · ${nago(m.d)}`:'';
+  const by=v?v.ch:a?whereIs(a):b?(BLOG.blogs.find(y=>y.id===b.b)||{}).name||'':m?`${nsrc(m.src).name||m.src} · ${nago(m.d)}`:'';
   const what=m&&nsrc(m.src).kind==='paper'?'Paper':v&&isTalk(v)?'Talk':label;
   return opener(x,'pk',`<span class="ph">${x.k==='b'?LOOK.cat('blogs').i:c.i}${what}${x.k==='b'||x.k==='n'?'<i aria-hidden="true">↗</i>':''}</span><b>${esc(x.t)}</b><small>${esc(by)}</small>`,c.c);
 }
@@ -889,9 +839,9 @@ const picksHTML=(I,skip,sh)=>{const ps=dailyPicks(I,skip,sh);return ps.length<2?
 // The big card: what you were in the middle of, or the first module to open
 function hero(x,why){
   const c=catRef(x),a=x.k==='a'&&artOf(x.id),co=x.k==='c'&&lib.courses.find(y=>y.id===x.id),g=a&&a.m&&modGroups(a.s).find(p=>p.mods.includes(a));
-  const pc=a&&a.k!=='h'?pctOf(a.id):0,at=co&&started(co)?pos[co.id]+1:0;
-  const line=g?`${g.title}${g.done?` · ${g.done} of ${g.mods.length} done`:` · ${many(g.mods.length,'module')}`}`:co?`${co.ch}${at?` · lesson ${at}${co.n?' of '+co.n:''}`:''}`:a?`${whereIs(a)}${pc?` · ${pc}% read`:''}`:'';
-  const b=g?bar(g.done,g.mods.length):co?bar(at,co.n):bar(pc,100);
+  const at=co&&started(co)?pos[co.id]+1:0;
+  const line=g?`${g.title}${g.done?` · ${g.done} of ${g.mods.length} done`:` · ${many(g.mods.length,'module')}`}`:co?`${co.ch}${at?` · lesson ${at}${co.n?' of '+co.n:''}`:''}`:a?whereIs(a):'';
+  const b=g?bar(g.done,g.mods.length):co?bar(at,co.n):'';
   return opener(x,'hero',`<span class="bg" aria-hidden="true">${c.i}</span>${co&&co.th?`<span class="hth" style="background-image:url('${esc(co.th)}')"></span>`:''}<span class="hb"><small>${why}</small><b>${esc(x.t)}</b><span>${esc(line)}</span>${b}</span><span class="go">${why==='Start here'?'Start':'Continue'}</span>`,c.c);
 }
 const foldDay=x=>{const o={},m=(x||{}).m||{};for(const k in m)o[fieldOf(k)]=(o[fieldOf(k)]||0)+m[k];return o};   // minutes per field
@@ -936,19 +886,19 @@ function renderContinue(){
   head('Recently opened',{up:'#list',pick:items.length?'<button class="link" type="button" id="clear-hist2" style="margin-left:auto">Clear history</button>':''});
   const r={s:'all',a:null};
   $('v-list').innerHTML=items.length
-    ?(as.length?`${sec('notes','Reading',as.length)}<div class="ilist awrap">${as.slice(0,12).map(x=>arow(x,true)).join('')}</div>`:'')+
+    ?(as.length?`${sec('modules','Modules',as.length)}<div class="ilist awrap">${as.slice(0,12).map(x=>arow(x,true)).join('')}</div>`:'')+
      (cs.length?`${sec('courses','Courses in progress',cs.length)}<div class="grid">${cs.map(x=>card(x,true,r)).join('')}</div>`:'')+
      (vs.length?`${sec('videos','Recently watched',vs.length,' style="margin-top:38px"')}<div class="grid">${vs.map(x=>card(x,false,r)).join('')}</div>`:'')
-    :empty('Nothing started yet','Open a course, a lecture or a note and it will appear here, ready to pick up where you left off.');
+    :empty('Nothing started yet','Open a course, a lecture or a module and it will appear here, ready to pick up where you left off.');
 }
 
 // ---------- my learning: overview, to-do, favourites, continue ----------
-const FKIND={modules:'Modules',notes:'Notes',videos:'Videos',posts:'Posts & news'};
+const FKIND={modules:'Modules',videos:'Videos',posts:'Posts & news'};
 const TRK=['cs','physics','maths'];
 const artOf=id=>ART.articles.find(x=>x.id===id);
 // What gets stored with a favourite or a task, so it still has a name when the item has left the library.
 function snap(k,id){
-  if(k==='a'){const x=artOf(id);if(x)return{k,id,t:x.t,s:x.s,sub:whereIs(x),u:x.k==='h'?x.f:'#read/'+encodeURI(x.id)}}
+  if(k==='a'){const x=artOf(id);if(x)return{k,id,t:x.t,s:x.s,sub:whereIs(x),u:x.f}}
   if(k==='p'){const p=ART.problems.find(y=>y.id===id);if(p){const x=MODS()[p.m[0]];if(x)return{k,id,t:p.t,s:x.s,sub:`Open problem, ${whereIs(x).replace(/, \w+$/,'')}`,u:probHref(p,x)}}}
   if(k==='c'||k==='v'){const x=(k==='c'?lib.courses:lib.videos).find(y=>y.id===id);if(x)return{k,id,t:x.t,s:x.fs[0],sub:`${k==='c'?'Course':'Video'} · ${x.ch}`,u:'https://www.youtube.com/'+(k==='c'?'playlist?list=':'watch?v=')+encodeURIComponent(id)}}
   if(k==='b'){const p=BLOG.posts.find(y=>y.u===id),b=p&&BLOG.blogs.find(y=>y.id===p.b);if(p)return{k,id,t:p.t,s:'blogs',sub:'Blog post'+(b?' · '+b.name:''),u:p.u}}
@@ -957,8 +907,8 @@ function snap(k,id){
   const t=ME.todos().find(y=>same(y.r));return t?Object.assign({},t.r,{t:t.t}):null;
 }
 const savedVideo=id=>{const f=snap('v',id);return f&&{id,t:f.t,ch:(f.sub||'').replace(/^Video · /,''),s:[SUBJ[f.s]?f.s:'cs'],fs:[SUBJ[f.s]?f.s:'cs'],tg:[],at:0}};
-const safeUrl=u=>/^(https?:\/\/|#read\/|#learn|notes\/)/.test(u||'')?u:'#me';
-// Wraps `inner` in whatever opens this item: a link for notes, modules and posts; the player for videos and courses.
+const safeUrl=u=>/^(https?:\/\/|#learn|notes\/)/.test(u||'')?u:'#me';
+// Wraps `inner` in whatever opens this item: a link for modules and posts; the player for videos and courses.
 function opener(x,cls,inner,c){
   const st=`style="--c:${c||catRef(x).c}"`;
   if(x.k==='v'||(x.k==='c'&&lib.courses.some(c=>c.id===x.id)))return`<button type="button" class="${cls}" ${st} data-${x.k}="${esc(x.id)}">${inner}</button>`;
@@ -975,11 +925,11 @@ function anyRow(x){
 // ---------- what counts as finished ----------
 const modState=()=>lessonState().mods||{};
 function finishedAt(r,mods){
-  if(r.k==='a'){const x=artOf(r.id);if(x&&x.k==='h'){const m=x.m&&mods[x.m];return m&&m.mastered?m.masteredAt||0:0}const p=READ[r.id];return p?p.done||0:0}
+  if(r.k==='a'){const x=artOf(r.id);const m=x&&x.m&&mods[x.m];return m&&m.mastered?m.masteredAt||0:0}
   if(r.k==='c'){const c=lib.courses.find(y=>y.id===r.id),h=hist.find(y=>y.k==='c'&&y.id===r.id);return c&&c.n&&(done[c.id]||[]).length>=c.n&&h?h.at:0}
   return 0;
 }
-// A task linked to a module, note or course ticks itself off when you finish that item after planning it.
+// A task linked to a module or course ticks itself off when you finish that item after planning it.
 function tidyTodos(){
   const l=ME.todos();if(!l.some(t=>!t.done&&t.r))return;const mods=modState();let ch=false;
   for(const t of l)if(!t.done&&t.r){const f=finishedAt(t.r,mods);if(f>Math.max(t.at,t.back||0)){t.done=f;t.auto=true;t.up=Date.now();ch=true}}
@@ -1000,7 +950,7 @@ function tdList(){
   let h=ME.GROUPS.map(([k,name])=>{const xs=open.filter(t=>ME.groupOf(t,today)===k);return xs.length?`<h3 class="sec">${name}<span>${n(xs.length)}</span></h3><div class="ilist">${xs.map(t=>tdRow(t,today)).join('')}</div>`:''}).join('');
   if(!open.length){
     const nx=nextModules().slice(0,3);
-    h=`<div class="empty" style="padding:${nx.length?'26px 10px 18px':'44px 10px'}"><b>${fin.length?'All done':'Nothing planned yet'}</b>Type a task above, or start typing the name of a module, note or course to link it. A linked task ticks itself off when you finish the item.</div>`+
+    h=`<div class="empty" style="padding:${nx.length?'26px 10px 18px':'44px 10px'}"><b>${fin.length?'All done':'Nothing planned yet'}</b>Type a task above, or start typing the name of a module or course to link it. A linked task ticks itself off when you finish the item.</div>`+
       (nx.length?`<h3 class="sec">Suggested next</h3><div class="ilist">${nx.map(x=>`<div class="rw">${opener(snap('a',x.id),'row',`${tile(catOf(x))}<span class="rt">${esc(x.t)}<small>${esc(whereIs(x))}</small></span>`)}${ME.plan({k:'a',id:x.id,t:x.t})}</div>`).join('')}</div>`:'');
   }
   if(fin.length)h+=`<details class="grp" data-g="todo/done"${openG.has('todo/done')?' open':''}><summary>Done<span>${n(fin.length)}</span></summary><div class="ilist" style="margin-bottom:8px">${fin.slice(0,60).map(t=>tdRow(t,today)).join('')}</div><button type="button" class="link" data-clear-done>Clear done tasks</button></details>`;
@@ -1017,18 +967,17 @@ function renderTodo(){
   }
   paintWhen();$('td-list').innerHTML=tdList();
   const fs=ME.favs(),rs=hist.map(h=>snap(h.k,h.id)).filter(Boolean);
-  $('td-more').innerHTML=`<h3 class="sec gap">Favourites${fs.length>3?see('#me/favourites',`All ${n(fs.length)}`):''}</h3>${fs.length?`<div class="ilist">${fs.slice(0,3).map(anyRow).join('')}</div>`:'<p class="lead">Tap the star on a module, note, lecture or post to keep it here.</p>'}`+
+  $('td-more').innerHTML=`<h3 class="sec gap">Favourites${fs.length>3?see('#me/favourites',`All ${n(fs.length)}`):''}</h3>${fs.length?`<div class="ilist">${fs.slice(0,3).map(anyRow).join('')}</div>`:'<p class="lead">Tap the star on a module, lecture or post to keep it here.</p>'}`+
     (rs.length?`<h3 class="sec">Recently opened${see('#me/continue')}</h3><div class="ilist">${rs.slice(0,3).map(anyRow).join('')}</div>`:'');
 }
 const whenDate=()=>(ME.quickDates(ME.ymd()).find(x=>x[0]===tdWhen)||['',''])[1];
 function added(){$('td-in').value='';$('td-sug').hidden=true;$('td-in').focus()}
 function addTyped(){const v=$('td-in').value.trim();if(!v)return;ME.addTodo(v,whenDate());added()}
-// words typed anywhere in the title or area; titles that start with the text come first, then modules, notes, courses
+// words typed anywhere in the title or area; titles that start with the text come first, then modules, courses
 function suggest(q){
   const ws=q.toLowerCase().split(/\s+/).filter(Boolean),out=[];
   const test=(t,more,k,id,rank)=>{const a=t.toLowerCase(),b=a+' '+more.toLowerCase();if(ws.every(w=>b.includes(w)))out.push([(a.startsWith(ws.join(' '))?0:ws.every(w=>a.includes(w))?2:4)+rank,k,id])};
-  for(const x of ART.articles)if(x.k!=='h'||x.m)test(x.t,whereIs(x)+' '+(SHORT[x.s]||''),'a',x.id,x.m?0:.5);
-  for(const p of ART.problems)test(p.t,'open problem','p',p.id,.6);
+  for(const x of ART.articles)if(x.m)test(x.t,whereIs(x)+' '+(SHORT[x.s]||''),'a',x.id,0);
   for(const c of lib.courses)test(c.t,c.ch,'c',c.id,.7);
   return out.sort((a,b)=>a[0]-b[0]).slice(0,5).map(([,k,id])=>snap(k,id));
 }
@@ -1053,7 +1002,7 @@ function todayStrip(){
 }
 
 // ---------- favourites ----------
-const favKind=f=>f.k==='p'?'modules':f.k==='a'?(artOf(f.id)||{}).k==='h'||/^(notes\/|#learn)/.test(f.u||'')?'modules':'notes':f.k==='c'||f.k==='v'?'videos':'posts';
+const favKind=f=>f.k==='p'?'modules':f.k==='a'?'modules':f.k==='c'||f.k==='v'?'videos':'posts';
 // courses first, then single videos; a course that has left the library stays as a plain row
 function favVideos(xs,R){
   const C=f=>lib.courses.find(c=>c.id===f.id),gone=xs.filter(f=>f.k==='c'&&!C(f)),cs=xs.filter(f=>f.k==='c'&&C(f)),vs=xs.filter(f=>f.k==='v');
@@ -1063,7 +1012,7 @@ function favVideos(xs,R){
 function renderFavs(r){
   const all=ME.favs(),by=Object.keys(FKIND).map(k=>[k,all.filter(f=>favKind(f)===k)]).filter(x=>x[1].length),one=r.a&&by.some(x=>x[0]===r.a)?r.a:null;
   head('Favourites',{up:'#list',sum:all.length?`${n(all.length)} saved`:'',pick:by.length>1?picker('Show',[['#me/favourites','Everything',all.length],...by.map(([k,xs])=>['#me/favourites/'+k,FKIND[k],xs.length,LOOK.cat(k==='posts'?'blogs':k)])],'#me/favourites'+(one?'/'+one:'')):''});
-  if(!all.length){$('v-list').innerHTML=empty('No favourites yet','Tap the star on any module, note, course, video or post and it’s kept here, even after it has left the news or the video list.');return}
+  if(!all.length){$('v-list').innerHTML=empty('No favourites yet','Tap the star on any module, course, video or post and it’s kept here, even after it has left the news or the video list.');return}
   const R={s:'all',a:null};
   $('v-list').innerHTML=by.filter(x=>!one||x[0]===one).map(([k,xs])=>sec(k==='posts'?'blogs':k,FKIND[k],xs.length)+
     (k==='videos'?favVideos(xs,R)
@@ -1093,26 +1042,26 @@ function chart(){
   const ds=Array.from({length:14},(_,i)=>ME.plus(today,i-13)),tot=d=>Object.values((D[d]||{}).m||{}).reduce((a,b)=>a+b,0),max=Math.max(30,...ds.map(tot));
   const wd=(new Date().getDay()+6)%7,wk=Array.from({length:wd+1},(_,i)=>ME.plus(today,-i)),lw=Array.from({length:7},(_,i)=>ME.plus(today,-wd-1-i)),sum=xs=>xs.reduce((a,d)=>a+tot(d),0);
   const m=sum(wk),dn=wk.filter(d=>tot(d)>=1||act.has(d)).length,qs=wk.reduce((a,d)=>a+((D[d]||{}).q||0),0),used=TRK.concat('space','growth').filter(s=>ds.some(d=>((D[d]||{}).m||{})[s]>0)),any=Object.keys(D).some(d=>tot(d)>0);
-  if(!any&&!act.size)return`<div class="mebox"><div class="big">Nothing yet</div><p>Open a note, module or video and your study time shows up here, day by day.</p></div>`;
+  if(!any&&!act.size)return`<div class="mebox"><div class="big">Nothing yet</div><p>Open a module or a video and your study time shows up here, day by day.</p></div>`;
   const dn2=x=>x?`${x} day${x===1?'':'s'}`:'Nothing yet';
   return`<div class="mebox"><div class="big">${any?fmtMin(m):dn2(dn)}</div><p>this week${any?`${dn?`, on ${dn2(dn)}`:''}`:dn?' with something opened':''}${qs?` · ${n(qs)} question${qs===1?'':'s'} answered`:''}${any&&sum(lw)>=1?` · last week ${fmtMin(sum(lw))}`:''}</p>
     <div class="chart" role="img" aria-label="Study time over the last 14 days: ${ds.map(d=>`${d} ${fmtMin(tot(d))}`).join(', ')}">${ds.map(d=>{const M=(D[d]||{}).m||{},t=tot(d),w=new Date(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8)).toLocaleDateString(undefined,{weekday:'narrow'});
       return`<div title="${d}: ${fmtMin(t)}"><div class="bar">${used.filter(s=>M[s]>0).map(s=>`<i style="--c:var(--${s});height:${(100*M[s]/max).toFixed(1)}%"></i>`).join('')}${t<1&&act.has(d)?'<u></u>':''}</div><span class="${d===today?'now':''}">${w}</span></div>`}).join('')}</div>
     <div class="legend">${used.map(s=>`<span><i style="--c:var(--${s})"></i>${esc(SHORT[s]||s)}</span>`).join('')}${ds.some(d=>tot(d)<1&&act.has(d))?'<span><i style="--c:var(--dim);border-radius:50%;width:5px;height:5px"></i>opened something</span>':''}</div>
-    ${any?'':'<p style="margin-top:10px">Study time is counted from now on, while a note, module or video is open.</p>'}</div>`;
+    ${any?'':'<p style="margin-top:10px">Study time is counted from now on, while a module or a video is open.</p>'}</div>`;
 }
 function renderOverview(){
-  const mods=modState(),T=ART.articles.filter(x=>x.m),N=ART.articles.filter(x=>x.k!=='h'),today=ME.ymd();
-  const md=T.filter(x=>(mods[x.m]||{}).mastered),nr=N.filter(x=>isRead(x.id)),qs=Object.values(mods).reduce((a,m)=>a+Object.keys(m.got||{}).filter(k=>k.startsWith('prob:')).length,0),ls=Object.values(done).reduce((a,x)=>a+x.length,0);
+  const mods=modState(),T=ART.articles.filter(x=>x.m),today=ME.ymd();
+  const md=T.filter(x=>(mods[x.m]||{}).mastered),qs=Object.values(mods).reduce((a,m)=>a+Object.keys(m.got||{}).filter(k=>k.startsWith('prob:')).length,0),ls=Object.values(done).reduce((a,x)=>a+x.length,0);
   head('Progress',{up:'#home'});
   if(!artLoaded&&!ART.at){$('v-list').innerHTML=skeleton();return}
   const ps=pathsNow();
-  const fin=[...md.map(x=>[mods[x.m].masteredAt||0,x]),...nr.map(x=>[(READ[x.id]||{}).done||(READ[x.id]||{}).at||0,x])].filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,5);
-  const left=`${chart()}<h3 class="sec">In total</h3><div class="mebox"><div class="stats">${[[md.length,'modules completed','modules'],[qs,'questions answered'],[nr.length,'notes read','notes'],[ls,'course lessons opened','courses']].map(([a,b,k])=>`<div><b${k?` style="color:${LOOK.cat(k).c}"`:''}>${n(a)}</b><span>${b}</span></div>`).join('')}</div></div>`+
+  const fin=md.map(x=>[mods[x.m].masteredAt||0,x]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,5);
+  const left=`${chart()}<h3 class="sec">In total</h3><div class="mebox"><div class="stats">${[[md.length,'modules completed','modules'],[qs,'questions answered'],[ls,'course lessons opened','courses']].map(([a,b,k])=>`<div><b${k?` style="color:${LOOK.cat(k).c}"`:''}>${n(a)}</b><span>${b}</span></div>`).join('')}</div></div>`+
     (fin.length?`<h3 class="sec">Finished recently</h3><div class="ilist">${fin.map(([at,x])=>`<div class="rw">${opener(snap('a',x.id),'row',`${tile(catOf(x))}<span class="rt">${esc(x.t)}<small>${esc(whereIs(x))}</small></span><span class="rm">${ago(at)}</span>`)}</div>`).join('')}</div>`:'');
   const right=`<h3 class="sec">Learning paths${see('#learn')}</h3><div class="ilist">${ps.length?ps.slice(0,6).map(({p,next})=>pathRow(p,next?'Next: '+next.t:'All modules completed')).join(''):'<a class="row" href="#learn"><span class="rt" style="color:var(--mute)">No path started yet. Choose one from the modules.</span><span class="chev"></span></a>'}</div>`+
-    `<h3 class="sec">Subjects</h3><div class="ilist">${TRK.map(s=>{const a=T.filter(x=>x.s===s),d=a.filter(x=>(mods[x.m]||{}).mastered).length,g=a.filter(x=>inProgress(mods[x.m])).length,ns=N.filter(x=>x.s===s),r=ns.filter(x=>isRead(x.id)).length;
-      return a.length?`<a class="trow" style="--c:var(--${s})" href="#learn/${s}">${tile(LOOK.cat(s))}<b>${esc(ATR[s])}</b><span class="r">${d} of ${a.length} modules</span><small>${[g?`${g} in progress`:'',ns.length>3?`${r} of ${n(ns.length)} notes read`:''].filter(Boolean).join(', ')||'Not started'}</small>${bar(d,a.length)}</a>`:''}).join('')}</div>`;
+    `<h3 class="sec">Subjects</h3><div class="ilist">${TRK.map(s=>{const a=T.filter(x=>x.s===s),d=a.filter(x=>(mods[x.m]||{}).mastered).length,g=a.filter(x=>inProgress(mods[x.m])).length;
+      return a.length?`<a class="trow" style="--c:var(--${s})" href="#learn/${s}">${tile(LOOK.cat(s))}<b>${esc(ATR[s])}</b><span class="r">${d} of ${a.length} modules</span><small>${g?`${g} in progress`:d?'':'Not started'}</small>${bar(d,a.length)}</a>`:''}).join('')}</div>`;
   $('v-list').innerHTML=`<div class="awrap mecols"><div>${left}</div><div>${right}</div></div>`;
 }
 function renderMe(r){
@@ -1127,28 +1076,21 @@ function renderSettings(){
   const o=LOOK.get(),seg=(id,k,xs)=>{$(id).innerHTML=xs.map(([v,l])=>`<button type="button" data-look="${k}" data-val="${v}" aria-pressed="${String(o[k])===String(v)}">${l}</button>`).join('')};
   seg('s-tone','tone',[['grey','Charcoal'],['warm','Warm'],['night','Warm at night']]);seg('s-size','size',[[0,'Default'],[1,'Large'],[2,'Larger']]);
   $('s-when').textContent=lib.at?`Last built ${ago(lib.at)}.`:'Not loaded yet.';
-  $('s-stats').innerHTML=[[lib.videos.length,'videos'],[lib.courses.length,'courses'],[ART.articles.length,'notes'],[lib.channels.length,'channels']].map(([a,b])=>`<div><b>${n(a)}</b><span>${b}</span></div>`).join('');
+  $('s-stats').innerHTML=[[lib.videos.length,'videos'],[lib.courses.length,'courses'],[ART.articles.length,'modules'],[lib.channels.length,'channels']].map(([a,b])=>`<div><b>${n(a)}</b><span>${b}</span></div>`).join('');
   const per=TRACKS.map(s=>[s,lib.videos.filter(x=>x.fs.includes(s)).length+lib.courses.filter(x=>x.fs.includes(s)).length]);
   const max=Math.max(1,...per.map(p=>p[1]));
   $('s-bars').innerHTML=per.map(([s,c])=>`<div style="--c:var(--${s})"><a href="#browse/${s}">${esc(SHORT[s])}</a><span><i style="width:${Math.round(100*c/max)}%"></i></span><b>${n(c)}</b></div>`).join('');
 }
 
-// ---------- articles (your published knowledge-vault notes) ----------
-const mins=x=>Math.max(1,Math.round((x.w||0)/220));
-const pctOf=id=>{const p=READ[id];return p?p.done?100:Math.min(100,Math.round(p.y*100)):0};
-const isRead=id=>pctOf(id)>=97;
+// ---------- modules, as rows ----------
 const lessonState=()=>{try{return JSON.parse(localStorage.getItem('lh.lessons'))||{}}catch{return{}}};
 const aStar=x=>ME.star({k:'a',id:x.id,t:x.t});
 function arow(x,where,num){
-  const c=catOf(x),st=x.k==='h'?(lessonState().mods||{})[x.m]||{}:null,ring=st?Math.min(100,(st.quiz||0)*10):0;
-  if(st){   // interactive lesson: opens its own page. In a path its tile holds the number, a ring while in progress, a tick when completed
-    const t=num?st.mastered?tile(c,' full','✓'):st.xp?tile(c,' go',num,`;--p:${Math.max(6,ring)}`):tile(c,'',num):tile(c);
-    const mark=num?'':st.mastered?'<span class="ok" aria-label="completed">✓</span>':st.xp?`<span class="pg" style="--p:${ring}" aria-label="in progress"></span>`:'';
-    return `<div class="rw"><a class="row" style="--c:${c.c}" href="${esc(x.f)}" data-art="${esc(x.id)}">${t}<span class="rt">${esc(x.t)}${num&&st.mastered?'<span class="vh"> (completed)</span>':''}${where?`<small>${esc(whereIs(x))}</small>`:''}</span>${mark}</a>${aStar(x)}</div>`;
-  }
-  const p=pctOf(x.id);
-  const mark=p>=97?'<span class="ok" aria-label="read">✓</span>':p>2?`<span class="pg" style="--p:${p}" aria-label="${p}% read"></span>`:'';
-  return `<div class="rw"><a class="row" style="--c:${c.c}" href="#read/${encodeURI(x.id)}">${where?tile(c):''}<span class="rt">${esc(x.t)}${where===true?`<small>${esc(whereIs(x))}</small>`:''}</span>${mark||`<span class="rm">${mins(x)} min</span>`}</a>${aStar(x)}</div>`;
+  const c=catOf(x),st=(lessonState().mods||{})[x.m]||{},ring=Math.min(100,(st.quiz||0)*10);
+  // in a path its tile holds the number, a ring while in progress, a tick when completed
+  const t=num?st.mastered?tile(c,' full','✓'):st.xp?tile(c,' go',num,`;--p:${Math.max(6,ring)}`):tile(c,'',num):tile(c);
+  const mark=num?'':st.mastered?'<span class="ok" aria-label="completed">✓</span>':st.xp?`<span class="pg" style="--p:${ring}" aria-label="in progress"></span>`:'';
+  return `<div class="rw"><a class="row" style="--c:${c.c}" href="${esc(x.f)}" data-art="${esc(x.id)}">${t}<span class="rt">${esc(x.t)}${num&&st.mastered?'<span class="vh"> (completed)</span>':''}${where?`<small>${esc(whereIs(x))}</small>`:''}</span>${mark}</a>${aStar(x)}</div>`;
 }
 function folderRow(href,s,title,sub,count,c){
   return `<a class="row" style="--c:${c.c}" href="${href}">${tile(c)}<span class="rt">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</span>${count===''?'':`<span class="rm">${n(count)}</span>`}<span class="chev"></span></a>`;
@@ -1226,17 +1168,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-post]');i
 function modGroups(s){
   const st=modState();
   return paths(s).map(p=>{const mods=p.m.map(id=>MODS()[id]).filter(Boolean);
-    return{s:p.s,g:p.g,title:p.t,code:p.code||'',mods,notes:(p.x||[]).map(artOf).filter(Boolean),done:mods.filter(y=>(st[y.m]||{}).mastered).length}}).filter(p=>p.mods.length||p.notes.length);
+    return{s:p.s,g:p.g,title:p.t,code:p.code||'',mods,done:mods.filter(y=>(st[y.m]||{}).mastered).length}}).filter(p=>p.mods.length);
 }
-let MI=null;const MODS=()=>{if(!MI||MI.at!==ART){MI={at:ART,by:{},path:{},note:{},list:new Map()};for(const x of ART.articles)if(x.m)MI.by[x.m]=x;
-  for(const p of ART.paths){const all=[];p.m.forEach((id,i)=>{MI.path[id]=[p,i+1];for(const k of(MI.by[id]||{}).nt||[]){all.push(k);MI.note[k]=MI.note[k]||[p,i+1,id]}});for(const k of p.x||[]){all.push(k);MI.note[k]=MI.note[k]||[p]}MI.list.set(p,[...new Set(all)])}}return MI.by};
-const homeOf=x=>{MODS();return MI.note[x.id]||null};                      // a note's [path, number of its module, the module's id]
+let MI=null;const MODS=()=>{if(!MI||MI.at!==ART){MI={at:ART,by:{},path:{}};for(const x of ART.articles)if(x.m)MI.by[x.m]=x;
+  for(const p of ART.paths)p.m.forEach((id,i)=>{MI.path[id]=[p,i+1]})}return MI.by};
 const placeOf=x=>{MODS();return MI.path[x.m]||null};                      // [path, number in it]
-// "Databases 17, Advanced" for a module, "Note, Databases" for a note
-function whereIs(x){
-  if(x.k==='h'){const p=placeOf(x);return p?`${p[0].t} ${p[1]}${x.lv?', '+x.lv:''}`:x.al}
-  const h=homeOf(x);return`Note, ${h?h[0].t+(h[1]?' '+h[1]:''):ATR[x.s]}`;
-}
+// "Databases 17, Advanced"
+const whereIs=x=>{const p=placeOf(x);return p?`${p[0].t} ${p[1]}${x.lv?', '+x.lv:''}`:x.al};
 // what to finish first, if you haven't: "needs modules 6 and 9", "needs Computer Foundations 5", "needs module 2 and 4 maths modules"
 const unmet=x=>{const st=modState();return(x.pre||[]).filter(id=>!(st[id]||{}).mastered&&MODS()[id])};
 const spot=([p,i])=>p.t+(/ I+$/.test(p.t)?', ':' ')+i;
@@ -1250,31 +1188,17 @@ const and=xs=>xs.length<2?xs.join(''):xs.slice(0,-1).join(', ')+' and '+xs[xs.le
 const bar=(d,t)=>d&&t?`<span class="tb"><i style="width:${(100*d/t).toFixed(1)}%"></i></span>`:'';
 const pathCat=p=>LOOK.cat(p.s+'/'+p.g);
 const pathRow=(p,line)=>`<a class="trow" style="--c:${pathCat(p).c}" href="#learn/${p.s}/${p.g}">${tile(pathCat(p))}<b>${esc(p.title)}</b><span class="r">${p.done?`${p.done} of ${p.mods.length} done`:many(p.mods.length,'module')}</span>${line?`<small>${esc(line)}</small>`:''}${bar(p.done,p.mods.length)}</a>`;
-// ---------- open problems: in the modules that teach their background, and all together on #problems ----------
+// ---------- open research problems are part of the modules that teach their background; a small diamond marks those ----------
 const probsOf=x=>ART.problems.filter(p=>p.m.includes(x.m));
-const flag=ps=>ps.length?`<small class="op">${dm(ps.some(p=>p.n))}${many(ps.length,'open problem')}</small>`:'';
+const opens=x=>{const ps=probsOf(x);return ps.length?`&nbsp;<span class="opn" role="img" aria-label="includes open research problems" title="Includes open research problems">${dm(ps.some(p=>p.n))}</span>`:''};
 const probHref=(p,x)=>`${x.f}#open-${p.id.replace('.','-')}`;
-function probRow(p){
-  const x=MODS()[p.m[0]],o=p.m.slice(1).map(id=>MI.path[id][1]);
-  return`<div class="rw"><a class="row prb" href="${esc(probHref(p,x))}" data-art="${esc(x.id)}">${dm(p.n)}<span class="rt">${esc(p.t)}<small>${esc(placeOf(x)[0].t)} ${and([placeOf(x)[1],...o])}${p.n?'':'<span class="vh">, our reading</span>'}</small></span></a>${ME.star({k:'p',id:p.id,t:p.t})}</div>`;
-}
-const LEGEND=ps=>`<p class="leg"><span>${dm(true)}Named as open in a paper (${ps.filter(p=>p.n).length})</span><span>${dm()}Our reading of the literature (${ps.filter(p=>!p.n).length})</span></p>`;
-function renderProblems(){
-  const ps=ART.problems,gs=ART.paths.map(q=>[q,ps.filter(p=>p.p===q.g)]).filter(g=>g[1].length),notes=ART.articles.filter(x=>x.k!=='h'&&/(^|\/)open-problems$/.test(x.id));
-  head('Open problems',{up:'#learn',cat:OPENC,sub:`${ps.length} in ${many(gs.length,'path')}`});
-  if(!artLoaded&&!ART.at){$('v-list').innerHTML=skeleton();return}
-  $('v-list').innerHTML=`<div class="awrap">${LEGEND(ps)}${gs.map(([q,xs])=>`<h3 class="sec">${esc(q.t)}<span>${xs.length}</span></h3>${groupBy(xs,p=>p.g).map(([g,ys])=>`<h4 class="stg" style="--c:var(--mute)">${esc(g)}</h4><div class="ilist">${ys.map(probRow).join('')}</div>`).join('')}`).join('')}
-    ${notes.length?`<h3 class="sec">How to choose one, and where results go</h3><div class="ilist">${notes.map(x=>arow(x,'t')).join('')}</div>`:''}</div>`;
-}
-
 // One module in a list: the title opens the module, the arrow shows its sections, with what you've opened ticked
 const openM=new Set(NAV.om||[]);          // modules whose sections are showing, kept for this visit
-const secList=x=>{const seen=((lessonState().mods||{})[x.m]||{}).seen||{};const pre=unmet(x),nt=(x.nt||[]).map(artOf).filter(Boolean);return`<div class="unf">${pre.length?`<p class="pre">Best after ${and(pre.map(id=>{const y=MODS()[id];return`<a href="${esc(y.f)}" data-art="${esc(y.id)}">${esc(y.t)}</a>`}))}</p>`:''}<ol class="secs" id="secs-${esc(x.m)}">${(x.sc||[]).map(([id,t,o],i)=>`<li${seen[id]?' class="ok"':''}><a href="${esc(x.f)}#${esc(id)}" data-art="${esc(x.id)}"><i>${i+1}</i>${esc(t)}${o?dm(probsOf(x).some(p=>p.n)):''}</a></li>`).join('')}</ol>${nt.length?`<div class="nts"><h4>Notes</h4>${nt.map(noteRow).join('')}</div>`:''}</div>`};
-const noteRow=x=>{const p=pctOf(x.id);return`<a class="nt1" href="#read/${encodeURI(x.id)}">${LOOK.svg('notes')}<span>${esc(x.t)}</span>${p>=97?'<small class="ok" aria-label="read">✓</small>':`<small>${p>2?p+'%':mins(x)+' min'}</small>`}</a>`};
+const secList=x=>{const seen=((lessonState().mods||{})[x.m]||{}).seen||{};const pre=unmet(x);return`<div class="unf">${pre.length?`<p class="pre">Best after ${and(pre.map(id=>{const y=MODS()[id];return`<a href="${esc(y.f)}" data-art="${esc(y.id)}">${esc(y.t)}</a>`}))}</p>`:''}<ol class="secs" id="secs-${esc(x.m)}">${(x.sc||[]).map(([id,t,o],i)=>`<li${seen[id]?' class="ok"':''}><a href="${esc(x.f)}#${esc(id)}" data-art="${esc(x.id)}"><i>${i+1}</i>${esc(t)}${o?dm(probsOf(x).some(p=>p.n)):''}</a></li>`).join('')}</ol></div>`};
 function modRow(x,num,c=catOf(x)){
   const st=(lessonState().mods||{})[x.m]||{},sc=x.sc||[],d=sc.filter(s=>(st.seen||{})[s[0]]).length,going=!st.mastered&&(d>0||st.xp>0),on=openM.has(x.m);
   const t=st.mastered?tile(c,' full','✓'):going?tile(c,' go',num,`;--p:${Math.max(6,sc.length?Math.round(100*d/sc.length):(st.quiz||0)*10)}`):tile(c,'',num);
-  return`<div class="mr" style="--c:${c.c}"><div class="rw"><a class="row" href="${esc(x.f)}" data-art="${esc(x.id)}">${t}<span class="rt">${esc(x.t)}${st.mastered?'<span class="vh"> (completed)</span>':''}${going&&d?`<small class="on">${d} of ${sc.length} sections opened</small>`:!st.mastered&&needs(x)?`<small>${esc(needs(x))}</small>`:''}${flag(probsOf(x))}</span></a>${aStar(x)}${sc.length?`<button type="button" class="tg" data-secs="${esc(x.id)}" aria-expanded="${on}" aria-label="Sections${(x.nt||[]).length?' and notes':''} of ${esc(x.t)}"><span class="chev"></span></button>`:''}</div>${on?secList(x):''}</div>`;
+  return`<div class="mr" style="--c:${c.c}"><div class="rw"><a class="row" href="${esc(x.f)}" data-art="${esc(x.id)}">${t}<span class="rt">${esc(x.t)}${opens(x)}${st.mastered?'<span class="vh"> (completed)</span>':''}${going&&d?`<small class="on">${d} of ${sc.length} sections opened</small>`:!st.mastered&&needs(x)?`<small>${esc(needs(x))}</small>`:''}</span></a>${aStar(x)}${sc.length?`<button type="button" class="tg" data-secs="${esc(x.id)}" aria-expanded="${on}" aria-label="Sections of ${esc(x.t)}"><span class="chev"></span></button>`:''}</div>${on?secList(x):''}</div>`;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-secs]');if(!b)return;const x=artOf(b.dataset.secs);if(!x)return;
@@ -1283,8 +1207,7 @@ document.addEventListener('click',e=>{
 });
 // How deep the modules go, in the paths that are split into levels
 const LEVELS=[['core','Core','teal'],['deep','Deep','amber'],['advanced','Advanced','violet']];
-const openF=k=>{const o=ui.lf||{};return k in o?o[k]:k==='cs'};          // fields shown open on the Learn page
-const learnRow=p=>`<a class="row" style="--c:${pathCat(p).c}" href="#learn/${p.s}/${p.g}">${tile(pathCat(p))}<span class="rt">${esc(p.title)}${p.s==='cs'?flag(ART.problems.filter(q=>q.p===p.g)):''}</span><span class="rm">${p.done?`${p.done} of ${p.mods.length}`:p.mods.length||many(p.notes.length,'note')}</span></a>`;
+const learnRow=p=>`<a class="row" style="--c:${pathCat(p).c}" href="#learn/${p.s}/${p.g}">${tile(pathCat(p))}<span class="rt">${esc(p.title)}</span><span class="rm">${p.done?`${p.done} of ${p.mods.length}`:p.mods.length}</span></a>`;
 function fieldRows(s){
   const gs=modGroups(s);if(gs.length)return gs.map(learnRow).join('');
   return TOPICS[s].map(([k,l])=>{const c=lib.courses.filter(x=>x.tg.includes(s+':'+k)).length,v=lib.videos.filter(x=>x.tg.includes(s+':'+k)).length,o=LOOK.cat(s+'/'+k);   // no modules yet: its lectures by topic
@@ -1300,11 +1223,10 @@ function renderLearn(r){
     head(ATR[r.s],{up:'#learn',cat:LOOK.cat(r.s),sub:m?`${many(gs.length,'path')}, ${many(m,'module')}`:'Lectures only'});
     $('v-list').innerHTML=`<div class="awrap"><div class="ilist">${fieldRows(r.s)}</div>${c||k?`<h3 class="sec">Watch and read</h3><div class="ilist">${c?folderRow(href(vidIn(r.s),r.s),r.s,'Lectures and courses','',c,LOOK.cat('videos')):''}${k?folderRow('#news/'+r.s,r.s,'News and papers','',k,LOOK.cat('news')):''}</div>`:''}</div>`;return}
   head('Learn');
-  $('v-list').innerHTML=`<div class="awrap">${TRACKS.map(s=>{const gs=modGroups(s),m=gs.reduce((a,p)=>a+p.mods.length,0),on=openF(s);
-    return`<section class="fld"><h2><button type="button" data-field="${s}" aria-expanded="${on}"><span class="fn">${esc(SUBJ[s])} <small>${m?`${many(gs.length,'path')}, ${many(m,'module')}`:`${many(TOPICS[s].length,'topic')}, lectures only`}</small></span><span class="chev"></span></button></h2>${on?`<div class="ilist">${fieldRows(s)}</div>`:''}</section>`}).join('')}${ART.problems.length?`<a class="row allp" href="#problems">${dm(true)}<span class="rt">Open problems</span><span class="rm">${ART.problems.length}</span><span class="chev"></span></a>`:''}</div>`;
+  $('v-list').innerHTML=`<nav class="four" aria-label="Subjects">${TRACKS.map(s=>{const c=LOOK.cat(s),k=modGroups(s).length;
+    return`<a class="sub4" style="--c:${c.c}" href="#learn/${s}">${tile(c)}<b>${esc(ATR[s])}</b><small>${k?many(k,'path'):many(TOPICS[s].length,'lecture topic')}</small></a>`}).join('')}</nav>`;
 }
 document.addEventListener('click',e=>{
-  const f=e.target.closest('[data-field]');if(f){const s=f.dataset.field;ui.lf=Object.assign({},ui.lf,{[s]:!openF(s)});saveUI();render();document.querySelector(`[data-field="${s}"]`).focus({preventScroll:true});return}
   const l=e.target.closest('[data-lv]');if(l){lvl[l.dataset.path]=l.dataset.lv;render();document.querySelector(`[data-lv="${l.dataset.lv}"]`).focus({preventScroll:true})}
 });
 // the lectures on a path's subject: the video topic that shares its colour and icon
@@ -1316,99 +1238,14 @@ function lectures(p){
 const lvl=NAV.lv=NAV.lv||{};              // path -> the level you're looking at, kept for this visit
 function renderPath(p){
   const st=modState(),nx=p.mods.find(x=>inProgress(st[x.m]))||p.mods.find(x=>!(st[x.m]||{}).mastered),nn=nx&&p.mods.indexOf(nx)+1,any=p.mods.some(x=>(st[x.m]||{}).mastered||inProgress(st[x.m]));
-  head(p.title,{up:'#learn',cat:pathCat(p),sub:`${ATR[p.s]}${p.code?' · '+p.code:''}, ${p.done?`${p.done} of ${p.mods.length} done`:p.mods.length?many(p.mods.length,'module'):many(p.notes.length,'note')}`});
+  head(p.title,{up:'#learn/'+p.s,cat:pathCat(p),sub:`${ATR[p.s]}${p.code?' · '+p.code:''}, ${p.done?`${p.done} of ${p.mods.length} done`:many(p.mods.length,'module')}`});
   const cont=nx?`<a class="nextup" style="--c:${pathCat(p).c}" href="${esc(nx.f)}" data-art="${esc(nx.id)}">${tile(pathCat(p),'',nn)}<span><small>${any?'Continue':'Start here'}</small>${esc(nx.t)}</span><span class="chev"></span></a>`:'';
-  const has=LEVELS.filter(l=>p.mods.some(x=>x.lv===l[1])),ps=ART.problems.filter(q=>q.p===p.g),cur=has.some(l=>l[0]===lvl[p.g])||(lvl[p.g]==='open'&&ps.length)?lvl[p.g]:'all';
+  const has=LEVELS.filter(l=>p.mods.some(x=>x.lv===l[1])),cur=has.some(l=>l[0]===lvl[p.g])?lvl[p.g]:'all';
   const rows=(xs,c)=>`<div class="ilist">${xs.map(x=>modRow(x,p.mods.indexOf(x)+1,c)).join('')}</div>`;
   const stages=(xs,c)=>{const g=groupBy(xs,x=>x.st||'');return g.length>1||has.length?g.map(([name,ys])=>`<h4 class="stg" style="--c:${(c||pathCat(p)).c}">${esc(name)}</h4>${rows(ys,c)}`).join(''):rows(xs,c)};
-  const chips=has.length?`<div class="chs" role="group" aria-label="Show">${[['all','All'],...has].map(([k,l])=>`<button type="button" data-lv="${k}" data-path="${p.g}" aria-pressed="${k===cur}">${l}</button>`).join('')}${ps.length?`<button type="button" data-lv="open" data-path="${p.g}" aria-pressed="${cur==='open'}" aria-label="Open problems, ${ps.length}">${dm(true)}${ps.length}</button>`:''}</div>`:'';
-  const open=cur==='open'&&`<h3 class="sec">Open problems<span>${ps.length}</span></h3>${LEGEND(ps)}<div class="ilist">${ps.map(probRow).join('')}</div><a class="row allp" href="#problems">${dm(true)}<span class="rt">Open problems in every path</span><span class="rm">${ART.problems.length}</span><span class="chev"></span></a>`;
-  $('v-list').innerHTML=`<div class="awrap">${cont}${chips}${open?open:has.length?has.filter(l=>cur==='all'||l[0]===cur).map(([k,l,h])=>{const xs=p.mods.filter(x=>x.lv===l);return`<section class="lvl"><h3 class="sec">${l}<span>${many(xs.length,'module')}</span></h3>${stages(xs,{c:`var(--h-${h})`,i:''})}</section>`}).join(''):stages(p.mods)}${(cur==='all'&&p.notes.length)?`<h3 class="sec">${p.mods.length?'More notes':'Notes'}<span>${p.notes.length}</span></h3><div class="ilist">${p.notes.map(noteRow).join('')}</div>`:''}${cur==='all'?lectures(p):''}</div>`;
+  const chips=has.length?`<div class="chs" role="group" aria-label="Show">${[['all','All'],...has].map(([k,l])=>`<button type="button" data-lv="${k}" data-path="${p.g}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`:'';
+  $('v-list').innerHTML=`<div class="awrap">${cont}${chips}${has.length?has.filter(l=>cur==='all'||l[0]===cur).map(([k,l,h])=>{const xs=p.mods.filter(x=>x.lv===l);return`<section class="lvl"><h3 class="sec">${l}<span>${many(xs.length,'module')}</span></h3>${stages(xs,{c:`var(--h-${h})`,i:''})}</section>`}).join(''):stages(p.mods)}${cur==='all'?lectures(p):''}</div>`;
 }
-
-// Markdown → HTML in the browser. marked, KaTeX and highlight.js load on first open.
-const CDN='https://cdn.jsdelivr.net/';
-let libsP=null;
-function libsReady(){
-  if(libsP)return libsP;
-  const css=h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=CDN+h;document.head.append(l)};
-  const js=h=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=CDN+h;e.onload=ok;e.onerror=no;document.head.append(e)});
-  css('npm/katex@0.16.11/dist/katex.min.css');css('gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css');
-  return libsP=Promise.all([js('npm/marked@15.0.12/marked.min.js'),js('npm/katex@0.16.11/dist/katex.min.js').catch(()=>{}),js('gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js').catch(()=>{})]).catch(()=>{libsP=null});
-}
-function mdToHtml(md){
-  if(!window.marked)return`<pre style="white-space:pre-wrap">${esc(md)}</pre>`;
-  const math=[];
-  // $$…$$ and $…$ are protected from marked, then typeset by KaTeX (anything KaTeX rejects stays as plain text).
-  const src=LN.splitCode(md).map(seg=>seg.code?seg.s:seg.s.replace(/\$\$((?:[^$]|\$(?!\$))+?)\$\$/g,(all,tex,off,str)=>{
-    if(tex.length>3000||/\n\s*\n/.test(tex))return all;
-    const ls=str.lastIndexOf('\n',off-1)+1,le=str.indexOf('\n',off+all.length);
-    const display=!str.slice(ls,off).trim()&&!str.slice(off+all.length,le<0?undefined:le).trim();
-    math.push({tex,display,all});return`MATHPH${math.length-1}X`;
-  // inline $…$ (pandoc rule: no space just inside the dollars, no digit right after the closing one — so "$5 and $10" stays text)
-  }).replace(/(^|[^\\$])\$([^\s$](?:[^$\n]{0,300}?[^\s\\$])?)\$(?![\d$])/g,(all,pre,tex)=>{
-    math.push({tex,display:false,all:all.slice(pre.length)});return`${pre}MATHPH${math.length-1}X`;
-  })).join('');
-  let html=marked.parse(src,{gfm:true});
-  return html.replace(/MATHPH(\d+)X/g,(m,i)=>{const x=math[+i];
-    if(window.katex)try{return katex.renderToString(x.tex,{displayMode:x.display,throwOnError:true,strict:false})}catch{}
-    return esc(x.all)});
-}
-function finishProse(el){
-  const slug=LN.slugger();
-  for(const h of el.querySelectorAll('h1,h2,h3,h4,h5,h6'))h.id='h-'+slug(h.textContent);
-  for(const t of el.querySelectorAll('table')){const w=document.createElement('div');w.className='tw';t.replaceWith(w);w.append(t)}
-  for(const a of el.querySelectorAll('a[href]')){const h=a.getAttribute('href');if(!/^(#|notes\/[^:]*\.html)/.test(h)){a.target='_blank';a.rel='noopener'}}
-  for(const i of el.querySelectorAll('img')){i.loading='lazy';i.decoding='async'}
-  if(window.hljs)for(const c of el.querySelectorAll('pre code'))try{hljs.highlightElement(c)}catch{}
-}
-function toAnchor(id){const t=document.getElementById('h-'+id)||document.getElementById(id);if(t)t.scrollIntoView({block:'start'})}
-async function renderRead(r){
-  const el=$('v-read'),x=ART.articles.find(a=>a.id===r.id);
-  if(x&&x.k==='h'){location.replace(x.f);return}
-  if(!x){head('Note',{up:'#learn'});el.dataset.id='';el.innerHTML=artLoaded?empty('Note not found','It may have been unpublished or moved.')+'<div class="more"><a class="btn" href="#learn">All paths</a></div>':skeleton();return}
-  const hm=homeOf(x),P=hm&&hm[0],mod=hm&&hm[2]&&MODS()[hm[2]];
-  head(P?P.t:ATR[x.s],{up:P?`#learn/${P.s}/${P.g}`:'#learn',cat:catOf(x),sub:`${mod?`Module ${hm[1]}`:'Note'}, ${mins(x)} min`,acts:`<button type="button" class="me-b" id="toc" aria-label="Contents" hidden>${svg('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.500 6h.01M4.500 12h.01M4.500 18h.01" stroke-width="2.600"/>'.replace(/00(?=[ "])/g,''))}</button>${aStar(x)}${ME.plan({k:'a',id:x.id,t:x.t})}`});
-  if(el.dataset.id===x.id){if($('toc'))$('toc').hidden=heads().length<3;if(r.an)toAnchor(r.an);return}
-  el.dataset.id=x.id;unread='';
-  const same=P?MI.list.get(P):[],i=same.indexOf(x.id),pv=artOf(same[i-1]),nx=artOf(same[i+1]);
-  el.innerHTML=`<article class="reader" style="--c:${catOf(x).c}">
-    <div class="prose" id="prose"><div class="card sk"><div class="t"></div><div class="m"></div><div class="t"></div></div></div>
-    <div class="rdone"><button class="btn" type="button" id="mark-read"></button></div>
-    ${mod?`<a class="nextup" href="${esc(mod.f)}" data-art="${esc(mod.id)}">${tile(catOf(mod),'',hm[1])}<span><small>The module on this</small>${esc(mod.t)}</span><span class="chev"></span></a>`:''}
-    <nav class="pn">${pv?`<a href="#read/${encodeURI(pv.id)}"><span>‹ Previous</span>${esc(pv.t)}</a>`:''}${nx?`<a class="nx" href="#read/${encodeURI(nx.id)}"><span>Next ›</span>${esc(nx.t)}</a>`:''}</nav></article>`;
-  scrollTo({top:0});
-  remember('a',x.id);paintRead(x.id);
-  let md=null;
-  try{const [res]=await Promise.all([fetch(x.f,{cache:'no-cache'}),libsReady()]);if(res.ok)md=await res.text()}catch{}
-  if(el.dataset.id!==x.id)return;
-  const pr=$('prose');
-  if(md==null){pr.innerHTML=empty('Couldn’t load this note','Check your connection and try again.');return}
-  pr.innerHTML=mdToHtml(md);finishProse(pr);if($('toc'))$('toc').hidden=heads().length<3;
-  const at=READ[x.id];
-  requestAnimationFrame(()=>{if(r.an)toAnchor(r.an);else if(at&&at.y>0.02&&at.y<0.97)scrollTo({top:at.y*(document.documentElement.scrollHeight-innerHeight)})});
-}
-// remember how far you've read each article (this device only)
-let readT=0,unread='';   // unread: the note just marked as not read, so that being at its end doesn't mark it again
-addEventListener('scroll',()=>{
-  const id=$('v-read').dataset.id;if(!id||$('v-read').hidden||!$('prose')||$('prose').querySelector('.sk'))return;
-  const max=document.documentElement.scrollHeight-innerHeight;if(max<=0)return;
-  const y=Math.min(unread===id?.96:1,scrollY/max),was=READ[id]||{},fin=was.done||(was.y>=.97?was.at:0)||(y>=.97?Date.now():0);   // once read, scrolling back up doesn't undo it
-  READ[id]=fin?{y,at:Date.now(),done:fin}:{y,at:Date.now()};if(fin&&!was.done)paintRead(id);
-  clearTimeout(readT);readT=setTimeout(()=>LS.set('lh.read',READ),400);
-},{passive:true});
-const heads=()=>[...document.querySelectorAll('#prose h2,#prose h3')].filter(h=>!/table of contents/i.test(h.textContent));
-function tocSheet(){
-  const hs=heads(),top=$('page').querySelector('.hd').offsetHeight+34;let cur=null;for(const h of hs)if(h.getBoundingClientRect().top<=top)cur=h;
-  sheet('Contents',hs.map(h=>`<li${h.tagName==='H3'?' class="h3"':''}><button type="button" data-goto="${esc(h.id)}"${h===cur?' aria-current="true"':''}><span>${esc(h.textContent)}</span></button></li>`).join(''),true);
-}
-function paintRead(id){const b=$('mark-read');if(!b||$('v-read').dataset.id!==id)return;const on=isRead(id);b.textContent=on?'✓ Read':'Mark as read';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
-// the notes' own "#section" links (tables of contents) scroll within the article
-document.addEventListener('click',e=>{
-  const a=e.target.closest('#prose a[href^="#"]');if(!a)return;
-  const h=a.getAttribute('href');if(h.startsWith('#read/'))return;
-  e.preventDefault();toAnchor(dec(h.slice(1)));
-});
 
 // ---------- history ----------
 function remember(k,id){hist=[{k,id,at:Date.now()},...hist.filter(h=>!(h.k===k&&h.id===id))].slice(0,60);LS.set('lh.hist',hist)}
@@ -1456,7 +1293,6 @@ document.addEventListener('click',e=>{
   else if(b.classList.contains('les'))playLesson(+b.dataset.i);
   else if(b.id==='more'){shown+=PAGE;render()}
   else if(b.id==='clear-hist'||b.id==='clear-hist2'){const was=hist;hist=[];LS.set('lh.hist',hist);render();ME.toast('History cleared','Undo',()=>{hist=was;LS.set('lh.hist',hist);render()})}
-  else if(b.id==='mark-read'){const id=$('v-read').dataset.id,was=READ[id]||{y:0};unread=isRead(id)?id:'';READ[id]=isRead(id)?{y:Math.min(.9,was.y),at:Date.now()}:{y:was.y,at:Date.now(),done:Date.now()};LS.set('lh.read',READ);paintRead(id)}
   else if(b.id==='bk-save')ME.saveBackup().then(ok=>ok&&ME.toast('Backup saved'));
   else if(b.id==='bk-load')$('bk-file').click();
 });
@@ -1468,16 +1304,14 @@ $('refresh').onclick=refresh;
 $('reset').onclick=()=>{lib={videos:[],courses:[],channels:[],at:0};LS.set('lh.lib',lib);loaded=false;render();refresh()};
 $('close').onclick=closeDlg;
 let sheetFrom='';
-$('sheet').addEventListener('close',()=>{const f=document.querySelector(`[data-sheet="${sheetFrom}"]`)||$('toc');if(f&&document.activeElement===document.body)f.focus({preventScroll:true})});
+$('sheet').addEventListener('close',()=>{const f=document.querySelector(`[data-sheet="${sheetFrom}"]`);if(f&&document.activeElement===document.body)f.focus({preventScroll:true})});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
 document.addEventListener('click',e=>{
   if(e.target===$('sheet'))return $('sheet').close();
-  const b=e.target.closest('[data-sheet],#toc,#sheet a,[data-goto],[data-look],#ttl');if(!b)return;
+  const b=e.target.closest('[data-sheet],#sheet a,[data-look],#ttl');if(!b)return;
   if(b.dataset.sheet){sheetFrom=b.dataset.sheet;topicSheet(b.dataset.sheet)}
-  else if(b.id==='toc')tocSheet();
   else if(b.id==='ttl')scrollTo({top:0,behavior:scrollY>4000||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  else if(b.dataset.goto){$('sheet').close();document.getElementById(b.dataset.goto).scrollIntoView({block:'start'})}
   else if(b.dataset.look){LOOK.set({[b.dataset.look]:b.dataset.look==='size'?+b.dataset.val:b.dataset.val});renderSettings();document.querySelector(`[data-look="${b.dataset.look}"][data-val="${b.dataset.val}"]`).focus()}
   else $('sheet').close();
 });
@@ -1486,12 +1320,11 @@ addEventListener('keydown',e=>{
   if($('dlg').open||$('sheet').open)return;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   if((e.key==='/'&&!typing)||(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey))){e.preventDefault();if(route().v==='search')$('q').focus();else location.hash='#search'}
 });
-// scrolling down puts the bottom bar away, scrolling up brings it back; the thin line shows how far through a note you are
+// scrolling down puts the bottom bar away, scrolling up brings it back
 let lastY=0;
 addEventListener('scroll',()=>{
   const y=Math.max(0,scrollY),max=document.documentElement.scrollHeight-innerHeight;
   if(Math.abs(y-lastY)>8){document.documentElement.classList.toggle('dn',y>lastY&&y>80&&y<max-40);lastY=y}
-  if(!$('rbar').hidden)$('rbar').style.width=(max>0?100*Math.min(1,y/max):0)+'%';
 },{passive:true});
 
 // ---------- the sidebar (from 1000px): it can be put away ----------
@@ -1510,10 +1343,10 @@ addEventListener('hashchange',()=>{
   if($('dlg').open){$('player').innerHTML='';$('d-lessons').innerHTML='';curCourse=null;$('dlg').close()}
   if($('sheet').open)$('sheet').close();keep();
   const old=curHash,now=location.hash||'#home',back=goingUp||!!(history.state&&history.state.lh);goingUp=false;curHash=now;
-  if(!back)NAV.up[now]=old.startsWith('#read/')?NAV.up[old]:old;      // from one note to the next: still the list you came from
+  if(!back)NAV.up[now]=old;
   if(!(history.state&&history.state.lh))history.replaceState({lh:1},'');
   shown=back&&NAV.shown[now]||PAGE;render();
-  const v=route().v;if(v!=='read')scrollTo(0,back&&NAV.sc[now]||0);
+  const v=route().v;scrollTo(0,back&&NAV.sc[now]||0);
   if(v==='search'&&!back)setTimeout(()=>$('q').focus(),50);
 });
 addEventListener('pagehide',()=>{keep();NAV.om=[...openM];try{sessionStorage.setItem('lh.nav',JSON.stringify(NAV))}catch{}});
@@ -1523,13 +1356,13 @@ async function sync(){await Promise.all([loadRemote(),loadArticles(),loadBlogs()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lib.at>STALE)sync()});
 ME.setResolver(r=>{const i=r.indexOf('|');return snap(r.slice(0,i),r.slice(i+1))});
 ME.onChange(what=>{if(what==='storage'||what==='restore')reload();const r=route();
-  if(r.v==='me'||r.v==='problems'||what==='restore'||(what==='storage'&&r.v!=='read'))render();else{sideNav(r);if($('today'))$('today').innerHTML=todayStrip()}});
+  if(r.v==='me'||what==='restore'||what==='storage')render();else{sideNav(r);if($('today'))$('today').innerHTML=todayStrip()}});
 ME.clock(()=>{if($('dlg').open){const x=curCourse?lib.courses.find(c=>c.id===curCourse):lib.videos.find(v=>v.id===curVideo);return{track:x?x.fs[0]:'cs',hold:true}}
-  const id=$('v-read').hidden?'':$('v-read').dataset.id,x=id&&ART.articles.find(a=>a.id===id);return x?{track:x.s}:null});
+  return null});
 if(returning&&NAV.shown[curHash])shown=NAV.shown[curHash];
 sideState();
 render();
-if(returning&&route().v!=='read')scrollTo(0,NAV.sc[curHash]||0);
+if(returning)scrollTo(0,NAV.sc[curHash]||0);
 sync();
 }
 </script>

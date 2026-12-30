@@ -115,6 +115,9 @@ PATHS = [
   ('18-analytics-search', 'Real systems: analytics, search & big data', ['sd08', 'db04'], 4, 'Columnar scans in ClickHouse and Pinot, Elasticsearch scoring, MapReduce/Spark/Flink jobs, GFS and Hudi.', ['tech-deep-dives/click-house', 'tech-deep-dives/pinot', 'tech-deep-dives/elastic-search', 'tech-deep-dives/spark', 'tech-deep-dives/flink', 'tech-deep-dives/mapreduce', 'tech-deep-dives/gfs', 'tech-deep-dives/hudi']),
   ('19-coordination-systems', 'Real systems: ZooKeeper, etcd & Consul', ['ds11'], 4, 'Recipes for locks, leader election and service discovery on a coordination service.', ['tech-deep-dives/zookeeper', 'tech-deep-dives/consul-etcd']),
   ('20-scaling-case-studies', 'Case studies: ten systems at their breaking point', ['sd17', 'sd15', 'ds14'], 4, 'OpenAI, Figma, Slack, Shopify, Discord, Stripe, Spotify and GitHub: what saturated first, what they changed and what got harder.', ['scaling-reads', 'scaling-writes']),
+  ('21-observability', 'Observability: metrics, traces, logs & alerts that mean something', ['sd03', 'ds14'], 1, 'Average ten percentiles and get nonsense, find the critical path of a slow page, and burn an error budget.', ['observability-systems', 'system-design-quick-reference']),
+  ('22-service-boundaries', 'Service boundaries & platform services: splitting, identity, flags', ['sd04', 'sd05', 'ds13'], 2, 'Watch availability multiply along a chain, take away access that was signed, and switch a feature on for one per cent.', ['platform-services', 'ds-part6b-design-patterns', 'technology-db']),
+  ('23-files-media', 'Moving files & live media: uploads, sync, WebRTC', ['sd10', 'cf07', 'ds07'], 2, 'Insert one letter into a gigabyte, keep a folder the same on three devices, and open two closed routers from inside.', ['design-problems/dropbox']),
  ]),
  # its map page is written by hand (page=False): the generator only keeps the registry
  dict(id='dp', short='Data', title='Data Processing', area='system-design', areaLabel='System Design', page=False,
@@ -140,6 +143,7 @@ PATHS = [
   ('06-concurrent-structures', 'Concurrent & lock-free data structures', ['ld04'], 2, 'Lock striping in a concurrent hash map, CAS retry loops, the ABA problem in a lock-free queue.', ['questions/concurrent-hashmap', 'questions/lock-free-queue', 'questions/concurrent-priority-queue', 'questions/concurrent-bloom-filter', 'questions/thread-safe-trie', 'questions/concurrent-bfs-dfs']),
   ('07-case-games', 'Case studies: game engines', ['ld02'], 3, 'Design and play tic-tac-toe, Connect Four, Snake & Ladder and chess rule engines.', ['questions/tic-tac-toe', 'questions/connect-four', 'questions/snake-and-ladder', 'questions/chess']),
   ('08-case-services', 'Case studies: services', ['ld02', 'ld05'], 3, 'Rate limiter, pub-sub broker, logger, cache, booking, ride matching and meeting scheduler designs under load.', ['questions/rate-limiter', 'questions/pub-sub-broker', 'questions/logger', 'questions/cache', 'questions/ticket-booking-system', 'questions/ride-matching', 'questions/meeting-scheduler', 'questions/event-emitter', 'questions/filesystem']),
+  ('09-coordination-puzzles', 'Coordination puzzles: turns, groups & rendezvous', ['ld04', 'ld05'], 2, 'Form water molecules without a gap, share a bathroom without starving anyone, and wake Santa at the right moment.', ['questions/building-h2o-molecule', 'questions/cigarette-smokers', 'questions/santa-claus', 'questions/unisex-bathroom', 'questions/print-foo-bar-alternately', 'questions/print-zero-even-odd', 'questions/fizz-buzz-multithreaded', 'questions/sleeping-barber']),
  ]),
  dict(id='pl', short='PL', title='Programming Languages', area='programming-languages', areaLabel='Programming Languages',
       dir=CS+'programming-languages/interactive/', map='00-learning-path.html',
@@ -154,6 +158,9 @@ PATHS = [
   ('04-go-idioms', 'Go: types, interfaces, errors & toolchain', ['pl03'], 2, 'Interface satisfaction quizzes, error wrapping chains, escape analysis.', ['go/part-01-core-language-features', 'go/part-02-type-system', 'go/part-06-error-handling-and-patterns', 'go/part-07-modules-and-toolchain', 'go/part-04-standard-library']),
   ('05-jvm-memory-gc', 'Java: JVM memory, garbage collection & the JMM', ['ld03'], 3, 'Generational GC simulator, happens-before litmus tests, volatile and synchronized.', ['java/part-07-memory-management', 'java/part-06a-concurrency', 'java/part-06b-concurrency', 'java/part-06c-concurrency', 'java/part-06d-concurrency', 'java/part-06e-concurrency']),
   ('06-java-collections', 'Java: collections, generics & modern Java', ['pl05'], 3, 'HashMap internals and resizing, generics variance, streams and records.', ['java/part-01-core-language-features', 'java/part-02-object-oriented-programming', 'java/part-03-generics-and-type-system', 'java/part-04-collections-framework', 'java/part-05-modern-java-features', 'java/part-08-ordering-and-sorting-patterns']),
+  ('07-cpp-types-forwarding', 'C++: type deduction, forwarding & compile-time interfaces', ['pl02'], 1, 'Find out what T becomes, pass arguments on without a copy, and say at the door which types may come in.', ['cpp/part-10-type-system-and-deduction', 'cpp/part-12-initialization-and-conversions', 'cpp/part-09-exceptions-and-error-handling', 'cpp/part-15-quick-reference']),
+  ('08-go-production', 'Go in production: a service from start to shutdown', ['pl04'], 2, 'Let one request fetch for four thousand, retry without a stampede, and stop a server while guests are still eating.', ['go/part-08-cookbook', 'go/part-07-modules-and-toolchain', 'go/part-04-standard-library']),
+  ('09-java-toolkit', 'Java\'s toolkit: strings, input, order & parallel work', ['pl06'], 3, 'See a loop copy ten billion letters, break a comparator, and steal work from the right end.', ['java/part-12-cook-book', 'java/part-09-java-io-and-data-handling', 'java/part-11-string-manipulation', 'java/part-08-ordering-and-sorting-patterns', 'java/part-10-advanced-java-features']),
  ]),
 ]
 
@@ -234,17 +241,17 @@ BY_ID['db']['more'] = DB_ADVANCED
 BY_ID['db']['levels'] = {1: 'Core', 2: 'Core', 3: 'Deep', **{k: 'Advanced' for k in range(4, 11)}}
 BY_ID['ai']['levels'] = {1: 'Core', 2: 'Deep', 3: 'Deep', 4: 'Deep', 5: 'Advanced'}
 
-# ---------------------------------------------------------------- notes: where the ones that no module was built from belong
+# ---------------------------------------------------------------- the vault's notes became modules; an old link to a note opens the module on its subject
 SD, PL, LD = CS + 'system-design/', CS + 'programming-languages/', CS + 'low-level-design/'
 DP = SD + 'design-patterns-and-problems/'
-NOTES_FOR = {                                              # module -> further notes on its subject
+NOTES_FOR = {                                              # module -> further notes that forward to it
     'cf07': [SD + 'networking-infra/part1-traffic-entry'], 'sd03': [SD + 'networking-infra/part2-load-balancing'],
     'db11': [SD + 'vectorized-execution'], 'ds07': [SD + 'conflict-resolution'], 'ds11': [DP + 'coordination-control-plane'], 'ds14': [SD + 'service-protection-mechanisms'],
-    'sd05': [DP + 'design-problems/distributed-message-queue'], 'sd10': [DP + 'distributed-storage', DP + 'design-problems/dropbox'],
+    'sd05': [DP + 'design-problems/distributed-message-queue'], 'sd10': [DP + 'distributed-storage'],
     'ld05': [SD + 'server-side-processing-modes'],
     'ld08': [LD + 'questions/' + x for x in ('adaptive-metadata-fetcher', 'pub-sub-broker-priority', 'train-platform-management', 'user-profile-service', 'word-frequency-counter')],
-    'pl01': [PL + 'cpp/part-09-exceptions-and-error-handling'], 'pl02': [PL + 'cpp/part-06-lambdas-and-functional', PL + 'cpp/part-10-type-system-and-deduction'],
-    'pl06': [PL + 'java/' + x for x in ('part-09-java-io-and-data-handling', 'part-10-advanced-java-features', 'part-11-string-manipulation')],
+    'pl02': [PL + 'cpp/part-06-lambdas-and-functional'],
 }
-# paths that have notes but no modules yet
-NOTE_PATHS = [dict(s='maths', g='logic', t='Logic & Proof', code='MA-101', x=['02-mathematics/formal-logic', '02-mathematics/proof-techniques'])]
+NOTES_FOR['lg01'], NOTES_FOR['lg02'] = ['02-mathematics/formal-logic'], ['02-mathematics/proof-techniques']
+# notes that forward to a path instead of a module
+NOTE_PATHS = {CS + 'README': '#learn/cs', LD + 'README': '#learn/cs/ld', '02-mathematics/README': '#learn/maths', '03-physics/README': '#learn/physics', '06-ai-research/open-problems': '#learn/cs/ai', '07-database-research/open-problems': '#learn/cs/db'}

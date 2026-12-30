@@ -1,31 +1,26 @@
 #!/usr/bin/env node
-// Builds the Articles section from the private knowledge-vault checkout.
+// Publishes the interactive modules from the private knowledge-vault checkout.
 //
-// Only notes you opt in are published (everything else stays private by default):
-//   - front matter `publish: true` at the top of a note, or
-//   - a path / glob in `publish.txt` at the vault root (`!pattern` excludes; `publish: false` in a note always wins).
-// For each published note it writes site/notes/<path>.md (front matter stripped), copies the images it uses,
-// and rewrites links: links to other published notes open in the reader; links to anything private
-// become plain text, so no private file name or path ends up on the site.
+// Only modules you opt in are published: a path / glob in `publish.txt` at the vault root (`!pattern` excludes).
+// The Markdown notes in the vault are never published. Two things are taken from them: the statements in a published
+// open-problems.md go into the modules that teach their background, and a note's old address forwards to its module.
 //
 // Usage:
 //   node scripts/build-articles.js [vaultDir]          build into site/ (default vault dir: ./vault or $VAULT_DIR)
 //   node scripts/build-articles.js [vaultDir] --list   only print what would be published
 const fs = require('fs');
 const path = require('path');
-const LN = require('../site/notes.js');
+const LN = require('./vault.js');
 
 const P = path.posix;
 const SITE = path.join(__dirname, '..', 'site');
 const OUT = path.join(SITE, 'notes');
-const IMG = /\.(png|jpe?g|gif|svg|webp|avif)$/i;
 
 // Top-level vault folder -> track. Anything else needs `track:` in its front matter.
 const TRACK_OF = {
   '01-computer-science-and-engineering': 'cs',
   '02-mathematics': 'maths',
   '03-physics': 'physics',
-  '04-career-and-personal-growth': 'growth',
   '06-ai-research': 'cs',
   '07-database-research': 'cs',
   'space': 'space',
@@ -95,72 +90,7 @@ const isExternal = url => /^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//
 const safeSeg = p => p.split('/').map(s => s.replace(/^\./, '_')).join('/');   // .assets -> _assets
 const idOf = rel => rel.replace(/\.(md|html)$/i, '');
 
-function rewrite(md, rel, ctx) {
-  const target = (url) => {
-    const [u, hash] = url.split('#');
-    const r = resolve(rel, u);
-    if (!r) return null;
-    if (/\.html$/i.test(r) && ctx.published.has(r)) return 'notes/' + encodeURI(safeSeg(r)) + (hash ? '#' + hash : '');   // an interactive lesson
-    const cands = /\.md$/i.test(r) ? [r] : [r + '.md', P.join(r, 'README.md')];
-    for (const c of cands) if (ctx.published.has(c)) return '#read/' + encodeURI(idOf(c)) + (hash ? '@' + hash : '');
-    return null;
-  };
-  const image = (url) => {
-    const r = resolve(rel, url.split('#')[0].split('?')[0]);
-    if (!r || !IMG.test(r)) return null;
-    const src = path.join(ctx.vault, r);
-    if (!fs.existsSync(src) || !fs.statSync(src).isFile()) return null;
-    const out = safeSeg(r);
-    ctx.images.add(r);
-    if (!ctx.list) { fs.mkdirSync(path.dirname(path.join(OUT, out)), { recursive: true }); fs.copyFileSync(src, path.join(OUT, out)); }
-    return 'notes/' + encodeURI(out);
-  };
-  const LINK = /(!?)\[((?:[^\[\]\\]|\\.|\[[^\]]*\])*)\]\(\s*(<[^>]*>|[^)\s]+)(\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
-  const REF = /^(\s{0,3}\[[^\]]+\]:\s*)(<[^>]*>|\S+)(.*)$/gm;
-  const HTML = /\b(href|src)\s*=\s*(["'])([^"']*)\2/gi;
-  return LN.splitCode(md).map(seg => {
-    if (seg.code) return seg.s;
-    return seg.s
-      .replace(LINK, (all, bang, text, url, title) => {
-        url = url.replace(/^<|>$/g, '');
-        if (isExternal(url) || url.startsWith('#')) return all;
-        if (bang) { const s = image(url); return s ? `![${text}](${s}${title || ''})` : (text ? `*${text}*` : ''); }
-        const t = target(url);
-        if (t) return `[${text}](${t})`;
-        ctx.dropped++;
-        return text;
-      })
-      .replace(REF, (all, head, url, tail) => {
-        url = url.replace(/^<|>$/g, '');
-        if (isExternal(url) || url.startsWith('#')) return all;
-        const t = target(url) || (IMG.test(url) && image(url));
-        if (!t) ctx.dropped++;
-        return head + (t || '#') + tail;
-      })
-      .replace(HTML, (all, attr, q, url) => {
-        if (!url || isExternal(url) || url.startsWith('#')) return all;
-        const t = attr.toLowerCase() === 'src' ? image(url) : target(url);
-        if (!t) ctx.dropped++;
-        return `${attr}=${q}${t || '#'}${q}`;
-      });
-  }).join('');
-}
-
-// First real paragraph, as plain text.
-function snippet(body) {
-  for (const seg of LN.splitCode(body)) {
-    if (seg.code) continue;
-    for (const para of seg.s.split(/\n\s*\n/)) {
-      const p = para.trim();
-      if (!p || /^(#|\||>|-{3,}|\*{3,}|<|!\[|\$\$)/.test(p) || /^[-*+]\s|^\d+\.\s/.test(p) || /table of contents|navigation/i.test(p) || (p.match(/\|/g) || []).length >= 3) continue;
-      const t = p.replace(/<[^>]*>/g, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`>#]/g, '').replace(/\s+/g, ' ').trim();
-      if (t.length > 40) return t.length > 220 ? t.slice(0, 217).replace(/\s+\S*$/, '') + '…' : t;
-    }
-  }
-  return '';
-}
-
-// Interactive lessons (.html): published as-is, with {{ROOT}} pointing back at the site root so they
+// Modules (.html): published as-is, with {{ROOT}} pointing back at the site root so they
 // can load the shared engine (site/engine/). Metadata comes from <title> and <meta name="lh-…"> tags.
 // Diagrams were drawn in brighter colours than the app now uses. Markup gets the theme's variables, so diagrams follow the
 // warm tone too; scripts (canvas simulations) get the same soft colours as fixed values.
@@ -194,21 +124,8 @@ function learningPaths(items) {
   const key = p => p.s + (p.s === 'cs' ? String(order.indexOf(p.g)).padStart(2, '0') : p.g === 'foundations' ? '0' : p.code ? '2' + p.code : '1');
   return out.sort((a, b) => (key(a) < key(b) ? -1 : 1));
 }
-// Every note has one home: the module it belongs to (cs-plan/notes.json), otherwise the end of a path, chosen by its folder.
+// The module each note was turned into (cs-plan/notes.json, written by gen.py)
 const NOTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'cs-plan', 'notes.json'), 'utf8'));
-const FOLDERS = [[/^01-[^/]+\/core-concepts\//, 'cs/cf'], [/^01-[^/]+\/ds-and-algo\//, 'cs/da'], [/^01-[^/]+\/low-level-design\//, 'cs/ld'], [/^01-[^/]+\/programming-languages\//, 'cs/pl'], [/^01-[^/]+\/formal-methods\//, 'cs/ds'],
-  [/\/database-and-distributed-systems\/(db-|indexing\/)/, 'cs/db'], [/\/database-and-distributed-systems\//, 'cs/ds'], [/^01-/, 'cs/sd'], [/^06-/, 'cs/ai'], [/^07-/, 'cs/db'], [/^02-/, 'maths/logic'], [/^03-/, 'physics/foundations']];
-function placeNotes(items, paths) {
-  const notes = new Map(items.filter(x => x.k !== 'h').map(x => [x.id, x])), placed = new Set();
-  for (const x of items) { const mine = (NOTES.mods[x.m] || []).filter(id => notes.has(id)); if (mine.length) { x.nt = mine; mine.forEach(id => placed.add(id)); } }
-  for (const p of NOTES.paths) { const xs = p.x.filter(id => notes.has(id)); if (xs.length) { paths.splice(paths.findIndex(q => q.s === p.s), 0, { ...p, m: [], x: xs }); xs.forEach(id => placed.add(id)); } }
-  for (const x of notes.values()) {
-    if (placed.has(x.id) || /(^|\/)README$/.test(x.id) && x.id.split('/').length < 3) continue;      // a folder's cover page belongs nowhere; search still finds it
-    const own = paths.find(p => p.s === x.s && p.g === x.a), key = own ? own.s + '/' + own.g : (FOLDERS.find(f => f[0].test(x.id)) || [])[1], p = paths.find(p => p.s + '/' + p.g === key) || paths.find(p => p.s === x.s);
-    if (p) (p.x = p.x || []).push(x.id);
-  }
-  return paths;
-}
 // Pages that no longer exist, and the address in the app that replaced them. Each becomes a tiny page that forwards there.
 const MOVED = JSON.parse(fs.readFileSync(path.join(__dirname, 'moved.json'), 'utf8'));
 function writeMoved() {
@@ -255,14 +172,12 @@ function withProblems(html, xs) {
   const end = html.indexOf('</section>', at), h3 = html.indexOf('<h3>Questions to start on</h3>', at), h2 = html.indexOf('</h2>', at) + 5, i = h3 > 0 && h3 < end ? h3 : h2;
   return html.slice(0, i) + (i === h2 ? '\n' : '') + xs.map(statement).join('') + html.slice(i);
 }
-function lesson(rel, vault, list, problems = [], notes = {}) {
+function lesson(rel, vault, list, problems = []) {
   let html = fs.readFileSync(path.join(vault, rel), 'utf8');
   const meta = n => { const m = new RegExp(`<meta\\s+name=["']${n}["']\\s+content=(["'])([\\s\\S]*?)\\1`, 'i').exec(html); return m ? m[2] : ''; };
   const parts = rel.split('/');
   const s = (meta('lh-track') || TRACK_OF[parts[0]] || '').toLowerCase();
   if (!TRACKS.has(s)) return null;
-  const about = (NOTES.mods[meta('lh-module')] || []).filter(id => notes[id]);
-  if (about.length) html = html.replace('<div id="lh-next"></div>', () => `<div id="lh-next" data-notes="${escH(JSON.stringify(about.map(id => [id, notes[id]])))}"></div>`);
   html = withProblems(html, problems.filter(p => p.m.includes(meta('lh-module'))));
   const inner = parts.slice(1, -1);
   const a = meta('lh-area-id') || inner[0] || 'general';
@@ -286,35 +201,16 @@ function lesson(rel, vault, list, problems = [], notes = {}) {
 
 function build(vault, { list = false } = {}) {
   const picked = select(vault);
-  const ctx = { vault, list, published: new Set(picked), images: new Set(), dropped: 0 };
   if (!list) { fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); }
-  const items = [], skipped = [], problems = openProblems(picked, vault), titleOf = (data, body, rel) => { const h1 = /^\s{0,3}#\s+(.+?)\s*#*\s*$/m.exec(body); return String(data.title || (h1 && h1[1].replace(/[*_`]/g, '')) || LN.humanize(path.basename(rel))).replace(/^Category \d+: /, ''); };
-  const titles = Object.fromEntries(picked.filter(r => /\.md$/i.test(r)).map(r => { const { data, body } = LN.frontMatter(fs.readFileSync(path.join(vault, r), 'utf8')); return [idOf(r), titleOf(data, body, r)]; }));
-  for (const rel of picked) {
-    if (/\.html$/i.test(rel)) { const it = lesson(rel, vault, list, problems, titles); it ? items.push(it) : skipped.push(`${rel} (no track)`); continue; }
-    const raw = fs.readFileSync(path.join(vault, rel), 'utf8');
-    const { data, body } = LN.frontMatter(raw);
-    const parts = rel.split('/');
-    const s = String(data.track || TRACK_OF[parts[0]] || '').toLowerCase();
-    if (!TRACKS.has(s)) { skipped.push(`${rel} (no track: add \`track: cs|physics|maths|space|growth\`)`); continue; }
-    const inner = parts.slice(1, -1);                       // folders below the track folder
-    const a = data.area ? String(data.area).toLowerCase().replace(/[^a-z0-9]+/g, '-') : (inner[0] || 'general');
-    const al = data.area ? String(data.area) : inner[0] ? LN.humanize(inner[0]) : 'General';
-    const g = inner.slice(1).map(LN.humanize).join(' › ');
-    const t = titles[idOf(rel)];
-    const out = rewrite(body, rel, ctx);
-    const words = (body.match(/\S+/g) || []).length;
-    if (!list) {
-      const f = path.join(OUT, safeSeg(rel));
-      fs.mkdirSync(path.dirname(f), { recursive: true });
-      fs.writeFileSync(f, out);
-    }
-    items.push({ id: idOf(rel), f: 'notes/' + safeSeg(rel), t, s, a, al, ...(g ? { g } : {}), w: words, x: snippet(body) });
-  }
-  const lib = { at: Date.now(), paths: placeNotes(items, learningPaths(items)), moved: Object.fromEntries(Object.entries(MOVED).map(([k, v]) => [idOf(k), v])), problems: problems.map(({ rel, lines, ...p }) => p), articles: items };
+  const items = [], skipped = [], problems = openProblems(picked, vault);
+  for (const rel of picked.filter(r => /\.html$/i.test(r))) { const it = lesson(rel, vault, list, problems); it ? items.push(it) : skipped.push(`${rel} (no track)`); }
+  const file = Object.fromEntries(items.filter(x => x.m).map(x => [x.m, x.f])), moved = Object.fromEntries(Object.entries(MOVED).map(([k, v]) => [idOf(k), v]));
+  for (const [m, ids] of Object.entries(NOTES.mods)) if (file[m]) for (const id of ids) moved[id] = file[m];     // several modules: the later one, which is closer to the subject
+  for (const [id, to] of Object.entries(NOTES.paths)) moved[id] = to;
+  const lib = { v2: 1, at: Date.now(), paths: learningPaths(items), moved, problems: problems.map(({ rel, lines, ...p }) => p), articles: items };
   if (!list) writeMoved();
   if (!list) fs.writeFileSync(path.join(SITE, 'articles.json'), JSON.stringify(lib));
-  return { lib, picked, skipped, images: ctx.images.size, dropped: ctx.dropped };
+  return { lib, picked, skipped };
 }
 
 if (require.main === module) {
@@ -323,18 +219,18 @@ if (require.main === module) {
   const vault = path.resolve(args.find(a => !a.startsWith('--')) || process.env.VAULT_DIR || 'vault');
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (!fs.existsSync(vault)) {
-    console.log(`No vault at ${vault}: skipping articles (set the VAULT_TOKEN secret to enable them).`);
+    console.log(`No vault at ${vault}: skipping modules (set the VAULT_TOKEN secret to enable them).`);
     if (!list) { fs.rmSync(OUT, { recursive: true, force: true }); fs.writeFileSync(path.join(SITE, 'articles.json'), JSON.stringify({ at: Date.now(), articles: [] })); }
     process.exit(0);
   }
   const r = build(vault, { list });
   const lines = [
-    `Articles: ${r.lib.articles.length} published of ${walk(vault).length} notes in the vault; ${r.images} images; ${r.dropped} links to private notes turned into plain text.`,
+    `Modules: ${r.lib.articles.length} published.`,
     ...r.lib.articles.map(a => `  ✓ ${a.id}  [${a.s} › ${a.al}${a.g ? ' › ' + a.g : ''}]`),
     ...r.skipped.map(s => `  ✗ ${s}`),
   ];
   console.log(lines.join('\n'));
-  if (summary && !list) fs.appendFileSync(summary, '### Articles\n```\n' + lines.join('\n') + '\n```\n');
+  if (summary && !list) fs.appendFileSync(summary, '### Modules\n```\n' + lines.join('\n') + '\n```\n');
 }
 
-module.exports = { build, select, rewrite, globRe, REG };
+module.exports = { build, select, globRe, REG };

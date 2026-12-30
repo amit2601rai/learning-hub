@@ -287,13 +287,28 @@
    "01-computer-science-and-engineering/low-level-design/questions/user-profile-service",
    "01-computer-science-and-engineering/low-level-design/questions/word-frequency-counter"
   ],
+  "ld09": [
+   "01-computer-science-and-engineering/low-level-design/questions/building-h2o-molecule",
+   "01-computer-science-and-engineering/low-level-design/questions/cigarette-smokers",
+   "01-computer-science-and-engineering/low-level-design/questions/santa-claus",
+   "01-computer-science-and-engineering/low-level-design/questions/unisex-bathroom",
+   "01-computer-science-and-engineering/low-level-design/questions/print-foo-bar-alternately",
+   "01-computer-science-and-engineering/low-level-design/questions/print-zero-even-odd",
+   "01-computer-science-and-engineering/low-level-design/questions/fizz-buzz-multithreaded",
+   "01-computer-science-and-engineering/low-level-design/questions/sleeping-barber"
+  ],
+  "lg01": [
+   "02-mathematics/formal-logic"
+  ],
+  "lg02": [
+   "02-mathematics/proof-techniques"
+  ],
   "pl01": [
    "01-computer-science-and-engineering/programming-languages/cpp/part-01-c-features",
    "01-computer-science-and-engineering/programming-languages/cpp/part-02-classes-and-objects",
    "01-computer-science-and-engineering/programming-languages/cpp/part-03-memory-management",
    "01-computer-science-and-engineering/programming-languages/cpp/part-11-move-semantics-deep-dive",
-   "01-computer-science-and-engineering/programming-languages/cpp/part-12-initialization-and-conversions",
-   "01-computer-science-and-engineering/programming-languages/cpp/part-09-exceptions-and-error-handling"
+   "01-computer-science-and-engineering/programming-languages/cpp/part-12-initialization-and-conversions"
   ],
   "pl02": [
    "01-computer-science-and-engineering/programming-languages/cpp/part-04-stl-containers",
@@ -302,8 +317,7 @@
    "01-computer-science-and-engineering/programming-languages/cpp/part-07-concurrency-and-multithreading",
    "01-computer-science-and-engineering/programming-languages/cpp/part-14-lock-free-programming",
    "01-computer-science-and-engineering/programming-languages/cpp/part-13-modern-cpp-features",
-   "01-computer-science-and-engineering/programming-languages/cpp/part-06-lambdas-and-functional",
-   "01-computer-science-and-engineering/programming-languages/cpp/part-10-type-system-and-deduction"
+   "01-computer-science-and-engineering/programming-languages/cpp/part-06-lambdas-and-functional"
   ],
   "pl03": [
    "01-computer-science-and-engineering/programming-languages/go/part-03a-concurrency",
@@ -331,10 +345,25 @@
    "01-computer-science-and-engineering/programming-languages/java/part-03-generics-and-type-system",
    "01-computer-science-and-engineering/programming-languages/java/part-04-collections-framework",
    "01-computer-science-and-engineering/programming-languages/java/part-05-modern-java-features",
-   "01-computer-science-and-engineering/programming-languages/java/part-08-ordering-and-sorting-patterns",
+   "01-computer-science-and-engineering/programming-languages/java/part-08-ordering-and-sorting-patterns"
+  ],
+  "pl07": [
+   "01-computer-science-and-engineering/programming-languages/cpp/part-10-type-system-and-deduction",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-12-initialization-and-conversions",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-09-exceptions-and-error-handling",
+   "01-computer-science-and-engineering/programming-languages/cpp/part-15-quick-reference"
+  ],
+  "pl08": [
+   "01-computer-science-and-engineering/programming-languages/go/part-08-cookbook",
+   "01-computer-science-and-engineering/programming-languages/go/part-07-modules-and-toolchain",
+   "01-computer-science-and-engineering/programming-languages/go/part-04-standard-library"
+  ],
+  "pl09": [
+   "01-computer-science-and-engineering/programming-languages/java/part-12-cook-book",
    "01-computer-science-and-engineering/programming-languages/java/part-09-java-io-and-data-handling",
-   "01-computer-science-and-engineering/programming-languages/java/part-10-advanced-java-features",
-   "01-computer-science-and-engineering/programming-languages/java/part-11-string-manipulation"
+   "01-computer-science-and-engineering/programming-languages/java/part-11-string-manipulation",
+   "01-computer-science-and-engineering/programming-languages/java/part-08-ordering-and-sorting-patterns",
+   "01-computer-science-and-engineering/programming-languages/java/part-10-advanced-java-features"
   ],
   "sd01": [
    "01-computer-science-and-engineering/system-design/limits-and-calculation/back-of-the-envelope-calculation",
@@ -392,8 +421,7 @@
    "01-computer-science-and-engineering/system-design/geo-distribution",
    "01-computer-science-and-engineering/system-design/blob-handling",
    "01-computer-science-and-engineering/system-design/design-patterns-and-problems/file-sync-transfer",
-   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/distributed-storage",
-   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/dropbox"
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/distributed-storage"
   ],
   "sd11": [
    "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/tinyurl",
@@ -453,18 +481,26 @@
   "sd20": [
    "01-computer-science-and-engineering/system-design/scaling-reads",
    "01-computer-science-and-engineering/system-design/scaling-writes"
+  ],
+  "sd21": [
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/observability-systems",
+   "01-computer-science-and-engineering/system-design/system-design-quick-reference"
+  ],
+  "sd22": [
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/platform-services",
+   "01-computer-science-and-engineering/system-design/database-and-distributed-systems/ds-part6b-design-patterns",
+   "01-computer-science-and-engineering/system-design/technology-db"
+  ],
+  "sd23": [
+   "01-computer-science-and-engineering/system-design/design-patterns-and-problems/design-problems/dropbox"
   ]
  },
- "paths": [
-  {
-   "s": "maths",
-   "g": "logic",
-   "t": "Logic & Proof",
-   "code": "MA-101",
-   "x": [
-    "02-mathematics/formal-logic",
-    "02-mathematics/proof-techniques"
-   ]
-  }
- ]
+ "paths": {
+  "01-computer-science-and-engineering/README": "#learn/cs",
+  "01-computer-science-and-engineering/low-level-design/README": "#learn/cs/ld",
+  "02-mathematics/README": "#learn/maths",
+  "03-physics/README": "#learn/physics",
+  "06-ai-research/open-problems": "#learn/cs/ai",
+  "07-database-research/open-problems": "#learn/cs/db"
+ }
 }
