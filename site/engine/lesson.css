@@ -24,7 +24,7 @@ code{font:calc(14px*var(--fs)) var(--mono);background:var(--panel2);padding:2px 
 .katex-display{position:relative;overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:10px 0}
 
 /* top bar */
-.lbar{min-height:calc(max(10px,env(safe-area-inset-top)) + 55px);position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px var(--pad);padding-top:max(10px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.lbar{min-height:calc(max(10px,env(safe-area-inset-top)) + 55px);position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px var(--pad);padding-top:max(10px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line)}
 .lbar .back{display:flex;align-items:center;gap:6px;flex:0 1 auto;white-space:nowrap;overflow:hidden;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;min-height:40px;padding-right:6px}
 .lbar .back::before{content:"";flex:none;width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px}
 .lbar .back b{font-weight:600;overflow:hidden;text-overflow:ellipsis}

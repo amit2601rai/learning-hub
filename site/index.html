@@ -72,7 +72,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* ---------- bottom bar (phones and small tablets): the five places you go most, within reach of a thumb ---------- */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px env(safe-area-inset-bottom);
-  background:color-mix(in srgb,var(--bg2) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line) inset;transition:transform .22s ease-out}
+  background:var(--bg2);box-shadow:0 1px 0 var(--line) inset;transition:transform .22s ease-out}
 .dock>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;color:var(--mute);font-size:11.5px;font-weight:500}
 .dock svg{width:23px;height:23px}
 .dock span{white-space:nowrap}.dock u{position:absolute;top:8px;left:calc(50% + 10px);width:7px;height:7px;border-radius:50%;background:var(--acc)}
@@ -83,7 +83,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dn .dock{transform:translateY(101%)}
 
 /* ---------- page bar ---------- */
-.hd{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);padding-top:env(safe-area-inset-top)}
+.hd{position:sticky;top:0;z-index:10;background:var(--bg);box-shadow:0 1px 0 var(--line);padding-top:env(safe-area-inset-top)}
 .bar1,.tabs,main{max-width:1180px;margin:0 auto}
 .bar1{position:relative;display:flex;align-items:center;gap:6px;min-height:60px;padding:6px var(--pad)}
 .bar1 .ti{width:34px;height:34px;border-radius:10px;margin-right:6px}.bar1 .ti svg{width:19px;height:19px}
@@ -371,7 +371,7 @@ a.tt:hover,button.tt:hover{color:#fff}
 /* ---------- player ---------- */
 dialog{border:0;background:var(--bg2);color:var(--ink);border-radius:18px;padding:0;width:min(980px,96vw);max-height:94vh;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px var(--line2)}
 dialog[open]{overflow:auto;overscroll-behavior:contain}
-dialog::backdrop{background:rgba(4,5,12,.78);backdrop-filter:blur(4px)}
+dialog::backdrop{background:rgba(4,5,12,.78)}
 .player{aspect-ratio:16/9;background:#000;position:sticky;top:0;z-index:2}
 .player iframe{width:100%;height:100%;border:0;display:block}
 .dlg{padding:14px 18px 12px;display:flex;gap:12px;align-items:flex-start}
