@@ -1,12 +1,13 @@
 /* Handwriting on a sheet of paper: the Pencil (or a mouse) writes, a finger scrolls.
  *   const p = INK.paper(sheet, {onchange});   sheet: an element with position:relative and a set size
- *   p.set({tool:'pen'|'eraser', size:2.4, colour:'white', finger:false, paper:'dark'|'black', lines:'dots'|'ruled'|'blank'}); p.undo(); p.redo(); p.clear(); p.redraw(); p.strokes; p.stats
- * A stroke is {c: colour role, z: size, p: [x, y, width, …]} in paper units: the sheet is always 1000 units wide, so ink keeps its
- * place on any screen. Three layers: base (finished strokes), live (the settled part of this stroke), tail (its last few
- * millimetres, redrawn every time), so that one move never costs more than a few short lines. */
+ *   p.set({tool:'pen'|'mark'|'eraser', size:2.4, colour:'white', finger:false, paper:'dark'|'black', lines:'dots'|'ruled'|'blank'}); p.undo(); p.redo(); p.clear(); p.load(strokes, set); p.strokes; p.stats
+ * A stroke is {c: colour name, z: size, p: [x, y, width, …], h: 1 for the highlighter} in paper units: the sheet is always 1000 units
+ * wide, so ink keeps its place on any screen. Four layers: ground (the paper's pattern and the highlighter, under the ink), base
+ * (finished strokes), live (the settled part of this stroke), tail (its last few millimetres, redrawn every time), so that one move
+ * never costs more than a few short lines. */
 (function (root) {
   'use strict';
-  const W = 1000, now = () => performance.now();
+  const W = 1000, RULE = 50, DOTS = 28, SHEER = 0.32, now = () => performance.now();
   // Light inks for dark paper. A thin line looks darker than a filled shape of the same colour, so these are a step brighter than the
   // app's hues, and all of similar lightness: none shouts, and each reads at 8:1 or better on both papers.
   const INKS = { white: '#f1f1ee', yellow: '#f3d97f', orange: '#f5b583', pink: '#f5a3ae', green: '#94d9ab', blue: '#93c5f8', violet: '#cdb2f5' };
@@ -14,7 +15,7 @@
 
   function paper(sheet, o = {}) {
     const layer = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; sheet.append(c); return c; };
-    const [base, live, tail] = [layer(), layer(), layer()], [bx, lx, tx] = [base, live, tail].map(c => c.getContext('2d'));
+    const [ground, base, live, tail] = [layer(), layer(), layer(), layer()], [gx, bx, lx, tx] = [ground, base, live, tail].map(c => c.getContext('2d'));
     const st = { tool: 'pen', size: 2.4, colour: 'white', finger: false, paper: 'dark', lines: 'dots' }, strokes = [], done = [], undone = [];
     // what the trial page reports
     const stats = { strokes: 0, dots: 0, moves: 0, points: 0, ms: 0, delay: [], gaps: [], pMin: 1, pMax: 0, rescued: 0, palms: 0, cancelled: 0, scrolled: 0, coalesced: 'getCoalescedEvents' in (root.PointerEvent || {}).prototype, predicted: 'getPredictedEvents' in (root.PointerEvent || {}).prototype, pen: false };
@@ -28,7 +29,14 @@
     function bend(x, a, b, c) { x.lineWidth = (a[2] + 2 * b[2] + c[2]) / 4; x.beginPath(); x.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); x.quadraticCurveTo(b[0], b[1], (b[0] + c[0]) / 2, (b[1] + c[1]) / 2); x.stroke(); }
     function line(x, a, b) { x.lineWidth = (a[2] + b[2]) / 2; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
     const at = (s, i) => [s.p[3 * i], s.p[3 * i + 1], s.p[3 * i + 2]], len = s => s.p.length / 3, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    // the highlighter is one see-through path of one width: overlapping pieces would show as darker spots
+    function band(s) {
+      pen(gx, colour(s.c)); gx.globalAlpha = SHEER; const n = len(s), a = at(s, 0);
+      if (n === 1) dot(gx, a); else { gx.lineWidth = s.z; gx.beginPath(); gx.moveTo(a[0], a[1]); for (let i = 1; i < n - 1; i++) { const b = at(s, i), m = mid(b, at(s, i + 1)); gx.quadraticCurveTo(b[0], b[1], m[0], m[1]); } const e = at(s, n - 1); gx.lineTo(e[0], e[1]); gx.stroke(); }
+      gx.globalAlpha = 1;
+    }
     function whole(x, s) {
+      if (s.h) return band(s);
       pen(x, colour(s.c)); const n = len(s); if (n === 1) return dot(x, at(s, 0));
       line(x, at(s, 0), mid(at(s, 0), at(s, 1)));
       for (let i = 1; i < n - 1; i++) bend(x, at(s, i - 1), at(s, i), at(s, i + 1));
@@ -39,22 +47,25 @@
     // moved to whole pixels, which keeps every one of them equally sharp.
     function pattern() {
       const P = PAPERS[st.paper] || PAPERS.dark, s = k * dpr, H = base.height; sheet.style.backgroundColor = P.bg; if (st.lines === 'blank') return;
-      bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0);
-      if (st.lines === 'ruled') { bx.fillStyle = P.rule; const t = Math.max(1, Math.round(dpr)); for (let y = 80; y * s < H - 20 * s; y += 40) bx.fillRect(0, Math.round(y * s), base.width, t); }
-      else { bx.fillStyle = P.dot; const g = W / 35, r = 1.15 * dpr; bx.beginPath(); for (let y = g; y * s < H; y += g) for (let x = g; x < W - 1; x += g) { const a = Math.round(x * s), b = Math.round(y * s); bx.moveTo(a + r, b); bx.arc(a, b, r, 0, 7); } bx.fill(); }
-      bx.restore();
+      gx.save(); gx.setTransform(1, 0, 0, 1, 0, 0);
+      if (st.lines === 'ruled') { gx.fillStyle = P.rule; const t = Math.max(1, Math.round(dpr)); for (let y = 2 * RULE; y * s < H - RULE / 2 * s; y += RULE) gx.fillRect(0, Math.round(y * s), base.width, t); }
+      else { gx.fillStyle = P.dot; const g = W / DOTS, r = 1.15 * dpr; gx.beginPath(); for (let y = g; y * s < H - 1; y += g) for (let x = g; x < W - 1; x += g) { const a = Math.round(x * s), b = Math.round(y * s); gx.moveTo(a + r, b); gx.arc(a, b, r, 0, 7); } gx.fill(); }
+      gx.restore();
     }
-    function redraw() { wipe(bx); pattern(); for (const s of strokes) if (!s.off) whole(bx, s); }
+    function redraw() { wipe(gx); wipe(bx); pattern(); for (const s of strokes) if (!s.off) whole(bx, s); }
+    let held = false;                                                                          // while a divider is dragged the picture only stretches
     function resize() {
-      const w = sheet.clientWidth, h = sheet.clientHeight; if (!w || !h) return;
-      dpr = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(16e6 / (w * h))); k = w / W;      // Safari draws nothing above 16.7 million pixels
-      for (const c of [base, live, tail]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-      for (const x of [bx, lx, tx]) x.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+      const w = sheet.clientWidth, h = sheet.clientHeight; if (!w || !h || held) return;
+      const d = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(16e6 / (w * h))); if (base.width === Math.round(w * d) && base.height === Math.round(h * d)) return;
+      dpr = d; k = w / W;      // Safari draws nothing above 16.7 million pixels
+      for (const c of [ground, base, live, tail]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      for (const x of [gx, bx, lx, tx]) x.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
       redraw();
     }
     // the tail: from the last settled point to the tip, and on to where the browser expects the Pencil next
     function drawTail(s, guess) {
       if (dirty) { tx.clearRect(...dirty); dirty = null; }
+      if (s.h) { const n = len(s); if (n === 1) dot(lx, at(s, 0)); else line(lx, mid(at(s, n - 2), at(s, n - 1)), at(s, n - 1)); return; }
       const n = len(s), a = n > 1 ? mid(at(s, n - 2), at(s, n - 1)) : at(s, 0), pts = [a, at(s, n - 1), ...guess];
       pen(tx, colour(s.c)); for (let i = 1; i < pts.length; i++) line(tx, pts[i - 1], pts[i]); if (n === 1) dot(tx, a);
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), m = 12 + s.z * 3; dirty = [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) - Math.min(...xs) + 2 * m, Math.max(...ys) - Math.min(...ys) + 2 * m];
@@ -62,11 +73,12 @@
 
     // ------------------------------------------------------------- one stroke
     let box = null; const place = (x, y) => [(x - box.left) / k, (y - box.top) / k];
-    const width = p => st.size / k * (0.45 + 1.25 * Math.pow(p, 0.75));          // light 0.45×, full pressure 1.7×
+    const width = p => st.size / k * (st.tool === 'mark' ? 1 : 0.45 + 1.25 * Math.pow(p, 0.75));      // light 0.45×, full pressure 1.7×
     function begin(x, y, p, how) {
       box = sheet.getBoundingClientRect(); const [a, b] = place(x, y);
       cur = { how, erase: st.tool === 'eraser', gone: [], pr: p, t: now(), x: a, y: b, s: { c: st.colour, z: st.size / k, p: [a, b, width(p)] } };
-      if (cur.erase) rub(a, b); else { pen(lx, colour(st.colour)); drawTail(cur.s, []); }
+      if (cur.erase) return rub(a, b);
+      if (st.tool === 'mark') cur.s.h = 1; live.style.opacity = cur.s.h ? SHEER : 1; pen(lx, colour(st.colour)); drawTail(cur.s, []);
     }
     function add(x, y, p) {
       const [a, b] = place(x, y), s = cur.s; if (cur.erase) return rub(a, b);
@@ -79,14 +91,14 @@
       const c = cur; if (!c) return; cur = null; if (dirty) { tx.clearRect(...dirty); dirty = null; }
       wipe(lx); stats.ms += now() - c.t;
       if (c.erase) { if (c.gone.length) { done.push({ off: c.gone }); undone.length = 0; } }
-      else if (ok || len(c.s) > 3) { strokes.push(c.s); whole(bx, c.s); done.push({ on: [c.s] }); undone.length = 0; len(c.s) === 1 ? stats.dots++ : stats.strokes++; }
+      else if (ok || len(c.s) > 3) { c.s.p = Float32Array.from(c.s.p); strokes.push(c.s); whole(bx, c.s); done.push({ on: [c.s] }); undone.length = 0; len(c.s) === 1 ? stats.dots++ : stats.strokes++; }
       if (o.onchange) o.onchange();
     }
     // the eraser takes whole strokes
     function rub(x, y) {
-      const r = 11 / k, hit = (a, b, c, d) => { const vx = c - a, vy = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (y - b) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(x - a - t * vx, y - b - t * vy) < r; };
+      const r = 11 / k, reach = s => (s.h ? Math.max(r, s.z / 2) : r), hit = (r, a, b, c, d) => { const vx = c - a, vy = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (y - b) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(x - a - t * vx, y - b - t * vy) < r; };
       let any = false;
-      for (const s of strokes) { if (s.off) continue; for (let i = 0; i < Math.max(1, len(s) - 1); i++) { const a = at(s, i), b = at(s, Math.min(i + 1, len(s) - 1)); if (hit(a[0], a[1], b[0], b[1])) { s.off = true; cur.gone.push(s); any = true; break; } } }
+      for (const s of strokes) { if (s.off) continue; for (let i = 0; i < Math.max(1, len(s) - 1); i++) { const a = at(s, i), b = at(s, Math.min(i + 1, len(s) - 1)); if (hit(reach(s), a[0], a[1], b[0], b[1])) { s.off = true; cur.gone.push(s); any = true; break; } } }
       if (any) redraw();
     }
 
@@ -97,6 +109,7 @@
     const seen = e => { if (e.pointerType !== 'pen') return; stats.pen = true; if (e.pressure > 0) { stats.pMin = Math.min(stats.pMin, e.pressure); stats.pMax = Math.max(stats.pMax, e.pressure); } };
     let id = null, last = 0;
     sheet.addEventListener('pointerdown', e => {
+      if (cur && cur.how === 'pointer' && e.pointerId !== id && writes(e)) end(true);            // the end of the last stroke got lost
       if (cur || !writes(e)) return;
       id = e.pointerId; last = 0; try { sheet.setPointerCapture(id); } catch {}
       if (e.pointerType === 'pen') lastPen = now(); if (e.pointerType !== 'touch') e.preventDefault(); seen(e); begin(e.clientX, e.clientY, press(e), 'pointer');
@@ -125,11 +138,13 @@
     sheet.addEventListener('touchmove', e => { if (cur && e.cancelable) e.preventDefault(); const t = cur && cur.how === 'touch' && find(e); if (t) { lastPen = now(); add(t.clientX, t.clientY, t.force || 0.5); if (!cur.erase) drawTail(cur.s, []); } }, { passive: false });
     for (const [n, ok] of [['touchend', true], ['touchcancel', false]]) sheet.addEventListener(n, e => { if (find(e)) { lastPen = now(); if (cur && cur.how === 'touch') end(ok); } });
     for (const n of ['gesturestart', 'contextmenu', 'selectstart', 'dragstart']) sheet.addEventListener(n, e => e.preventDefault());
+    for (const n of ['blur', 'pagehide']) addEventListener(n, () => end(true));
     let sy = null; addEventListener('scroll', () => { const y = root.scrollY; if (cur && sy != null) stats.scrolled += Math.abs(y - sy); sy = y; if (cur) box = sheet.getBoundingClientRect(); }, { passive: true, capture: true });
 
     const flip = (op, on) => { for (const s of op.on || []) s.off = !on; for (const s of op.off || []) s.off = on; redraw(); if (o.onchange) o.onchange(); };
     new ResizeObserver(resize).observe(sheet); resize();
-    return { strokes, stats, redraw, state: st,
+    return { strokes, stats, redraw, state: st, busy: () => !!cur, sincePen: () => now() - lastPen, hold(on) { held = on; if (!on) resize(); },
+      load(list, p) { if (cur) end(true); strokes.length = done.length = undone.length = 0; for (const s of list) strokes.push(s); Object.assign(st, p); redraw(); },
       set(p) { const was = st.paper + st.lines; Object.assign(st, p); if (st.paper + st.lines !== was) redraw(); },
       undo() { const op = done.pop(); if (op) { undone.push(op); flip(op, false); } }, redo() { const op = undone.pop(); if (op) { done.push(op); flip(op, true); } },
       clear() { const on = strokes.filter(s => !s.off); if (on.length) { done.push({ off: on }); undone.length = 0; flip({ off: on }, true); } },
