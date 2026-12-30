@@ -1,22 +1,25 @@
 /* Handwriting on a sheet of paper: the Pencil (or a mouse) writes, a finger scrolls.
  *   const p = INK.paper(sheet, {onchange});   sheet: an element with position:relative and a set size
- *   p.set({tool:'pen'|'eraser', size:2.4, finger:false}); p.undo(); p.redo(); p.clear(); p.redraw(); p.strokes; p.stats
+ *   p.set({tool:'pen'|'eraser', size:2.4, colour:'white', finger:false, paper:'dark'|'black', lines:'dots'|'ruled'|'blank'}); p.undo(); p.redo(); p.clear(); p.redraw(); p.strokes; p.stats
  * A stroke is {c: colour role, z: size, p: [x, y, width, …]} in paper units: the sheet is always 1000 units wide, so ink keeps its
  * place on any screen. Three layers: base (finished strokes), live (the settled part of this stroke), tail (its last few
  * millimetres, redrawn every time), so that one move never costs more than a few short lines. */
 (function (root) {
   'use strict';
   const W = 1000, now = () => performance.now();
-  const COLOURS = { ink: '--ink', teal: '--h-teal', amber: '--h-amber', rose: '--h-rose' };
+  // Light inks for dark paper. A thin line looks darker than a filled shape of the same colour, so these are a step brighter than the
+  // app's hues, and all of similar lightness: none shouts, and each reads at 8:1 or better on both papers.
+  const INKS = { white: '#f1f1ee', yellow: '#f3d97f', orange: '#f5b583', pink: '#f5a3ae', green: '#94d9ab', blue: '#93c5f8', violet: '#cdb2f5' };
+  const PAPERS = { dark: { bg: '#212124', dot: 'rgba(255,255,255,.2)', rule: 'rgba(255,255,255,.12)' }, black: { bg: '#000000', dot: 'rgba(255,255,255,.27)', rule: 'rgba(255,255,255,.17)' } };
 
   function paper(sheet, o = {}) {
     const layer = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; sheet.append(c); return c; };
     const [base, live, tail] = [layer(), layer(), layer()], [bx, lx, tx] = [base, live, tail].map(c => c.getContext('2d'));
-    const st = { tool: 'pen', size: 2.4, colour: 'ink', finger: false }, strokes = [], done = [], undone = [];
+    const st = { tool: 'pen', size: 2.4, colour: 'white', finger: false, paper: 'dark', lines: 'dots' }, strokes = [], done = [], undone = [];
     // what the trial page reports
     const stats = { strokes: 0, dots: 0, moves: 0, points: 0, ms: 0, delay: [], gaps: [], pMin: 1, pMax: 0, rescued: 0, palms: 0, cancelled: 0, scrolled: 0, coalesced: 'getCoalescedEvents' in (root.PointerEvent || {}).prototype, predicted: 'getPredictedEvents' in (root.PointerEvent || {}).prototype, pen: false };
     let k = 1, dpr = 1, cur = null, lastPen = -1e9, dirty = null;   // k: screen pixels per paper unit
-    const colour = c => getComputedStyle(sheet).getPropertyValue(COLOURS[c] || COLOURS.ink).trim() || '#e8e8ea';
+    const colour = c => INKS[c] || INKS.white;
 
     // ------------------------------------------------------------- drawing
     const pen = (x, c) => { x.strokeStyle = x.fillStyle = c; x.lineCap = x.lineJoin = 'round'; };
@@ -32,7 +35,16 @@
       line(x, mid(at(s, n - 2), at(s, n - 1)), at(s, n - 1));
     }
     const wipe = x => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, base.width, base.height); x.restore(); };
-    function redraw() { wipe(bx); for (const s of strokes) if (!s.off) whole(bx, s); }
+    // The pattern is measured in paper units like the ink, so words stay on their line when the iPad is turned; its lines are then
+    // moved to whole pixels, which keeps every one of them equally sharp.
+    function pattern() {
+      const P = PAPERS[st.paper] || PAPERS.dark, s = k * dpr, H = base.height; sheet.style.backgroundColor = P.bg; if (st.lines === 'blank') return;
+      bx.save(); bx.setTransform(1, 0, 0, 1, 0, 0);
+      if (st.lines === 'ruled') { bx.fillStyle = P.rule; const t = Math.max(1, Math.round(dpr)); for (let y = 80; y * s < H - 20 * s; y += 40) bx.fillRect(0, Math.round(y * s), base.width, t); }
+      else { bx.fillStyle = P.dot; const g = W / 35, r = 1.15 * dpr; bx.beginPath(); for (let y = g; y * s < H; y += g) for (let x = g; x < W - 1; x += g) { const a = Math.round(x * s), b = Math.round(y * s); bx.moveTo(a + r, b); bx.arc(a, b, r, 0, 7); } bx.fill(); }
+      bx.restore();
+    }
+    function redraw() { wipe(bx); pattern(); for (const s of strokes) if (!s.off) whole(bx, s); }
     function resize() {
       const w = sheet.clientWidth, h = sheet.clientHeight; if (!w || !h) return;
       dpr = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(16e6 / (w * h))); k = w / W;      // Safari draws nothing above 16.7 million pixels
@@ -118,10 +130,10 @@
     const flip = (op, on) => { for (const s of op.on || []) s.off = !on; for (const s of op.off || []) s.off = on; redraw(); if (o.onchange) o.onchange(); };
     new ResizeObserver(resize).observe(sheet); resize();
     return { strokes, stats, redraw, state: st,
-      set: p => Object.assign(st, p),
+      set(p) { const was = st.paper + st.lines; Object.assign(st, p); if (st.paper + st.lines !== was) redraw(); },
       undo() { const op = done.pop(); if (op) { undone.push(op); flip(op, false); } }, redo() { const op = undone.pop(); if (op) { done.push(op); flip(op, true); } },
       clear() { const on = strokes.filter(s => !s.off); if (on.length) { done.push({ off: on }); undone.length = 0; flip({ off: on }, true); } },
       can: () => ({ undo: done.length > 0, redo: undone.length > 0, clear: strokes.some(s => !s.off) }) };
   }
-  root.INK = { paper };
+  root.INK = { paper, INKS, PAPERS };
 })(window);

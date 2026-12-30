@@ -25,13 +25,16 @@ h1{margin:0;font:600 18px/1.2 "Space Grotesk",sans-serif;color:var(--ink);margin
 .set button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
 .set button[aria-disabled=true]{color:var(--dim);opacity:.55;cursor:default}
 .wt i{display:block;width:22px;border-radius:5px;background:currentColor}
+.row2{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.inks{margin-right:auto}.set.inks button{min-width:44px;padding:0;border-radius:50%}.set.inks button[aria-pressed=true]{background:none}
+.inks i{width:24px;height:24px;border-radius:50%;background:var(--k);transition:transform .12s}.inks [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--k)}
+.seg{background:var(--bg2);border-radius:13px;padding:2px}.set.seg button{height:40px;padding:0 13px}
 .done{height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
 main{max-width:940px;margin:0 auto;padding:16px 16px 80px}
 .how{margin:0 0 16px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:6px 28px;font-size:15px;color:var(--text)}
 .how li{display:flex;gap:10px}.how b{color:var(--h-teal);font-weight:600}
 .say{margin:0 0 14px;color:var(--h-amber);font-size:15px}
-.sheet{position:relative;width:100%;aspect-ratio:1/1.55;border-radius:14px;background-color:#212124;background-image:radial-gradient(#434349 1.1px,transparent 1.3px);background-size:26px 26px;overflow:hidden;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.sheet.light{--ink:#1d1d24;--h-teal:#0f6e66;background-color:#f6f4ee;background-image:radial-gradient(#c9c5b8 1.1px,transparent 1.3px)}
+.sheet{position:relative;width:100%;aspect-ratio:1/1.55;border-radius:14px;background-color:#212124;box-shadow:0 0 0 1px var(--line);overflow:hidden;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .note{margin:12px 0 0;color:var(--mute);font-size:14px}
 dialog{width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto;border:0;border-radius:20px;background:var(--panel);color:var(--text);padding:24px}
 dialog::backdrop{background:rgba(6,6,10,.62)}
@@ -61,10 +64,14 @@ dt,dd{padding:9px 0;border-top:1px solid var(--line);margin:0;font-size:15px}dt{
     <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5 4 9.500 8.500 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
     <button id="redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5 20 9.500 15.500 14M20 9.500H10a5.500 5.500 0 0 0 0 11h3"/></svg></button>
     <button id="clear">Clear</button>
-    <button id="light" aria-pressed="false">Light paper</button>
     <button id="finger" aria-pressed="false">Finger writes</button>
   </div>
   <button class="done" id="results">Results</button>
+  <div class="row2">
+    <div class="set inks" role="group" aria-label="Pencil colour" id="inks"></div>
+    <div class="set seg" role="group" aria-label="Paper"><button data-paper="dark" aria-pressed="true">Dark</button><button data-paper="black" aria-pressed="false">Black</button></div>
+    <div class="set seg" role="group" aria-label="Pattern"><button data-lines="dots" aria-pressed="true">Dotted</button><button data-lines="ruled" aria-pressed="false">Ruled</button><button data-lines="blank" aria-pressed="false">Blank</button></div>
+  </div>
 </header>
 <main>
   <ol class="how">
@@ -90,13 +97,21 @@ dt,dd{padding:9px 0;border-top:1px solid var(--line);margin:0;font-size:15px}dt{
 <script>
 const $=id=>document.getElementById(id),sheet=$('sheet');
 const pad=INK.paper(sheet,{onchange:paint});
+$('inks').innerHTML=Object.keys(INK.INKS).map(k=>`<button data-ink="${k}" aria-pressed="${k==='white'}" aria-label="${k[0].toUpperCase()+k.slice(1)}" style="--k:${INK.INKS[k]}"><i></i></button>`).join('');
 function paint(){const c=pad.can();for(const k of['undo','redo','clear'])$(k).setAttribute('aria-disabled',!c[k])}
 paint();
 const press=(sel,b)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{press('[data-tool]',b);pad.set({tool:b.dataset.tool})});
-document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{press('[data-size]',b);press('[data-tool]',document.querySelector('[data-tool=pen]'));pad.set({size:+b.dataset.size,tool:'pen'})});
 $('undo').onclick=()=>pad.undo();$('redo').onclick=()=>pad.redo();$('clear').onclick=()=>pad.clear();
-$('light').onclick=()=>{const on=sheet.classList.toggle('light');$('light').setAttribute('aria-pressed',on);pad.redraw()};
+// colour, width and paper are remembered on this device
+const KEY='lh.pad',PICK={ink:'colour',size:'size',paper:'paper',lines:'lines'};
+function pick(kind,v){const b=document.querySelector(`[data-${kind}="${v}"]`);if(!b)return;press(`[data-${kind}]`,b);pad.set({[PICK[kind]]:kind==='size'?+v:v})}
+document.querySelectorAll('[data-ink],[data-size],[data-paper],[data-lines]').forEach(b=>b.onclick=()=>{
+  const kind=Object.keys(PICK).find(k=>k in b.dataset);pick(kind,b.dataset[kind]);
+  if(kind==='ink'||kind==='size'){press('[data-tool]',document.querySelector('[data-tool=pen]'));pad.set({tool:'pen'})}
+  try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(Object.entries(PICK).map(([k,f])=>[k,pad.state[f]]))))}catch{}
+});
+try{const s=JSON.parse(localStorage.getItem(KEY))||{};for(const k in PICK)if(s[k])pick(k,s[k])}catch{}
 const finger=on=>{$('finger').setAttribute('aria-pressed',on);pad.set({finger:on})};
 $('finger').onclick=()=>finger(!pad.state.finger);
 // a finger on a device without a Pencil: say what to do, once
