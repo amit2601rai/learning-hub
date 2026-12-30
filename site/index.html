@@ -1120,7 +1120,7 @@ function brow(p,where){
 function renderBlogs(r){
   const b=r.a&&BLOG.blogs.find(x=>x.id===r.a);
   if(!b){
-    const bs=BLOG.blogs.filter(b=>blogField(b)===r.s),ids=new Set(bs.map(b=>b.id)),ps=BLOG.posts.filter(p=>ids.has(p.b));fieldHead(r);
+    const bs=BLOG.blogs.filter(b=>b.n&&blogField(b)===r.s),ids=new Set(bs.map(b=>b.id)),ps=BLOG.posts.filter(p=>ids.has(p.b));fieldHead(r);
     $('v-list').innerHTML=ps.length?`<div class="awrap"><nav class="wrs" aria-label="Blogs">${bs.map(b=>`<a class="wr" href="#blogs/${esc(b.id)}">${tile(blogCat(b.id))}<span>${esc(blogName(b))}</span></a>`).join('')}</nav><h3 class="sec">Latest posts</h3><div class="ilist">${ps.slice(0,shown).map(p=>brow(p,true)).join('')}</div>${ps.length>shown?'<div class="more"><button class="btn" id="more">Show more</button></div>':''}</div>`:empty('No posts here yet',BLOG.at?'The next build reads this field’s blogs. They’re listed in site/blogs.txt.':'Blogs appear after the next build.');return}
   const posts=BLOG.posts.filter(p=>p.b===b.id);
   head(b.name,{up:'#blogs/'+blogField(b),cat:blogCat(b.id),sub:`${SUBJ[blogField(b)]}, ${many(posts.length,'post')}`});
