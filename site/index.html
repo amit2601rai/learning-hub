@@ -218,6 +218,11 @@ h3.sec a{color:inherit}
 /* ---------- reader ---------- */
 
 /* ---------- favourites, to-do, progress ---------- */
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 20px}
+.pdc a{display:block;color:var(--ink)}.pdc canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:14px;background:#212124;box-shadow:0 0 0 1px var(--line2)}
+.pdc b{display:block;margin-top:11px;font-weight:600;font-size:calc(15.5px*var(--fs));line-height:1.35}.pdc>div{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pdc small{padding-top:4px;color:var(--mute);font-size:calc(13px*var(--fs));line-height:1.5}.pdc .me-b{margin:-3px -10px 0 0}
+@media(hover:hover){.pdc a:hover canvas{box-shadow:0 0 0 2px var(--c)}}
 .cw{position:relative}
 .cw>.me-b{position:absolute;right:-12px;bottom:-12px}
 .d-acts{display:flex;gap:2px;margin:6px 0 -4px -12px}
@@ -461,7 +466,8 @@ dialog::backdrop{background:rgba(4,5,12,.78)}
     </div>
     <div class="box">
       <h3>Your learning data</h3>
-      <p>Favourites, to-dos, progress and history are stored in this browser only. They don’t follow you to another device, and clearing the browser’s data deletes them, so save a backup now and then. Restoring adds the backup to what’s here and never removes anything.</p>
+      <p>Favourites, to-dos, progress, history and notepads are stored in this browser only. They don’t follow you to another device, and clearing the browser’s data deletes them, so save a backup now and then. Restoring adds the backup to what’s here and never removes anything.</p>
+      <p id="s-bk"></p>
       <div class="btns"><button class="btn" id="bk-save">Save a backup</button><button class="btn" id="bk-load">Restore a backup</button><button class="btn" id="clear-hist">Clear watch history</button></div>
       <input type="file" id="bk-file" accept=".json,application/json" hidden>
     </div>
@@ -487,6 +493,7 @@ dialog::backdrop{background:rgba(4,5,12,.78)}
 
 <script src="core.js"></script>
 <script src="engine/me.js"></script>
+<script src="engine/pages.js"></script>
 <script>
 {
 // The four fields. AI and databases research are part of computer science; the video library still files AI under its own track.
@@ -498,7 +505,7 @@ const ATR=Object.assign({},SUBJ,{growth:'Career & Growth'});
 const HUES=['orange','teal','violet','amber','blue','rose','lime','cyan'];
 const LABEL={};for(const s in TOPICS)for(const[k,l]of TOPICS[s])LABEL[s+':'+k]=l;
 const VIEWS=['home','learn','browse','courses','news','blogs','me','search','settings'];
-const TABS=[['overview','Progress'],['todo','To-do'],['favourites','Favourites'],['continue','Continue']];
+const TABS=[['overview','Progress'],['todo','To-do'],['favourites','Favourites'],['continue','Continue'],['notepads','Notepads']];
 const VID=[['courses','Courses'],['browse','Talks']];   // the two sections of Videos; each keeps its own address
 const PAGE=60,STALE=3*3600e3;
 
@@ -936,7 +943,9 @@ function renderTodo(){
   }
   paintWhen();$('td-list').innerHTML=tdList();
   const fs=ME.favs(),rs=hist.map(h=>snap(h.k,h.id)).filter(Boolean);
-  $('td-more').innerHTML=`<h3 class="sec gap">Favourites${fs.length>3?see('#me/favourites',`All ${n(fs.length)}`):''}</h3>${fs.length?`<div class="ilist">${fs.slice(0,3).map(anyRow).join('')}</div>`:'<p class="lead">Tap the star on a module, lecture or post to keep it here.</p>'}`+
+  const ps=padMods();
+  $('td-more').innerHTML=(ps.length?`<h3 class="sec gap">Notepads${see('#me/notepads',ps.length>3?`All ${n(ps.length)}`:'See all')}</h3><div class="ilist">${ps.slice(0,3).map(padRow).join('')}</div>`:'')+
+    `<h3 class="sec${ps.length?'':' gap'}">Favourites${fs.length>3?see('#me/favourites',`All ${n(fs.length)}`):''}</h3>${fs.length?`<div class="ilist">${fs.slice(0,3).map(anyRow).join('')}</div>`:'<p class="lead">Tap the star on a module, lecture or post to keep it here.</p>'}`+
     (rs.length?`<h3 class="sec">Recently opened${see('#me/continue')}</h3><div class="ilist">${rs.slice(0,3).map(anyRow).join('')}</div>`:'');
 }
 const whenDate=()=>(ME.quickDates(ME.ymd()).find(x=>x[0]===tdWhen)||['',''])[1];
@@ -969,6 +978,32 @@ function todayStrip(){
   const d=dueTodos();if(!d.length)return'';const today=ME.ymd();
   return`<h3 class="sec">Today${see('#list',d.length>3?`All ${n(d.length)}`:'My list')}</h3><div class="ilist">${d.slice(0,3).map(t=>tdRow(t,today)).join('')}</div>`;
 }
+
+// ---------- handwritten notepads ----------
+// newest first, from the short summary; [{m: module id, up: last written on, x: the module}]
+const padMods=()=>Object.entries(window.PAGES&&PAGES.sums()||{}).map(([m,o])=>({m,...o,x:ART.articles.find(x=>x.m===m)})).filter(p=>p.x&&p.n).sort((a,b)=>b.up-a.up);
+const padInfo=p=>'Written '+ago(p.up);
+const padRow=p=>`<div class="rw"><a class="row" href="${esc(p.x.f)}" data-pad data-art="${esc(p.x.id)}">${tile(catOf(p.x))}<span class="rt">${esc(p.x.t)}<small>${padInfo(p)}</small></span></a>${padMore(p)}</div>`;
+const padMore=p=>`<button type="button" class="me-b" data-padpdf="${esc(p.m)}" aria-label="Save as PDF: ${esc(p.x.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7.500l4-4 4 4M6 11H5v9.500h14V11h-1"/></svg></button>`;
+const lastBk=()=>{const t=ME.lastBackup();return t?`Last backup ${ago(t)}.`:'No backup yet.'};
+async function renderPads(){
+  head('Notepads',{up:'#list'});const ps=padMods();
+  if(!ps.length){$('v-list').innerHTML=empty('Nothing handwritten yet','Open a module on an iPad and tap the pencil at the top. What you write there is listed here.');return}
+  $('v-list').innerHTML=`<div class="pads">${ps.map(p=>`<div class="pdc" style="--c:${catOf(p.x).c}"><a href="${esc(p.x.f)}" data-pad data-art="${esc(p.x.id)}"><canvas data-m="${esc(p.m)}" aria-hidden="true"></canvas><b>${esc(p.x.t)}</b></a><div><small>${esc(whereIs(p.x))}<br>${padInfo(p)}</small>${padMore(p)}</div></div>`).join('')}</div>
+    <p class="lead" style="margin-top:26px">Notepads are kept on this device only. <span id="bk-last">${lastBk()}</span></p><button type="button" class="btn" data-backup>Save a backup</button>`;
+  // pictures of the part written on last, as they come into view
+  const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);try{const l=PAGES.place(await PAGES.list(e.target.dataset.m)),p=l.sort((a,b)=>b.up-a.up)[0];if(p)await PAGES.preview(e.target,p)}catch{}}),{rootMargin:'300px'});
+  document.querySelectorAll('.pdc canvas').forEach(c=>io.observe(c));
+}
+function pdfSheet(m){
+  const x=ART.articles.find(y=>y.m===m);if(!x)return;sheetFrom='';$('sh-t').textContent='Save as PDF';
+  $('sh-l').innerHTML=[['','As it looks','dark paper, light ink'],['1','On white','for printing']].map(([w,a,b])=>`<li><button type="button" data-pdf="${esc(m)}" data-white="${w}"><span>${a}</span><small>${b}</small></button></li>`).join('');$('sheet').showModal();
+}
+async function savePdf(m,white){
+  $('sheet').close();const x=ART.articles.find(y=>y.m===m);
+  try{const l=PAGES.place(await PAGES.list(m));await ME.deliver(await PAGES.file(x.t,PAGES.join(l),l[0].lines,white))}catch{ME.toast('The PDF couldn’t be made')}
+}
+const doBackup=()=>ME.saveBackup().then(r=>{if(!r)return;ME.toast('Backup saved'+(r.pads?`, with ${many(r.pads,'notepad')}`:''));if($('bk-last'))$('bk-last').textContent=lastBk();if($('s-bk'))$('s-bk').textContent=lastBk()},()=>ME.toast('The backup couldn’t be made. Please try again.'));
 
 // ---------- favourites ----------
 const favKind=f=>f.k==='p'?'modules':f.k==='a'?'modules':f.k==='c'||f.k==='v'?'videos':'posts';
@@ -1037,6 +1072,7 @@ function renderMe(r){
   if(r.tab==='todo')return renderTodo();
   if(r.tab==='favourites')return renderFavs(r);
   if(r.tab==='continue')return renderContinue();
+  if(r.tab==='notepads')return renderPads();
   renderOverview();
 }
 
@@ -1044,6 +1080,7 @@ function renderSettings(){
   head('Settings',{up:'#home'});
   const o={...LOOK.get(),size:LOOK.step()},seg=(id,k,xs)=>{$(id).innerHTML=xs.map(([v,l])=>`<button type="button" data-look="${k}" data-val="${v}" aria-pressed="${String(o[k])===String(v)}">${l}</button>`).join('')};
   seg('s-tone','tone',[['grey','Charcoal'],['warm','Warm'],['night','Warm at night']]);seg('s-size','size',[[0,'Default'],[1,'Large'],[2,'Larger']]);
+  $('s-bk').textContent=lastBk();
   $('s-when').textContent=lib.at?`Last built ${ago(lib.at)}.`:'Not loaded yet.';
   $('s-stats').innerHTML=[[lib.videos.length,'videos'],[lib.courses.length,'courses'],[ART.articles.length,'modules'],[lib.channels.length,'channels']].map(([a,b])=>`<div><b>${n(a)}</b><span>${b}</span></div>`).join('');
   const per=TRACKS.map(s=>[s,lib.videos.filter(x=>x.fs.includes(s)).length+lib.courses.filter(x=>x.fs.includes(s)).length]);
@@ -1264,11 +1301,13 @@ document.addEventListener('click',e=>{
   else if(b.classList.contains('les'))playLesson(+b.dataset.i);
   else if(b.id==='more'){shown+=PAGE;render()}
   else if(b.id==='clear-hist'||b.id==='clear-hist2'){const was=hist;hist=[];LS.set('lh.hist',hist);render();ME.toast('History cleared','Undo',()=>{hist=was;LS.set('lh.hist',hist);render()})}
-  else if(b.id==='bk-save')ME.saveBackup().then(ok=>ok&&ME.toast('Backup saved'));
+  else if(b.id==='bk-save'||'backup'in b.dataset)doBackup();
+  else if(b.dataset.padpdf)pdfSheet(b.dataset.padpdf);
+  else if(b.dataset.pdf)savePdf(b.dataset.pdf,!!b.dataset.white);
   else if(b.id==='bk-load')$('bk-file').click();
 });
 $('bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const c=ME.restore(await f.text());ME.toast(`Restored: ${c.favs} favourite${c.favs===1?'':'s'}, ${c.todos} to-do${c.todos===1?'':'s'}, ${c.mods} module${c.mods===1?'':'s'}`)}catch(err){ME.toast(err.message)}};
+  try{const c=await ME.restore(await f.text());ME.toast(`Restored: ${[many(c.favs,'favourite'),many(c.todos,'to-do'),many(c.mods,'module'),...(c.pads?[many(c.pads,'notepad')]:[])].join(', ')}`)}catch(err){ME.toast(err.message)}};
 $('q').oninput=()=>{shown=PAGE;render()};
 $('q').onkeydown=e=>{if(e.key==='Enter')$('q').blur()};
 $('refresh').onclick=refresh;
@@ -1286,6 +1325,8 @@ document.addEventListener('click',e=>{
   else if(b.dataset.look){LOOK.set({[b.dataset.look]:b.dataset.look==='size'?+b.dataset.val:b.dataset.val});renderSettings();document.querySelector(`[data-look="${b.dataset.look}"][data-val="${b.dataset.val}"]`).focus()}
   else $('sheet').close();
 });
+// a notepad's link opens the module with its notepad
+document.addEventListener('click',e=>{if(e.target.closest('a[data-pad]'))try{sessionStorage.setItem('lh.pad.open','1')}catch{}},true);
 // "/" or Ctrl/Cmd+K: search from anywhere
 addEventListener('keydown',e=>{
   if($('dlg').open||$('sheet').open)return;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
@@ -1330,6 +1371,7 @@ ME.onChange(what=>{if(what==='storage'||what==='restore')reload();const r=route(
   if(r.v==='me'||what==='restore'||what==='storage')render();else{sideNav(r);if($('today'))$('today').innerHTML=todayStrip()}});
 ME.clock(()=>{if($('dlg').open){const x=curCourse?lib.courses.find(c=>c.id===curCourse):lib.videos.find(v=>v.id===curVideo);return{track:x?x.fs[0]:'cs',hold:true}}
   return null});
+if(window.PAGES)PAGES.ready.then(r=>{if(r&&route().v==='me')render()});      // the notepads were just counted
 if(returning&&NAV.shown[curHash])shown=NAV.shown[curHash];
 sideState();
 render();

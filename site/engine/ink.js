@@ -8,7 +8,7 @@
  * what is in view and a margin around it, and move along as you scroll. */
 (function (root) {
   'use strict';
-  const W = 1000, RULE = 50, DOTS = 28, SHEER = 0.32, now = () => performance.now();
+  const W = 1000, RULE = 50, DOTS = 25, SHEER = 0.32, now = () => performance.now();
   // Light inks for dark paper. A thin line looks darker than a filled shape of the same colour, so these are a step brighter than the
   // app's hues, and all of similar lightness: none shouts, and each reads at 8:1 or better on both papers.
   const INKS = { white: '#f1f1ee', yellow: '#f3d97f', orange: '#f5b583', pink: '#f5a3ae', green: '#94d9ab', blue: '#93c5f8', violet: '#cdb2f5' };
@@ -50,7 +50,7 @@
       const P = PAPERS[st.paper] || PAPERS.dark, s = k * dpr, ox = win.x * dpr, oy = win.y * dpr, H = sheet.clientHeight / k; sheet.style.backgroundColor = P.bg; if (st.lines === 'blank') return;
       const from = (o, g) => Math.max(1, Math.floor(o / s / g)), out = (v, max) => v < -9 || v > max + 9;      // only what the layer covers
       gx.save(); gx.setTransform(1, 0, 0, 1, 0, 0);
-      if (st.lines === 'ruled') { gx.fillStyle = P.rule; const t = Math.max(1, Math.round(dpr)); for (let i = Math.max(2, from(oy, RULE)); i * RULE < H - RULE / 2; i++) { const b = Math.round(i * RULE * s - oy); if (b > base.height) break; gx.fillRect(0, b, base.width, t); } }
+      if (st.lines === 'ruled') { gx.fillStyle = P.rule; const t = Math.max(1, Math.round(dpr)); for (let i = from(oy, RULE); i * RULE < H; i++) { const b = Math.round(i * RULE * s - oy); if (b > base.height) break; gx.fillRect(0, b, base.width, t); } }
       else { gx.fillStyle = P.dot; const g = W / DOTS, r = Math.min(1.8, Math.max(0.7, 1.15 * Math.sqrt(k * 1000 / 640))) * dpr; gx.beginPath(); for (let i = from(oy, g); i * g < H - 1; i++) { const b = Math.round(i * g * s - oy); if (b > base.height + 9) break; for (let j = from(ox, g); j < DOTS; j++) { const a = Math.round(j * g * s - ox); if (out(a, base.width)) continue; gx.moveTo(a + r, b); gx.arc(a, b, r, 0, 7); } } gx.fill(); }
       gx.restore();
     }
@@ -69,10 +69,11 @@
         const v = o.view.getBoundingClientRect(), s = sheet.getBoundingClientRect(), cut = (p, len, full, m) => { const from = Math.max(0, Math.floor(p - m)), to = Math.min(full, Math.ceil(p + len + m)); return [from, Math.max(1, to - from)]; };
         const L = v.left - s.left, T = v.top - s.top, whole = size === w + 'x' + h + '@' + d;
         if (whole && Math.max(0, L) >= win.x && Math.min(w, L + v.width) <= win.x + win.w && Math.max(0, T) >= win.y && Math.min(h, T + v.height) <= win.y + win.h) return;      // still covered
-        const f = Math.max(0.1, Math.min(0.5, (Math.sqrt(MOST / (v.width * v.height * d * d)) - 1) / 2)); [a.x, a.w] = cut(L, v.width, w, v.width * f); [a.y, a.h] = cut(T, v.height, h, v.height * f);
+        const f = Math.max(0.1, Math.min(0.5, (Math.sqrt(MOST / (v.width * v.height * d * d)) - 1) / 2)); [a.x, a.w] = cut(L, v.width, w, v.width * f);
+        [a.y, a.h] = cut(T, v.height, h, Math.max(v.height * 0.1, Math.min(v.height * 1.5, (MOST / (a.w * d * d) - v.height) / 2)));      // the rest of the room goes above and below: that is where you scroll
       } else { d = Math.min(d, Math.sqrt(16e6 / (w * h))); if (size === w + 'x' + h + '@' + d && win.w === w && win.h === h) return; }      // Safari draws nothing above 16.7 million pixels
       size = w + 'x' + h + '@' + d; dpr = d; k = w / W; win = a;
-      for (const c of [ground, base, live, tail]) { c.width = Math.round(a.w * dpr); c.height = Math.round(a.h * dpr); c.style.left = 100 * a.x / w + '%'; c.style.top = 100 * a.y / h + '%'; c.style.width = 100 * a.w / w + '%'; c.style.height = 100 * a.h / h + '%'; }
+      for (const c of [ground, base, live, tail]) { const cw = Math.round(a.w * dpr), ch = Math.round(a.h * dpr); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } c.style.left = 100 * a.x / w + '%'; c.style.top = 100 * a.y / h + '%'; c.style.width = 100 * a.w / w + '%'; c.style.height = 100 * a.h / h + '%'; }
       for (const x of [gx, bx, lx, tx]) x.setTransform(k * dpr, 0, 0, k * dpr, -a.x * dpr, -a.y * dpr);
       redraw();
     }
@@ -105,10 +106,11 @@
     function end(ok) {
       const c = cur; if (!c) return; cur = null; if (dirty) { tx.clearRect(...dirty); dirty = null; }
       wipe(lx); stats.ms += now() - c.t;
-      if (c.erase) { if (c.gone.length) { done.push({ off: c.gone }); undone.length = 0; } }
-      else if (ok || len(c.s) > 3) { c.s.p = Float32Array.from(c.s.p); strokes.push(c.s); whole(bx, c.s); done.push({ on: [c.s] }); undone.length = 0; len(c.s) === 1 ? stats.dots++ : stats.strokes++; }
+      let op = {};
+      if (c.erase) { if (c.gone.length) { done.push(op = { off: c.gone }); undone.length = 0; } }
+      else if (ok || len(c.s) > 3) { c.s.p = Float32Array.from(c.s.p); strokes.push(c.s); whole(bx, c.s); done.push(op = { on: [c.s] }); undone.length = 0; len(c.s) === 1 ? stats.dots++ : stats.strokes++; }
       if (late) { late = false; resize(); }
-      if (o.onchange) o.onchange();
+      if (o.onchange) o.onchange(op);                                                          // {on, off}: the strokes that came and went
     }
     // the eraser takes whole strokes
     function rub(x, y) {
@@ -157,14 +159,16 @@
     for (const n of ['blur', 'pagehide']) addEventListener(n, () => end(true));
     let sy = null; addEventListener('scroll', () => { const y = root.scrollY; if (cur && sy != null) stats.scrolled += Math.abs(y - sy); sy = y; if (cur) box = sheet.getBoundingClientRect(); }, { passive: true, capture: true });
 
-    const flip = (op, on) => { for (const s of op.on || []) s.off = !on; for (const s of op.off || []) s.off = on; redraw(); if (o.onchange) o.onchange(); };
+    const flip = (op, on) => { for (const s of op.on || []) s.off = !on; for (const s of op.off || []) s.off = on; redraw(); if (o.onchange) o.onchange(op); };
     const ro = new ResizeObserver(resize); ro.observe(sheet); if (o.view) ro.observe(o.view); resize();
-    return { strokes, stats, redraw, state: st, busy: () => !!cur, sincePen: () => now() - lastPen, hold(on) { held = on; if (!on) resize(); },
+    return { strokes, stats, redraw, state: st, busy: () => !!cur, finish: () => end(true), sincePen: () => now() - lastPen, hold(on) { held = on; if (!on) resize(); },
       load(list, p) { if (cur) end(true); strokes.length = done.length = undone.length = 0; for (const s of list) strokes.push(s); Object.assign(st, p); redraw(); },
       set(p) { const was = st.paper + st.lines; Object.assign(st, p); if (st.paper + st.lines !== was) redraw(); },
       undo() { const op = done.pop(); if (op) { undone.push(op); flip(op, false); } }, redo() { const op = undone.pop(); if (op) { done.push(op); flip(op, true); } },
-      clear() { const on = strokes.filter(s => !s.off); if (on.length) { done.push({ off: on }); undone.length = 0; flip({ off: on }, true); } },
+      clear() { const on = strokes.filter(s => !s.off); if (on.length) { done.push({ off: on }); undone.length = 0; flip({ off: on }, true); } return on; },
+      bring(on) { const op = { on: on.filter(s => s.off) }; if (op.on.length) { done.push(op); undone.length = 0; flip(op, true); } },      // back again, whatever was written since
+      depth: () => strokes.reduce((d, s) => (s.off ? d : Math.max(d, span(s)[3])), 0),
       can: () => ({ undo: done.length > 0, redo: undone.length > 0, clear: strokes.some(s => !s.off) }) };
   }
-  root.INK = { paper, INKS, PAPERS };
+  root.INK = { paper, INKS, PAPERS, RULE, DOTS, SHEER };
 })(window);
