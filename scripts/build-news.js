@@ -10,7 +10,7 @@ const SITE = path.join(__dirname, '..', 'site');
 const [owner, repo] = (process.env.GITHUB_REPOSITORY || '/').split('/');
 const PREV_URL = process.env.PREV_NEWS_URL || (owner && `https://${owner}.github.io/${repo}/news.json`);
 const UA = { 'user-agent': 'LearningHub/1.0 (+https://github.com/amit2601rai/learning-hub)', accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' };
-const KEEP_DAYS = 60, DEFAULT_MAX = 60, STREAMS = ['cs', 'maths', 'physics', 'space', 'ai'], KINDS = ['paper', 'news', 'launch', 'essay'];
+const KEEP_DAYS = 60, DEFAULT_MAX = 60, STREAMS = ['cs', 'maths', 'physics', 'space', 'ai'], KINDS = ['paper', 'news', 'launch'];
 
 function parseList(txt) {
   const out = [];
@@ -38,7 +38,7 @@ function clean(src, it) {
   s = s.replace(/\s*(The post .* appeared first on .*|Continue reading.*|Read more.*)$/i, '').trim();
   if (s.length > 280) s = s.slice(0, 277).replace(/\s+\S*$/, '') + '…';
   const by = (it.by || []).join(', ').split(/,\s*/).filter(Boolean);
-  return { t: it.t, u: it.u, d: it.d, s, a: by.length > 3 ? by.slice(0, 3).join(', ') + ' et al.' : by.join(', ') };
+  return { t: it.t.replace(/ --+ /g, ' – '), u: it.u, d: it.d, s, a: by.length > 3 ? by.slice(0, 3).join(', ') + ' et al.' : by.join(', ') };
 }
 
 async function get(url) {

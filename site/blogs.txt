@@ -1,10 +1,29 @@
-# Blogs shown under Articles → Blogs. One per line:  <feed URL>  <short id>  [author="Name"]  # name: about
+# The blogs of each field (a field → Blogs). One per line:  <feed URL>  <short id>  field=<cs|maths|physics|space|ai>  [author="Name"]  [max=N]  # name: about
+# field=…  where it is shown (ai is part of Computer Science); without it: cs.
 # author="…" keeps only that author's posts (for company blogs with many writers).
+# max=N    keeps the newest N posts of a blog with a very long archive.
 # pages="…{n}…" also reads the blog's listing pages (n = 1, 2, … until a page has no new posts),
 #   for blogs whose feed only carries recent posts.
 # RSS 2.0 and Atom feeds both work. Posts accumulate across builds, so feeds that only
 # carry recent posts still build up an archive. Edit on GitHub; the site rebuilds.
 
-https://brooker.co.za/blog/rss.xml                   brooker   # Marc Brooker: distributed systems, databases, correctness (AWS)
-https://muratbuffalo.blogspot.com/feeds/posts/default murat    # Murat Demirbas (Metadata): distributed systems, TLA+, paper reviews
-https://planetscale.com/blog/feed.atom              dicken   author="Ben Dicken"   pages="https://planetscale.com/blog?page={n}"   # Ben Dicken (PlanetScale): databases, storage, Postgres & MySQL internals, interactive explainers
+# ---- Computer science ----
+https://brooker.co.za/blog/rss.xml                   brooker   field=cs   # Marc Brooker: distributed systems, databases, correctness (AWS)
+https://muratbuffalo.blogspot.com/feeds/posts/default murat    field=cs   # Murat Demirbas (Metadata): distributed systems, TLA+, paper reviews
+https://planetscale.com/blog/feed.atom              dicken   field=cs   author="Ben Dicken"   pages="https://planetscale.com/blog?page={n}"   # Ben Dicken (PlanetScale): databases, storage, Postgres & MySQL internals, interactive explainers
+https://www.allthingsdistributed.com/atom.xml       vogels   field=cs   # Werner Vogels (All Things Distributed): how large systems are built and run at AWS
+https://scottaaronson.blog/?feed=rss2               aaronson field=cs   # Scott Aaronson (Shtetl-Optimized): complexity theory and quantum computing
+https://jack-clark.net/feed/                        importai field=ai   # Import AI (Jack Clark): weekly digest of notable AI research
+https://bair.berkeley.edu/blog/feed.xml             bair     field=ai   # Berkeley AI (BAIR): the lab's researchers explain their own papers
+
+# ---- Mathematics ----
+https://terrytao.wordpress.com/feed/                tao      field=maths  # Terence Tao: research and expository mathematics
+https://gilkalai.wordpress.com/feed/                kalai    field=maths  # Gil Kalai (Combinatorics and more): combinatorics, convexity, theory of computing
+
+# ---- Physics ----
+https://profmattstrassler.com/feed/                 strassler field=physics  # Matt Strassler (Of Particular Significance): particle physics and quantum fields, explained by a theorist
+https://nanoscale.blogspot.com/feeds/posts/default  natelson field=physics  max=400  # Douglas Natelson (Nanoscale Views): condensed matter, materials and the ideas behind them
+
+# ---- Space ----
+https://astrobites.org/feed/                        astrobites field=space  # Astrobites: graduate students explain a new astronomy paper every day
+https://www.centauri-dreams.org/feed/               centauri field=space  # Centauri Dreams (Paul Gilster): interstellar flight, exoplanets and deep-space missions
