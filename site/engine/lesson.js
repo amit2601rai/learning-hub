@@ -443,10 +443,11 @@
   // Every question is multiple choice. A wrong pick opens the hint and leaves a second try; after that the answer is shown.
   // A long problem (.multi) is a row of such questions (.qp), one after the other; what you did so far is remembered.
   // One set, from easier to harder: data-tier gives the order and isn't shown.
-  const TIER = { core: 20, hard: 50, adv: 100 };
+  const TIER = { core: 20, hard: 50, adv: 100, oly: 150 }, HEAD = { adv: 'Advanced problems', oly: 'Olympiad level' };
   const say = (box, cls, msg) => { let f = box.querySelector(':scope>.fb'); if (!f) { f = h('p', { class: 'fb', 'aria-live': 'polite' }); box.querySelector(':scope>.opts').after(f); } f.className = 'fb ' + cls; f.textContent = msg; };
   function choices(box, hint, done) {
     const ul = box.querySelector(':scope>ul'), items = $$('li', ul), nums = ul.classList.contains('n');
+    if (ul.classList.contains('many')) return several(box, ul, items, hint, done);
     const opts = h('div', { class: 'opts' + (nums && items.every(li => li.textContent.replace(/\\[a-z]+|[{}$\\ ]/gi, '').length < 15) ? ' two' : ''), role: 'group', 'aria-label': 'Answers' });
     let tries = 0;
     const end = (ok, quiet) => {
@@ -469,12 +470,36 @@
     ul.replaceWith(opts);
     return { end, reset() { tries = 0; box.classList.remove('answered'); delete box.dataset.ok; $$('.opt', opts).forEach(x => { x.disabled = false; x.classList.remove('right', 'wrong'); }); const f = box.querySelector(':scope>.fb'); if (f) f.remove(); } };
   }
+  // One or more answers are right (ul.many): pick them, then check. Only the whole choice counts, and a wrong one doesn't say which part is wrong.
+  function several(box, ul, items, hint, done) {
+    const opts = h('div', { class: 'opts many', role: 'group', 'aria-label': 'Answers, one or more are right' }), check = h('button', { class: 'btn check', type: 'button', disabled: '' }, 'Check');
+    let tries = 0;
+    const bs = items.map((li, i) => {
+      const b = h('button', { class: 'opt', type: 'button', 'aria-pressed': 'false' }, `<b>${'ABCDEF'[i]}</b><span>${li.innerHTML}</span>`); b._ok = li.hasAttribute('data-correct');
+      b.onclick = () => { b.setAttribute('aria-pressed', String(b.classList.toggle('on'))); check.disabled = !bs.some(x => x.classList.contains('on')); };
+      opts.append(b); return b;
+    });
+    const end = (ok, quiet) => {
+      box.classList.add('answered'); box.dataset.ok = ok ? 1 : 0; check.hidden = true;
+      bs.forEach(x => { x.disabled = true; if (x._ok) x.classList.add('right'); else if (x.classList.contains('on')) x.classList.add('wrong'); if (x._ok && !ok && !x.classList.contains('on')) x.classList.add('missed'); });
+      if (!quiet) { say(box, ok ? 'ok' : 'no', ok ? (tries > 1 ? 'Right on the second try.' : 'Right.') : 'Not this time. The right answers are marked.'); done(ok); }
+    };
+    check.onclick = () => {
+      tries++;
+      if (bs.every(b => b._ok === b.classList.contains('on'))) return end(true);
+      if (tries > 1) return end(false);
+      if (hint && !hint.open) { hint.open = true; say(box, 'no', 'Not the right combination. Have a look at the hint and try once more.'); } else say(box, 'no', 'Not the right combination. One more try.');
+    };
+    ul.before(h('p', { class: 'multi-note' }, 'One or more answers are right.'));
+    ul.replaceWith(opts); opts.after(check);
+    return { end, reset() { tries = 0; box.classList.remove('answered'); delete box.dataset.ok; check.hidden = false; check.disabled = true; bs.forEach(x => { x.disabled = false; x.classList.remove('right', 'wrong', 'missed', 'on'); x.setAttribute('aria-pressed', 'false'); }); const f = box.querySelector(':scope>.fb'); if (f) f.remove(); } };
+  }
   function problems() {
-    let n = 0, advanced = false;
+    let n = 0; const seen = {};
     $$('.pset .prob').forEach(p => {
       n++;
       const id = p.dataset.id || 'p' + n, tier = TIER[p.dataset.tier] ? p.dataset.tier : 'core', pts = TIER[tier], key = 'prob:' + id, m = MOD && ms(MOD);
-      if (tier === 'adv' && !advanced) { advanced = true; p.before(h('h3', { class: 'adv', id: 'set-adv' }, 'Advanced problems')); }
+      if (HEAD[tier] && !seen[tier]) { seen[tier] = 1; p.before(h('h3', { class: 'adv', id: 'set-' + tier }, HEAD[tier])); }
       p.id = 'q-' + id;
       const body = h('div', { class: 'pb' }); while (p.firstChild) body.append(p.firstChild);
       const head = h('button', { class: 'ph', type: 'button', 'aria-expanded': 'true' }, `<b>Question ${n}${p.dataset.title ? ' · ' + p.dataset.title.replace(/</g, '&lt;') : ''}</b>`);
@@ -741,11 +766,13 @@
     if (!MOD) return;
     const all = $$('.pset .prob'), done = all.filter(p => p.classList.contains('solved')).length, m = ms(MOD);
     m.quiz = Math.max(m.quiz || 0, Math.round(10 * done / Math.max(1, all.length)));
-    if (all.length && done >= Math.ceil(all.length * 0.8) && !m.mastered) { m.mastered = true; m.masteredAt = Date.now(); }
+    // Olympiad problems count when they're right, but completing the module doesn't ask for them
+    const need = Math.ceil(0.8 * (all.filter(p => p.dataset.tier !== 'oly').length || all.length));
+    if (all.length && done >= need && !m.mastered) { m.mastered = true; m.masteredAt = Date.now(); }
     save();
     const out = $('.psum'); if (!out) return;
-    out.innerHTML = `<div class="set1"><b>${done} of ${all.length} answered right</b>${$('#set-adv') ? '<a href="#set-adv">Advanced problems</a>' : ''}<i style="--w:${Math.round(100 * done / Math.max(1, all.length))}%"></i></div>` +
-      (m.mastered ? 'Module completed ✓' : `${Math.max(0, Math.ceil(all.length * 0.8) - done)} more right answers complete the module`) +
+    out.innerHTML = `<div class="set1"><b>${done} of ${all.length} answered right</b><span>${Object.keys(HEAD).filter(t => $('#set-' + t)).map(t => `<a href="#set-${t}">${HEAD[t].replace(' problems', '')}</a>`).join('')}</span><i style="--w:${Math.round(100 * done / Math.max(1, all.length))}%"></i></div>` +
+      (m.mastered ? 'Module completed ✓' : `${Math.max(0, need - done)} more right ${need - done === 1 ? 'answer completes' : 'answers complete'} the module`) +
       (!m.mastered || m.manual ? `<br><button type="button" class="btn ghost" style="margin:10px 0 0">${m.mastered ? 'Mark as not completed' : 'I know this: mark as completed'}</button>` : '');
     const b = out.querySelector('button');
     if (b) b.onclick = () => { if (m.mastered) { m.mastered = false; m.manual = false; delete m.masteredAt; } else { m.mastered = true; m.manual = true; m.masteredAt = Date.now(); } save(); progress(); };

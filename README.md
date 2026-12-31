@@ -66,10 +66,12 @@ Videos is a tab in each field, with two sections side by side, **Courses · Talk
 A person's or lab's own blog goes in `site/blogs.txt` (`field=` says which field shows it), everything else in `site/news.txt` (`stream=`, and `kind=` paper, news or launch). Posts are kept for good, news for 60 days. Under *All*, each day shows its stories and launches first and then a few papers, taking turns between sources; *Papers* lists every one.
 
 ## Problem sets
-Every question is multiple choice, and each module has one set from easier to harder, without levels or points on the page. `data-tier` (`core`, `hard`, `adv`) only gives the order; a plain heading marks where the advanced problems start. In the module's HTML:
+Every question is multiple choice, and each module has one set from easier to harder, without levels or points on the page. `data-tier` (`core`, `hard`, `adv`, `oly`) only gives the order; plain headings mark where the advanced problems and the Olympiad-level ones start. In the module's HTML:
 
 - One question: `<div class="prob" data-id="m1" data-tier="core" data-title="Latency floor">` with the text, `<ul>` (the right `<li>` has `data-correct`; `class="n"` for short values, shown in two columns), an optional hint (`<details class="reveal">`) and the solution (`<div class="ex">`).
 - A long problem: `class="prob multi"`, one `<div class="qp">` per part (text, `<ul>`, `.ex`), and `<div class="take">` for what to remember at the end.
+- Several right answers (JEE Advanced style): `<ul class="many">` with `data-correct` on one or more. The reader picks and presses *Check*; only the exact combination counts. Vary how many are right.
+- Olympiad-level problems (`data-tier="oly"`, ids `oly1`, `oly2` …): at least 15 per module, original wording, each needs an idea that the text doesn't hand over. They count when they're right, but completing a module asks for 80% of the other questions only.
 - `data-id` never changes, since progress is stored under it. Link to a question with `#q-m1`, to the advanced problems with `#set-adv`.
 - Wrong answers should come from a likely slip (a forgotten factor, the step before, the inverse), and the right one shouldn't stand out by its length. No questions that only ask for a fact.
 - A wrong pick opens the hint and leaves a second try. A long problem counts with one part missed (two from eight parts on), and what you did so far is kept.
