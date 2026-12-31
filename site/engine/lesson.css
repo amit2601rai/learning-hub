@@ -173,16 +173,6 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 .tierh.adv{color:var(--xp)} .tierh.adv i{background:color-mix(in srgb,var(--xp) 18%,transparent)}
 .tierh.boss{color:var(--bad)} .tierh.boss i{background:color-mix(in srgb,var(--bad) 18%,transparent)}
 .prob{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:16px 18px;margin:0 0 12px;position:relative}
-.prob.boss{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--bad) 9%,var(--panel)),var(--panel))}
-.prob .ph{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
-.prob .ph b{font:600 calc(15px*var(--fs)) "Space Grotesk",sans-serif;color:var(--ink)}
-.prob .ph span{font-size:calc(12px*var(--fs));color:var(--xp);white-space:nowrap}
-.prob.solved{border-color:color-mix(in srgb,var(--good) 50%,transparent)}
-.prob.solved .ph b::after{content:" ✓";color:var(--good)}
-.prob .ans{margin-top:10px}
-.prob .fb{font-size:calc(14px*var(--fs));margin-top:8px;min-height:1px}
-.prob .fb.ok{color:var(--good)} .prob .fb.no{color:var(--bad)}
-.prob .unit{color:var(--mute);font:calc(14px*var(--fs)) var(--mono)}
 .reveal{margin-top:10px}
 .reveal>summary{cursor:pointer;color:var(--mute);font-size:calc(14px*var(--fs));font-weight:600;min-height:36px;display:flex;align-items:center;gap:8px;list-style:none}
 .reveal>summary::-webkit-details-marker{display:none}
@@ -192,15 +182,6 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 .reveal>div>:last-child{margin-bottom:0}
 
 /* mastery quiz */
-.quiz .q{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:16px 18px;margin:0 0 12px}
-.quiz .q>p:first-child{color:var(--ink);font-weight:500}
-.quiz .opts{display:grid;gap:8px}
-.quiz .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:calc(15px*var(--fs))/1.5 Inter,sans-serif;cursor:pointer;min-height:44px}
-.quiz .opt.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg2))}
-.quiz .opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg2))}
-.quiz .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg2))}
-.quiz .ex{display:none;font-size:calc(14px*var(--fs));color:var(--mute);margin-top:10px}
-.quiz.graded .ex{display:block}
 .score{font:700 calc(22px*var(--fs)) "Space Grotesk",sans-serif;color:var(--ink)}
 .badge-earned{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--xp) 50%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--xp) 14%,var(--panel)),var(--panel));margin:14px 0}
 .badge-earned .medal{font-size:calc(36px*var(--fs));line-height:1}
@@ -214,22 +195,12 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 @media (max-width:600px){
   .lbar{gap:3px}
   body{font-size:calc(15.5px*var(--fs))}
-  .box,.prob,.quiz .q{padding:14px}
+  .box,.prob{padding:14px}
   .sim{margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad));border-radius:0;border-left:0;border-right:0}
   .steps .step{padding-left:calc(18px + 24px*var(--fs))}
 }
 
 /* single problem set: multiple-choice cards */
-.prob.mcq .opts{display:grid;gap:8px;margin-top:10px}
-.prob.mcq .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:calc(15px*var(--fs))/1.5 Inter,sans-serif;cursor:pointer;min-height:44px}
-.prob.mcq .opt b{color:var(--mute)}
-.prob.mcq .opt:hover{border-color:var(--c)}
-.prob.mcq .opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg2))}
-.prob.mcq .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg2))}
-.prob.mcq .ex{display:none;font-size:calc(14.5px*var(--fs));color:var(--mute);margin-top:10px;padding:10px 12px;border-left:3px solid var(--line2);background:var(--bg2);border-radius:0 8px 8px 0}
-.prob.mcq.answered .ex{display:block}
-.psum{margin:6px 0 18px;color:var(--mute);font-size:calc(14px*var(--fs))}
-.ph span{display:none}
 
 /* static diagrams and multi-part problems */
 .fig{margin:18px 0;padding:14px 14px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
@@ -240,7 +211,6 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 .prob .parts{margin:10px 0 4px;padding-left:24px}
 .prob .parts li{margin:6px 0;padding-left:4px}
 .prob .parts li::marker{color:var(--mute);font-weight:600}
-.prob .ans .row{flex-wrap:nowrap}.prob .ans .row input{flex:1 1 60px;min-width:0;max-width:220px}
 .prob .fig{background:var(--bg)}
 .prob .fig>svg text{stroke:var(--bg)}
 main pre{overflow-x:auto;max-width:100%;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);-webkit-overflow-scrolling:touch}
@@ -272,3 +242,42 @@ section[data-open]>.tag{color:var(--h-lime)}
 .lk a{display:block;padding:12px 0;color:var(--ink);text-decoration:none;line-height:1.4}.lk small{display:block;margin-top:2px;color:var(--mute);font-size:calc(13px*var(--fs))}
 .all a{display:grid;place-items:center;min-height:48px;margin-top:20px;border:1px solid var(--line2);border-radius:24px;color:var(--ink);font-weight:600;text-decoration:none}
 @media(hover:hover){.lk a:hover{color:var(--c)}}
+
+/* problem set: one set, every question is a choice */
+.psum{margin:6px 0 18px;color:var(--mute);font-size:calc(14px*var(--fs))}
+.psum .set1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:0 0 12px}
+.psum .set1 b{color:var(--ink);font:600 calc(15px*var(--fs)) "Space Grotesk",sans-serif}
+.psum .set1 a{padding:9px 0}
+.psum .set1 i{flex:0 0 100%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--good) var(--w),var(--line2) var(--w))}
+.pset h3.adv{margin:30px 0 12px;scroll-margin-top:calc(var(--bar) + 11px)}
+.prob{scroll-margin-top:calc(var(--bar) + 11px)}
+.prob .ph{display:block;width:100%;padding:0;margin:0 0 8px;border:0;background:none;text-align:left;color:var(--ink);cursor:default}
+.prob .ph b{font:600 calc(15px*var(--fs))/1.4 "Space Grotesk",sans-serif}
+.prob.solved{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.prob.solved .ph{cursor:pointer}.prob.solved .ph b::after{content:" ✓";color:var(--good)}
+.prob.folded .pb{display:none}.prob.folded .ph{margin:0}
+.prob .pb>:last-child{margin-bottom:0}.prob .pb>.reveal{margin-bottom:0}
+.prob .opts{display:grid;gap:8px;margin:12px 0 0}
+.prob .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prob .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:calc(15px*var(--fs))/1.5 Inter,sans-serif;cursor:pointer}
+.prob .opt b{color:var(--mute);font-weight:600}.prob .opt span{min-width:0}
+.prob .opt:disabled{cursor:default;opacity:1}
+.prob .answered .opt:not(.right):not(.wrong),.prob .pb.answered>.opts .opt:not(.right):not(.wrong){color:var(--mute)}
+@media(hover:hover){.prob .opt:not(:disabled):hover{border-color:var(--c)}}
+.prob .opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg2))}.prob .opt.right b{color:var(--good)}
+.prob .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg2))}.prob .opt.wrong b{color:var(--bad)}
+.prob .fb{font-size:calc(14px*var(--fs));margin:10px 0 0;font-weight:500}.prob .fb.ok{color:var(--good)}.prob .fb.no{color:var(--bad)}
+.prob .ex{display:none;font-size:calc(14.5px*var(--fs));color:var(--mute);margin-top:10px;padding:10px 12px;border-left:3px solid var(--line2);background:var(--bg2);border-radius:0 8px 8px 0}
+.prob .answered>.ex,.prob.multi .ex.whole:not([hidden]){display:block}
+.prob .ex>:last-child,.prob .take>:last-child{margin-bottom:0}.prob .ex>:first-child{margin-top:0}
+.prob .again{margin-top:12px}
+.prob .qbar{display:flex;gap:4px;margin:14px 0 0}.prob .qbar i{flex:1;height:4px;border-radius:2px;background:var(--line2)}
+.prob .qbar .ok{background:var(--good)}.prob .qbar .no{background:var(--bad)}.prob .qbar .now{background:var(--mute)}
+.prob .qp{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.prob .qbar+.qp{border-top:0;padding-top:0}
+.prob .qp[hidden],.prob .take[hidden],.prob .ex[hidden]{display:none}
+.prob .qp>p:not(.fb){margin:0}.prob .answered>.reveal:not([open]){display:none}.prob .qn{color:var(--mute);font-size:calc(13px*var(--fs));margin-bottom:4px!important}
+.prob .sl{color:var(--ink)}
+.prob .take{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:calc(14.5px*var(--fs))}
+.prob .take .tq{color:var(--ink);font-weight:600;margin-bottom:6px}.prob .take p+.tq{margin-top:12px}
+.prob .qsum{margin:14px 0 0;font-weight:600;color:var(--ink)}
+

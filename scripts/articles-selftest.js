@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Offline checks for build-articles.js: only opted-in modules are published, notes never are, and old note links have somewhere to go.
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
-const { select, build, globRe, REG } = require('./build-articles.js');
+const { select, build, globRe, REG, checkSet } = require('./build-articles');
 const LN = require('./vault.js');
 
 const v = fs.mkdtempSync(path.join(os.tmpdir(), 'vault-'));
@@ -27,6 +27,12 @@ for (const id of Object.keys(inModules)) assert(REG.byId[id], 'unknown module ' 
 assert(globRe('a/**/*.md').test('a/b/c/d.md') && globRe('a/**/*.md').test('a/d.md') && !globRe('a/*.md').test('a/b/c.md'));
 assert.deepStrictEqual(LN.frontMatter('---\npublish: false\n---\nx').data, { publish: false });
 assert.strictEqual(LN.humanize('ds-and-algo'), 'DS & Algo');
+
+// problem sets: multiple choice only, one right answer each
+const li = (...a) => '<ul>' + a.map(x => x[0] === '=' ? `<li data-correct>${x.slice(1)}</li>` : `<li>${x}</li>`).join('') + '</ul>', cardOf = (id, body, cls = '', tier = 'core') => `<div class="prob${cls}" data-id="${id}" data-tier="${tier}">${body}</div>`;
+const setOf = (...c) => '<section><div class="pset">' + c.join('') + '</div></section>';
+assert.deepStrictEqual(checkSet(setOf(cardOf('a', '<p>Q</p>' + li('1', '=2', '3')), cardOf('b', '<div class="qp">' + li('=Yes', 'No') + '</div><div class="qp">' + li('1', '=2') + '</div>', ' multi', 'adv'))), []);
+assert.deepStrictEqual(checkSet(setOf(cardOf('a', li('1', '2')), cardOf('a', li('=1', '1'), '', 'boss'), cardOf('c', '<div class="qp">' + li('=1', '2') + '</div><div class="qp"></div>', ' multi'), cardOf('d" data-answer="4', ''))).length, 7, 'each fault is reported');
 
 fs.rmSync(v, { recursive: true, force: true });
 console.log('modules selftest: ok');
