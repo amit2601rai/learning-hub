@@ -216,6 +216,7 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 main pre{overflow-x:auto;max-width:100%;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);-webkit-overflow-scrolling:touch}
 main pre code{display:block;width:max-content;min-width:100%;background:none;padding:0;font-size:calc(13px*var(--fs));line-height:1.6;white-space:pre}
 main :not(pre)>code,.opt,.prob .ph b{overflow-wrap:anywhere}
+main .katex{overflow-wrap:normal}
 @media(max-width:600px){table.tt{display:block;overflow-x:auto}}
 
 /* Wide tables scroll inside their own box */
@@ -267,7 +268,7 @@ section[data-open]>.tag{color:var(--h-lime)}
 .prob .opts{display:grid;gap:8px;margin:12px 0 0}
 .prob .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .prob .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:calc(15px*var(--fs))/1.5 Inter,sans-serif;cursor:pointer}
-.prob .opt b{color:var(--mute);font-weight:600}.prob .opt span{min-width:0}
+.prob .opt b{flex:none;color:var(--mute);font-weight:600}.prob .opt>span{min-width:0}
 .prob .opt:disabled{cursor:default;opacity:1}
 .prob .answered .opt:not(.right):not(.wrong),.prob .pb.answered>.opts .opt:not(.right):not(.wrong){color:var(--mute)}
 @media(hover:hover){.prob .opt:not(:disabled):hover{border-color:var(--c)}}
