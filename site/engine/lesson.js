@@ -1,7 +1,7 @@
 /* Learning Hub interactive lessons: shared engine.
  * A lesson page declares <meta name="lh-module" content="p01"> and loads this file. The engine adds:
  * top bar + XP, section rail, step-by-step derivations, simulation helpers (LH.*), auto-checked
- * problems with hints/solutions, the 10-question mastery check (8/10 masters the module), badges,
+ * the problem set (multiple choice: core, hard, advanced; 80% completes the module),
  * Progress lives in localStorage ('lh.lessons'), shared with the app.
  */
 (function () {
@@ -349,7 +349,7 @@
     const parts = $$('section.part[id]'); if (!parts.length || $('.toc')) return;
     const me = MOD && byId[MOD], seen = () => (MOD && S.mods[MOD] && S.mods[MOD].seen) || {};
     // headings and simulations inside a section become its sub-entries
-    const subs = parts.map((p, n) => p.id === 'problems' ? [] : $$('h3, .sim .st > b', p).filter(x => !x.closest('.prob,.quiz,details')).map((x, k) => {
+    const subs = parts.map((p, n) => p.id === 'problems' ? [] : $$('h3, .sim .st > b', p).filter(x => !x.closest('.pset,details')).map((x, k) => {
       const sim = !x.matches('h3'), el = sim ? x.closest('.sim') : x; if (!el.id) el.id = `${p.id}-${k + 1}`; el.style.scrollMarginTop = 'calc(var(--bar) + 11px)';
       return { id: el.id, el, t: plain(x), sim };
     }));
@@ -440,121 +440,75 @@
       return typeof v === 'number' ? v : NaN;
     } catch { return NaN; }
   }
-  const close = (got, want, tol) => Math.abs(got - want) <= (want === 0 ? 1e-6 : Math.abs(want) * tol);
-
-  const TIER = { core: ['Core', 20], adv: ['Advanced', 40], med: ['Medium', 40], hard: ['Hard', 70], boss: ['Boss problem', 120] };
+  // Every question is multiple choice. A wrong pick opens the hint and leaves a second try; after that the answer is shown.
+  // A long problem (.multi) is a row of such questions (.qp), one after the other; what you did so far is remembered.
+  // One set, from easier to harder: data-tier gives the order and isn't shown.
+  const TIER = { core: 20, hard: 50, adv: 100 };
+  const say = (box, cls, msg) => { let f = box.querySelector(':scope>.fb'); if (!f) { f = h('p', { class: 'fb', 'aria-live': 'polite' }); box.querySelector(':scope>.opts').after(f); } f.className = 'fb ' + cls; f.textContent = msg; };
+  function choices(box, hint, done) {
+    const ul = box.querySelector(':scope>ul'), items = $$('li', ul), nums = ul.classList.contains('n');
+    const opts = h('div', { class: 'opts' + (nums && items.every(li => li.textContent.replace(/\\[a-z]+|[{}$\\ ]/gi, '').length < 15) ? ' two' : ''), role: 'group', 'aria-label': 'Answers' });
+    let tries = 0;
+    const end = (ok, quiet) => {
+      box.classList.add('answered'); box.dataset.ok = ok ? 1 : 0;
+      $$('.opt', opts).forEach(x => { x.disabled = true; if (x._ok) x.classList.add('right'); });
+      if (!quiet) { say(box, ok ? 'ok' : 'no', ok ? (tries > 1 ? 'Right on the second try.' : 'Right.') : items.length > 2 ? 'Not this time. The right answer is marked.' : 'No, it’s the other one.'); done(ok); }
+    };
+    items.forEach((li, i) => {
+      const b = h('button', { class: 'opt', type: 'button' }, `<b>${'ABCDEF'[i]}</b><span>${li.innerHTML}</span>`); b._ok = li.hasAttribute('data-correct');
+      b.onclick = () => {
+        if (box.classList.contains('answered')) return;
+        tries++;
+        if (b._ok) return end(true);
+        b.classList.add('wrong'); b.disabled = true;
+        if (tries > 1 || items.length < 3) return end(false);
+        if (hint && !hint.open) { hint.open = true; say(box, 'no', 'Not quite. Have a look at the hint and try once more.'); } else say(box, 'no', 'Not quite. One more try.');
+      };
+      opts.append(b);
+    });
+    ul.replaceWith(opts);
+    return { end, reset() { tries = 0; box.classList.remove('answered'); delete box.dataset.ok; $$('.opt', opts).forEach(x => { x.disabled = false; x.classList.remove('right', 'wrong'); }); const f = box.querySelector(':scope>.fb'); if (f) f.remove(); } };
+  }
   function problems() {
-    let n = 0, lastTier = null;
-    $$('.prob').forEach(p => {
+    let n = 0, advanced = false;
+    $$('.pset .prob').forEach(p => {
       n++;
-      const id = p.dataset.id || 'p' + n, tier = p.dataset.tier || 'core', [tname, pts] = TIER[tier] || TIER.core;
-      const title = (p.dataset.title || '').replace(/^\s*boss\s*[·:-]\s*/i, '');
-      const head = h('div', { class: 'ph' }, `<b>Question ${n}${title ? ' · ' + title : ''}</b>`);
-      p.prepend(head);
-      const key = 'prob:' + id;
-      const solved = () => { p.classList.add('solved'); progress(); };
-      if (MOD && S.mods[MOD] && S.mods[MOD].got[key]) p.classList.add('solved');
-      if (p.classList.contains('mcq')) {
-        const ul = p.querySelector('ul'), items = ul ? $$('li', ul) : [], opts = h('div', { class: 'opts' });
-        items.forEach((li, oi) => {
-          const b = h('button', { class: 'opt', type: 'button' }, `<b>${'ABCDE'[oi]}</b><span>${li.innerHTML}</span>`);
-          b.dataset.correct = li.hasAttribute('data-correct') ? '1' : '';
-          b.onclick = () => {
-            if (p.classList.contains('answered')) return;
-            p.classList.add('answered');
-            $$('.opt', opts).forEach(x => { if (x.dataset.correct) x.classList.add('right'); });
-            if (b.dataset.correct) { award(key, pts, 'question'); solved(); } else b.classList.add('wrong');
-            const again = h('button', { class: 'btn ghost', type: 'button', style: 'margin-top:10px' }, 'Try again');
-            again.onclick = () => { p.classList.remove('answered'); $$('.opt', opts).forEach(x => x.classList.remove('right', 'wrong')); again.remove(); };
-            opts.after(again);
-          };
-          opts.append(b);
-        });
-        if (ul) ul.replaceWith(opts);
-        if (p.classList.contains('solved')) { p.classList.add('answered'); $$('.opt', opts).forEach(x => { if (x.dataset.correct) x.classList.add('right'); }); }
+      const id = p.dataset.id || 'p' + n, tier = TIER[p.dataset.tier] ? p.dataset.tier : 'core', pts = TIER[tier], key = 'prob:' + id, m = MOD && ms(MOD);
+      if (tier === 'adv' && !advanced) { advanced = true; p.before(h('h3', { class: 'adv', id: 'set-adv' }, 'Advanced problems')); }
+      p.id = 'q-' + id;
+      const body = h('div', { class: 'pb' }); while (p.firstChild) body.append(p.firstChild);
+      const head = h('button', { class: 'ph', type: 'button', 'aria-expanded': 'true' }, `<b>Question ${n}${p.dataset.title ? ' · ' + p.dataset.title.replace(/</g, '&lt;') : ''}</b>`);
+      const fold = on => { p.classList.toggle('folded', on); head.setAttribute('aria-expanded', String(!on)); };
+      head.onclick = () => { if (p.classList.contains('solved')) fold(!p.classList.contains('folded')); };
+      p.append(head, body);
+      const hint = body.querySelector(':scope>.reveal'); if (hint) hint.querySelector('summary').textContent = 'Hint';
+      const solved = () => { award(key, pts, 'question'); p.classList.add('solved'); if (m.part) delete m.part[id]; save(); progress(); };
+      const again = reset => { const b = h('button', { class: 'btn ghost again', type: 'button' }, 'Try again'); b.onclick = () => { b.remove(); if (hint) hint.open = false; reset(); }; body.append(b); };
+      const was = m && m.got[key];
+      if (!p.classList.contains('multi')) {
+        const c = choices(body, hint, ok => ok ? solved() : again(c.reset));
+        if (was) { p.classList.add('solved'); c.end(true, true); fold(true); }
         return;
       }
-      const sol = p.querySelector('.reveal.solution');
-      if (p.dataset.answer != null) {
-        const wants = p.dataset.answer.split('|').map(num), labels = (p.dataset.labels || '').split('|'), tol = +(p.dataset.tol || 0.01);
-        const units = (p.dataset.unit || '').split('|');
-        const box = h('div', { class: 'ans' });
-        const ins = wants.map((_, i) => {
-          const w = h('div', { class: 'row', style: 'margin:6px 0' });
-          if (labels[i]) w.append(h('span', { style: 'min-width:9em;color:var(--mute);font-size:14px' }, labels[i].replace(/<(?!\/?(?:sub|sup|em|i|b|code|strong)\b)/g, '&lt;')));
-          const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'answer', 'aria-label': labels[i] || 'Answer' });
-          w.append(inp); if (units[i]) w.append(h('span', { class: 'unit' }, units[i]));
-          box.append(w); return inp;
-        });
-        const btn = h('button', { class: 'btn pri', type: 'button' }, 'Check'), fb = h('div', { class: 'fb', 'aria-live': 'polite' });
-        box.append(h('div', { class: 'row' }), fb); box.children[box.children.length - 2].append(btn);
-        btn.onclick = () => {
-          const got = ins.map(i => num(i.value));
-          if (got.some(isNaN)) { fb.className = 'fb no'; fb.textContent = 'Enter a number or simple expression (e.g. 9.8*2, sqrt(2), pi/4).'; return; }
-          const ok = got.map((g, i) => close(g, wants[i], tol));
-          if (ok.every(Boolean)) { fb.className = 'fb ok'; fb.textContent = 'Correct.'; award(key, pts, tname); solved(); }
-          else { fb.className = 'fb no'; fb.textContent = ins.length > 1 ? `Not yet: part ${ok.map((o, i) => o ? null : i + 1).filter(Boolean).join(', ')} off. Check your setup, units and signs.` : 'Not yet. Check your setup, units and signs — or open a hint.'; }
-        };
-        ins.forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); }));
-        (p.querySelector('.reveal') || null) ? p.querySelector('.reveal').before(box) : p.append(box);
-      } else if (sol) {
-        // proof / derivation problems: self-assessed after reading the solution
-        const btn = h('button', { class: 'btn', type: 'button', style: 'margin-top:10px' }, 'I solved it (compared with the solution)');
-        btn.hidden = !(MOD && S.mods[MOD] && S.mods[MOD].got[key]) && true;
-        sol.addEventListener('toggle', () => { if (sol.open) btn.hidden = false; });
-        btn.onclick = () => { award(key, Math.round(pts * 0.75), tname + ' (proof)'); solved(); btn.disabled = true; };
-        if (p.classList.contains('solved')) { btn.hidden = false; btn.disabled = true; }
-        sol.after(btn);
-      }
-      $$('.reveal', p).forEach(d => { const s = d.querySelector('summary'); if (s && !s.textContent.trim()) s.textContent = d.classList.contains('solution') ? 'Full solution' : 'Hint'; });
-    });
-  }
-
-  // ---------------------------------------------------------------- mastery check
-  function quiz() {
-    const qz = $('.quiz'); if (!qz) return;
-    const qs = $$('.q', qz), picks = new Array(qs.length).fill(-1);
-    qs.forEach((q, qi) => {
-      const ul = q.querySelector('ul'); const items = $$('li', ul);
-      const opts = h('div', { class: 'opts' });
-      items.forEach((li, oi) => {
-        const b = h('button', { class: 'opt', type: 'button' }, `<b>${'ABCDE'[oi]}</b><span>${li.innerHTML}</span>`);
-        b.dataset.correct = li.hasAttribute('data-correct') ? '1' : '';
-        b.onclick = () => { if (qz.classList.contains('graded')) return; picks[qi] = oi; $$('.opt', opts).forEach((x, k) => x.classList.toggle('sel', k === oi)); };
-        opts.append(b);
+      const qs = $$(':scope>.qp', body), after = $$(':scope>.take,:scope>.ex', body), res = [], bar = h('div', { class: 'qbar', 'aria-hidden': 'true' }, qs.map(() => '<i></i>').join(''));
+      qs[0].before(bar);
+      const allow = qs.length > 7 ? 2 : qs.length > 3 ? 1 : 0, note = h('p', { class: 'qsum', 'aria-live': 'polite' });
+      const show = () => { qs.forEach((q, i) => { q.hidden = i > res.length; }); after.forEach(e => { e.hidden = res.length < qs.length; }); [...bar.children].forEach((e, i) => { e.className = i < res.length ? (res[i] ? 'ok' : 'no') : i === res.length ? 'now' : ''; }); };
+      const finish = quiet => {
+        const right = res.filter(Boolean).length, ok = qs.length - right <= allow;
+        note.textContent = `${right} of ${qs.length} right.` + (ok ? '' : ` ${qs.length - allow} are needed.`); body.append(note);
+        if (ok) { if (!quiet) solved(); } else again(() => { note.remove(); res.length = 0; cs.forEach(c => c.reset()); if (m && m.part) { delete m.part[id]; save(); } show(); });
+      };
+      const cs = qs.map((q, i) => {
+        q.prepend(h('p', { class: 'qn' }, `Part ${i + 1} of ${qs.length}`));
+        return choices(q, hint, ok => { res[i] = ok ? 1 : 0; if (m) { (m.part = m.part || {})[id] = res.slice(); save(); } show(); if (res.length === qs.length) finish(); });
       });
-      ul.replaceWith(opts);
-      q.querySelector('.ex')?.classList.add('ex');
+      const old = was ? qs.map(() => 1) : ((m && m.part && m.part[id]) || []).slice(0, qs.length);
+      old.forEach((ok, i) => { res[i] = ok; cs[i].end(!!ok, true); });
+      show(); if (was) { p.classList.add('solved'); fold(true); } else if (old.length === qs.length) finish(true);
     });
-    const ctl = h('div', { class: 'row', style: 'margin-top:14px' });
-    const submit = h('button', { class: 'btn pri', type: 'button' }, 'Submit answers'), retry = h('button', { class: 'btn', type: 'button', hidden: '' }, 'Try again');
-    const out = h('div', { 'aria-live': 'polite', style: 'margin-top:12px' });
-    ctl.append(submit, retry); qz.append(ctl, out);
-    const best = MOD && S.mods[MOD] ? S.mods[MOD].quiz || 0 : 0;
-    if (best) out.innerHTML = `<p class="score">Best: ${best}/${qs.length}${best >= 8 ? ' · mastered' : ''}</p>`;
-    submit.onclick = () => {
-      if (picks.includes(-1)) { out.innerHTML = `<p style="color:var(--bad)">Answer all ${qs.length} questions first (${picks.filter(x => x < 0).length} left).</p>`; return; }
-      let score = 0;
-      qs.forEach((q, qi) => $$('.opt', q).forEach((b, oi) => {
-        if (b.dataset.correct) b.classList.add('right');
-        if (oi === picks[qi]) { if (b.dataset.correct) score++; else b.classList.add('wrong'); }
-      }));
-      qz.classList.add('graded'); submit.hidden = true; retry.hidden = false;
-      const m = ms(MOD); m.quiz = Math.max(m.quiz || 0, score);
-      const pass = score >= Math.ceil(qs.length * 0.8);
-      if (pass && !m.mastered) { m.mastered = true; m.masteredAt = Date.now(); }
-      save();
-      const me = byId[MOD], nx = me && nextOf(me);
-      out.innerHTML = `<p class="score">${score}/${qs.length}</p>` + (pass
-        ? `<div class="badge-earned"><span class="medal">🏅</span><div><b style="color:var(--ink)">Module mastered: ${me ? me.t : ''}</b><br><span style="color:var(--mute);font-size:14px">Badge earned. ${nx ? `Next on your path: <a href="${ROOT}notes/${nx.path}">${label(nx)} · ${nx.t}</a>${nx.ready ? '' : ' (coming soon)'}` : ''}</span></div></div>`
-        : `<p style="color:var(--mute)">You need ${Math.ceil(qs.length * 0.8)}/${qs.length} to master this module. Read the explanations, revisit the sections they point to, and try again.</p>`);
-      if (pass) award('mastery', 150, 'module mastered');
-      out.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    };
-    retry.onclick = () => {
-      picks.fill(-1); qz.classList.remove('graded'); $$('.opt', qz).forEach(b => b.classList.remove('sel', 'right', 'wrong'));
-      submit.hidden = false; retry.hidden = true; out.innerHTML = ''; qs[0].scrollIntoView({ behavior: 'smooth' });
-    };
+    const at = () => { const e = /^#q-/.test(location.hash) && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (e && e.classList.contains('folded')) e.querySelector('.ph').click(); };
+    at(); addEventListener('hashchange', at);
   }
 
   // ---------------------------------------------------------------- learning path
@@ -748,7 +702,7 @@
       if (busy) return; const el = new Set(); ms.forEach(m => m.addedNodes.forEach(n => { const e = n.nodeType === 1 ? n : n.parentElement; if (e && e.isConnected && !e.closest('.sim,.katex,.toc,svg')) el.add(e); }));
       if (!el.size) return; busy = true; el.forEach(e => e.isConnected && linkRefs(e)); queueMicrotask(() => { busy = false; });
     }).observe(main, { childList: true, subtree: true });
-    const go = () => { const h = /^#([sp])(\d+)$/.exec(location.hash); if (!h) return; const e = (h[1] === 's' ? $$('section.part[id]') : $$('.prob'))[h[2] - 1]; if (e) { e.style.scrollMarginTop = 'calc(var(--bar) + 11px)'; e.scrollIntoView(); } };
+    const go = () => { const h = /^#([sp])(\d+)$/.exec(location.hash); if (!h) return; const e = (h[1] === 's' ? $$('section.part[id]') : $$('.prob'))[h[2] - 1]; if (e) { if (e.classList.contains('folded')) e.querySelector('.ph').click(); e.style.scrollMarginTop = 'calc(var(--bar) + 11px)'; e.scrollIntoView(); } };
     addEventListener('hashchange', go); go(); addEventListener('load', () => setTimeout(go, 400));
   }
 
@@ -771,28 +725,17 @@
   }
 
   window.LH = { stage, controls, loop, drag, fmt, award, toast, COL, COURSE, ROOT, num, textSize, line: { mark, back }, focus };
-  // One problem set: the multiple-choice questions (conceptual, first) and the worked problems (then), no tiers or points.
+  // The problem set is one section with one progress bar, no tiers or points
   function mergeSets() {
-    const pset = $('.pset'), qz = $('.quiz');
-    const psec = pset && pset.closest('section.part');
+    const pset = $('.pset'), psec = pset && pset.closest('section.part'); if (!pset) return;
     if (psec) {
       psec.dataset.short = 'Problem set';
       const h2 = psec.querySelector('h2'); if (h2) h2.textContent = 'Problem set';
       const tag = psec.querySelector('.tag'); if (tag) tag.textContent = tag.textContent.replace(/Problem set|Problems/i, 'Basic to advanced');
     }
-    if (pset && qz) {
-      const first = pset.querySelector('.prob');
-      $$('.q', qz).forEach((q, i) => {
-        const card = h('div', { class: 'prob mcq', 'data-id': 'mc' + (i + 1) });
-        while (q.firstChild) card.append(q.firstChild);
-        first ? first.before(card) : pset.append(card);
-      });
-      const qsec = qz.closest('section.part');
-      if (qsec && qsec !== psec) qsec.remove(); else qz.remove();
-    }
-    if (pset) pset.before(h('div', { class: 'psum', 'aria-live': 'polite' }));
+    pset.before(h('div', { class: 'psum', 'aria-live': 'polite' }));
     const n = $$('.pset .prob').length;
-    $$('.meta span').forEach(sp => { if (/problem|boss/i.test(sp.textContent)) sp.textContent = n + '-question problem set'; });
+    $$('.meta span').forEach(sp => { if (/problem|boss|question/i.test(sp.textContent)) sp.textContent = n + '-question problem set'; });
   }
   function progress() {
     if (!MOD) return;
@@ -801,7 +744,8 @@
     if (all.length && done >= Math.ceil(all.length * 0.8) && !m.mastered) { m.mastered = true; m.masteredAt = Date.now(); }
     save();
     const out = $('.psum'); if (!out) return;
-    out.innerHTML = `<b>${done}/${all.length}</b> answered correctly${m.mastered ? ' · module completed ✓' : ` · ${Math.ceil(all.length * 0.8)} needed to complete the module`}` +
+    out.innerHTML = `<div class="set1"><b>${done} of ${all.length} answered right</b>${$('#set-adv') ? '<a href="#set-adv">Advanced problems</a>' : ''}<i style="--w:${Math.round(100 * done / Math.max(1, all.length))}%"></i></div>` +
+      (m.mastered ? 'Module completed ✓' : `${Math.max(0, Math.ceil(all.length * 0.8) - done)} more right answers complete the module`) +
       (!m.mastered || m.manual ? `<br><button type="button" class="btn ghost" style="margin:10px 0 0">${m.mastered ? 'Mark as not completed' : 'I know this: mark as completed'}</button>` : '');
     const b = out.querySelector('button');
     if (b) b.onclick = () => { if (m.mastered) { m.mastered = false; m.manual = false; delete m.masteredAt; } else { m.mastered = true; m.manual = true; m.masteredAt = Date.now(); } save(); progress(); };
