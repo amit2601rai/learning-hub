@@ -167,20 +167,20 @@ ${x.lines.map(([l, s]) => `<p><strong>${escH(l)}${/[.:]$/.test(l) ? '' : '.'}</s
 </div>
 `;
 // before "Questions to start on" if the section has that heading, otherwise right under its title
-// A problem set is multiple choice only: each list of answers has one right one, no two alike, and nothing asks for typing.
+// A problem set is multiple choice only: each list of answers has one right one (ul.many: one or more), no two alike, and nothing asks for typing.
 function checkSet(html) {
   const at = html.indexOf('<div class="pset"'), out = []; if (at < 0) return out;
   const set = html.slice(at, (html.indexOf('</section>', at) + 1 || html.length + 1) - 1), ids = new Set();
   for (const card of set.split('<div class="prob').slice(1)) {
     const id = (/data-id="([^"]+)"/.exec(card) || [])[1] || '?', multi = /^[^">]*\bmulti\b/.test(card);
     if (ids.has(id)) out.push(`${id}: id used twice`); ids.add(id);
-    if (!/data-tier="(core|hard|adv)"/.test(card)) out.push(`${id}: no level (core, hard, adv)`);
+    if (!/data-tier="(core|hard|adv|oly)"/.test(card)) out.push(`${id}: no level (core, hard, adv, oly)`);
     if (/data-answer=|<input/.test(card)) out.push(`${id}: asks for a typed answer`);
-    const lists = (multi ? card.split('<div class="qp">').slice(1) : [card]).map(q => (/<ul[^>]*>([\s\S]*?)<\/ul>/.exec(q) || [])[1]);
+    const lists = (multi ? card.split('<div class="qp">').slice(1) : [card]).map(q => (/<ul[^>]*>[\s\S]*?<\/ul>/.exec(q) || [])[0]);
     lists.forEach((l, i) => {
       const n = multi ? `${id} part ${i + 1}` : id, li = l ? l.match(/<li[^>]*>[\s\S]*?<\/li>/g) || [] : [];
       if (li.length < 2) out.push(`${n}: no answers to choose from`);
-      else if (li.filter(x => /^<li[^>]*data-correct/.test(x)).length !== 1) out.push(`${n}: needs exactly one right answer`);
+      else if ((/^<ul[^>]*\bmany\b/.test(l) ? [1, 2, 3, 4, 5] : [1]).indexOf(li.filter(x => /^<li[^>]*data-correct/.test(x)).length) < 0) out.push(`${n}: needs exactly one right answer`);
       else if (new Set(li.map(x => x.replace(/<[^>]+>/g, '').trim())).size < li.length) out.push(`${n}: two answers are the same`);
     });
   }

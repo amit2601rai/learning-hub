@@ -34,5 +34,7 @@ const setOf = (...c) => '<section><div class="pset">' + c.join('') + '</div></se
 assert.deepStrictEqual(checkSet(setOf(cardOf('a', '<p>Q</p>' + li('1', '=2', '3')), cardOf('b', '<div class="qp">' + li('=Yes', 'No') + '</div><div class="qp">' + li('1', '=2') + '</div>', ' multi', 'adv'))), []);
 assert.deepStrictEqual(checkSet(setOf(cardOf('a', li('1', '2')), cardOf('a', li('=1', '1'), '', 'boss'), cardOf('c', '<div class="qp">' + li('=1', '2') + '</div><div class="qp"></div>', ' multi'), cardOf('d" data-answer="4', ''))).length, 7, 'each fault is reported');
 
+assert.deepStrictEqual(checkSet(setOf(cardOf('oly1', li('=1', '=2', '3').replace('<ul>', '<ul class="many">'), '', 'oly'))), [], 'several right answers are fine with ul.many');
+assert.strictEqual(checkSet(setOf(cardOf('oly1', li('=1', '=2', '3'), '', 'oly'))).length, 1, 'but not without it');
 fs.rmSync(v, { recursive: true, force: true });
 console.log('modules selftest: ok');
