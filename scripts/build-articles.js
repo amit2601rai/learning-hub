@@ -116,7 +116,7 @@ function learningPaths(items) {
   for (const m of REG.mods) {
     const x = by[m.id]; if (!x) continue;
     const g = x.s === 'cs' ? m.pth : x.a, key = x.s + '/' + g;
-    if (!seen.has(key)) { seen.add(key); const [, code, name] = /^([A-Z]{2}-\d+)?(?: · )?(.*)$/.exec(x.al); out.push({ s: x.s, g, t: x.s === 'cs' ? REG.PATHS[g].title : name, ...(x.s !== 'cs' && code ? { code } : {}), m: [] }); }
+    if (!seen.has(key)) { seen.add(key); const [, code, name] = /^([A-Z]{2}-\d+)?(?: · )?(.*)$/.exec(x.al); out.push({ s: x.s, g, t: x.s === 'cs' ? REG.PATHS[g].title : name, ...(x.s !== 'cs' && code ? { code } : {}), ...(x.s === 'cs' && by[(REG.PATHS[g].then || [])[0]] ? { then: REG.PATHS[g].then } : {}), m: [] }); }
     out.find(p => p.s === x.s && p.g === g).m.push(m.id);
   }
   const order = Object.keys(REG.PATHS);

@@ -39,7 +39,7 @@ jobs:
         with:
           node-version: 22
       - name: Self-test (classifier + parsers, offline)
-        run: node scripts/selftest.js && node scripts/articles-selftest.js
+        run: node scripts/selftest.js && node scripts/articles-selftest.js && node scripts/specs-selftest.js
       - name: Build library.json
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}

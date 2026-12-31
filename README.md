@@ -19,6 +19,11 @@ The field comes from the top folder (`01-computer-science-and-engineering`, `06-
 ## Learning paths
 `scripts/cs-plan/plan.py` lists the computer-science paths: modules, prerequisites, stages, and the levels Core, Deep and Advanced for the paths that have them (Databases, AI). After a change run `python3 scripts/cs-plan/gen.py ../knowledge-vault`, which writes the registry into `site/engine/lesson.js` and the map from old notes to modules into `scripts/cs-plan/notes.json`. Module ids (`dr06`) never change, since progress is stored under them; the number shown (Databases 17) is the position in the path. In maths and physics every folder is a path.
 
+In `plan.py`, `ids={1:'tla1'}` keeps the old id of a module that has moved to another path (its progress and its links stay valid), and `then=['fm04', 'why']` adds a *Goes on in …* row at the end of a path that leads to a module of another one (Distributed Systems → Formal 4, Low-Level Design → Formal 3).
+
+## Formal methods
+`site/engine/checker.js` is a small model checker with its labs, shared by the modules of the path: `LH.player(sim, …)` lets the reader choose each step, `LH.checker(sim, …)` visits every state. Each spec exists twice, as JavaScript (which the page runs) and as TLA+ (which it shows). `scripts/specs-selftest.js` compares the numbers of states, the verdicts and the lengths of the shortest errors with what the real TLC found for the TLA+ text; whoever changes a spec changes both and runs TLC on the text again.
+
 Addresses: `#learn`, `#learn/cs` (modules), `#courses/cs`, `#browse/cs` (talks), `#blogs/cs`, `#news/cs`, `#learn/cs/db` (a path), `#blogs/brooker` (one blog), `#list`. Links without a field open the one you used last; `#watch` opens Home. Pages that were removed are listed in `scripts/moved.json` and forward to their successor.
 
 ## Open problems
@@ -71,7 +76,7 @@ Every question is multiple choice, and each module has one set from easier to ha
 - One question: `<div class="prob" data-id="m1" data-tier="core" data-title="Latency floor">` with the text, `<ul>` (the right `<li>` has `data-correct`; `class="n"` for short values, shown in two columns), an optional hint (`<details class="reveal">`) and the solution (`<div class="ex">`).
 - A long problem: `class="prob multi"`, one `<div class="qp">` per part (text, `<ul>`, `.ex`), and `<div class="take">` for what to remember at the end.
 - Several right answers (JEE Advanced style): `<ul class="many">` with `data-correct` on one or more. The reader picks and presses *Check*; only the exact combination counts. Vary how many are right.
-- Olympiad-level problems (`data-tier="oly"`, ids `oly1`, `oly2` …): at least 15 per module, original wording, each needs an idea that the text doesn't hand over. They count when they're right, but completing a module asks for 80% of the other questions only.
+- Olympiad-level problems (`data-tier="oly"`, ids `oly1`, `oly2` …, never used again for another question): at least 15 per module, original wording, each needs an idea that the text doesn't hand over. They count when they're right, but completing a module asks for 80% of the other questions only.
 - `data-id` never changes, since progress is stored under it. Link to a question with `#q-m1`, to the advanced problems with `#set-adv`.
 - Wrong answers should come from a likely slip (a forgotten factor, the step before, the inverse), and the right one shouldn't stand out by its length. No questions that only ask for a fact.
 - A wrong pick opens the hint and leaves a second try. A long problem counts with one part missed (two from eight parts on), and what you did so far is kept.

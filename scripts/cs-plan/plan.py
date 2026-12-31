@@ -45,6 +45,20 @@ PATHS = [
   ('19-games-geometry', 'Game theory & computational geometry', ['da18'], 4, 'Play Nim against Sprague–Grundy; orientation tests, convex hull and segment intersection.', ['game-theory', 'computational-geometry']),
   ('20-capstone', 'Capstone: timed problem solving', ['da13', 'da16'], 4, 'Timed challenges from the editorials: pick the pattern, predict complexity, submit.', ['problem-solving-methodology', 'editorials']),
  ]),
+ dict(id='fm', short='Formal', title='Formal Methods & Verification', area='formal-methods', areaLabel='Formal Methods',
+      dir=CS+'formal-methods/', ids={1: 'tla1'},           # the first module is older than the path and keeps its id and address
+      lede='Say precisely what a design may do, and let a machine look for the run that breaks it: from the first specification to checking the running code, and to proofs for every size.',
+      stages={1: ['Specify & check', 'States, steps and invariants in TLA+, then what must happen at some time, and what it means to implement a design.'],
+              2: ['Real designs', 'Locks and queues, then two-phase commit, Paxos and Raft, broken and repaired by a model checker.'],
+              3: ['Code & proofs', 'Holding the running program against its design, and proofs that hold for every size.']},
+      mods=[
+  ('tla-plus', 'TLA+ from first principles', ['lg01'], 1, 'Write specs, play the scheduler and run a model checker in the browser.', []),
+  ('02-liveness-refinement', 'Liveness, fairness & refinement', ['tla1'], 1, 'Tap together endless runs, starve a process fairly, and show that two buffers are one queue.', []),
+  ('03-concurrent-code', 'Verifying concurrent code', ['fm02', 'ld06'], 2, 'Put a bounded queue to sleep for ever, steal a plate from a lock-free stack, and break a proven lock with store buffers.', []),
+  ('04-distributed-protocols', 'Verifying distributed protocols', ['fm02', 'ds10', 'ds13'], 2, 'Repair two-phase commit, change one word in Paxos, and make Raft lose a committed entry in eight steps.', []),
+  ('05-design-to-code', 'From design to real code', ['fm02', 'ld04'], 3, 'Shrink a failing test to three lines, judge a history by hand and by machine, and replay a cluster from a seed.', []),
+  ('06-machine-checked-proofs', 'Machine-checked proofs', ['tla1', 'da01'], 3, 'Find the sentence that carries a loop, watch a solver reason, and let a program prove itself right.', []),
+ ]),
  dict(id='db', short='DB', title='Databases', area='system-design', areaLabel='System Design',
       dir=CS+'system-design/interactive/', map='00-databases-path.html', prefix='db-',
       lede='Inside a database engine: indexes, storage, transactions, query execution and recovery, with every mechanism simulated. The last stage goes to the bottom: latches and logs, version chains and gap locks, optimisers and vectorised engines.',
@@ -70,7 +84,7 @@ PATHS = [
       stages={1: ['Models, time & impossibility', 'What can fail, what we can know about time, and what is impossible.'],
               2: ['Data distribution', 'Partitioning, replication, conflicts and consistency.'],
               3: ['Agreement', 'Broadcast, consensus, coordination and Byzantine faults.'],
-              4: ['Transactions & resilience', 'Distributed transactions, locks, reliability patterns and formal verification.']},
+              4: ['Transactions & resilience', 'Distributed transactions, locks and reliability patterns.']},
       mods=[
   ('01-failure-models', 'System models & partial failure', ['cf07'], 1, 'Drop, delay and duplicate messages; tune a timeout-based failure detector and see its false positives.', ['database-and-distributed-systems/ds-part1a-fundamentals']),
   ('02-cap-consistency', 'CAP, PACELC & consistency models', ['ds01'], 1, 'Partition a replicated store and check histories against linearizable, sequential, causal and eventual consistency.', ['ds-part1b-cap-pacelc', 'ds-part3e-consistency']),
@@ -234,9 +248,12 @@ DB_ADVANCED = dict(id='dr', dir=DR,
 
 # ---------------------------------------------------------------- one list, in the order the site shows it
 PATHS += AI_PATHS
-PATHS.sort(key=lambda p: ['cf', 'da', 'pl', 'ld', 'db', 'ds', 'sd', 'dp', 'ai'].index(p['id']))
+PATHS.sort(key=lambda p: ['cf', 'da', 'pl', 'ld', 'fm', 'db', 'ds', 'sd', 'dp', 'ai'].index(p['id']))
 BY_ID = {p['id']: p for p in PATHS}
 BY_ID['db']['more'] = DB_ADVANCED
+# a path whose last step lies in another one: the module, and why one goes there
+BY_ID['ds']['then'] = ['fm04', 'Find the run that breaks them']
+BY_ID['ld']['then'] = ['fm03', 'Every order, not a lucky one']
 # how deep a stage goes, for the paths that are split into levels
 BY_ID['db']['levels'] = {1: 'Core', 2: 'Core', 3: 'Deep', **{k: 'Advanced' for k in range(4, 11)}}
 BY_ID['ai']['levels'] = {1: 'Core', 2: 'Deep', 3: 'Deep', 4: 'Deep', 5: 'Advanced'}

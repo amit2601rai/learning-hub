@@ -1178,7 +1178,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-post]');i
 function modGroups(s){
   const st=modState();
   return paths(s).map(p=>{const mods=p.m.map(id=>MODS()[id]).filter(Boolean);
-    return{s:p.s,g:p.g,title:p.t,code:p.code||'',mods,done:mods.filter(y=>(st[y.m]||{}).mastered).length}}).filter(p=>p.mods.length);
+    return{s:p.s,g:p.g,title:p.t,code:p.code||'',then:p.then,mods,done:mods.filter(y=>(st[y.m]||{}).mastered).length}}).filter(p=>p.mods.length);
 }
 let MI=null;const MODS=()=>{if(!MI||MI.at!==ART){MI={at:ART,by:{},path:{}};for(const x of ART.articles)if(x.m)MI.by[x.m]=x;
   for(const p of ART.paths)p.m.forEach((id,i)=>{MI.path[id]=[p,i+1]})}return MI.by};
@@ -1244,6 +1244,8 @@ function related(p){
   const name=ai?'AI':p.title;
   return`<section class="rel" aria-label="Related"><h3 class="sec">Related to ${esc(name)}</h3>${rows.map(([k,id,i])=>{const x=snap(k,id);return opener(x,'row',`${tile(LOOK.cat(i))}<span class="rt">${esc(x.t)}<small>${esc(kindLine(x))}</small></span>`,LOOK.cat(i).c)}).join('')}${cs.length+vs.length?`<a class="row" href="${href(cs.length?'courses':'browse',p.s,k)}"><span class="rt">All videos on ${esc(ai?'AI':LABEL[p.s+':'+k])}</span><span class="chev"></span></a>`:''}</section>`;
 }
+// The last step of some paths lies in another one ("then" in plan.py)
+function goesOn(p){const x=p.then&&MODS()[p.then[0]];if(!x)return'';const c=pathCat(placeOf(x)[0]);return`<section class="rel" aria-label="Goes on in another path"><h3 class="sec">Goes on in ${esc(placeOf(x)[0].t)}</h3><a class="row" style="--c:${c.c}" href="${esc(x.f)}" data-art="${esc(x.id)}">${tile(c,'',placeOf(x)[1])}<span class="rt">${esc(x.t)}<small>${esc(p.then[1])}</small></span></a></section>`}
 const lvl=NAV.lv=NAV.lv||{};              // path -> the level you're looking at, kept for this visit
 function renderPath(p){
   const st=modState(),nx=p.mods.find(x=>inProgress(st[x.m]))||p.mods.find(x=>!(st[x.m]||{}).mastered),nn=nx&&p.mods.indexOf(nx)+1,any=p.mods.some(x=>(st[x.m]||{}).mastered||inProgress(st[x.m]));
@@ -1253,7 +1255,7 @@ function renderPath(p){
   const rows=(xs,c)=>`<div class="ilist">${xs.map(x=>modRow(x,p.mods.indexOf(x)+1,c)).join('')}</div>`;
   const stages=(xs,c)=>{const g=groupBy(xs,x=>x.st||'');return g.length>1||has.length?g.map(([name,ys])=>`<h4 class="stg" style="--c:${(c||pathCat(p)).c}">${esc(name)}</h4>${rows(ys,c)}`).join(''):rows(xs,c)};
   const chips=has.length?`<div class="chs" role="group" aria-label="Show">${[['all','All'],...has].map(([k,l])=>`<button type="button" data-lv="${k}" data-path="${p.g}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`:'';
-  $('v-list').innerHTML=`<div class="awrap">${cont}${chips}${has.length?has.filter(l=>cur==='all'||l[0]===cur).map(([k,l,h])=>{const xs=p.mods.filter(x=>x.lv===l);return`<section class="lvl"><h3 class="sec">${l}<span>${many(xs.length,'module')}</span></h3>${stages(xs,{c:`var(--h-${h})`,i:''})}</section>`}).join(''):stages(p.mods)}${cur==='all'?related(p):''}</div>`;
+  $('v-list').innerHTML=`<div class="awrap">${cont}${chips}${has.length?has.filter(l=>cur==='all'||l[0]===cur).map(([k,l,h])=>{const xs=p.mods.filter(x=>x.lv===l);return`<section class="lvl"><h3 class="sec">${l}<span>${many(xs.length,'module')}</span></h3>${stages(xs,{c:`var(--h-${h})`,i:''})}</section>`}).join(''):stages(p.mods)}${goesOn(p)}${cur==='all'?related(p):''}</div>`;
 }
 
 // ---------- history ----------

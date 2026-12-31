@@ -289,3 +289,21 @@ section[data-open]>.tag{color:var(--h-lime)}
 .prob .take .tq{color:var(--ink);font-weight:600;margin-bottom:6px}.prob .take p+.tq{margin-top:12px}
 .prob .qsum{margin:14px 0 0;font-weight:600;color:var(--ink)}
 
+/* labs of the formal-methods modules (checker.js): the spec, states as chips, buttons for steps, the trace */
+.sim [hidden]{display:none!important}
+.spec{position:relative;font:calc(12.5px*var(--fs))/1.5 var(--mono);background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin:0 16px 14px;max-height:340px;overflow:auto;white-space:pre;color:var(--text)}
+.spec .hl{background:color-mix(in srgb,var(--c) 22%,transparent);display:inline-block;min-width:100%}.spec .kw{color:var(--c)}
+.sim .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.sim .chip{font:calc(12px*var(--fs)) var(--mono);padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}
+.sim .chip.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.sim .chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.sim .acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}.sim .acts .btn{min-height:40px;padding:7px 11px;font:600 calc(13px*var(--fs)) var(--mono)}
+.sim .hist{margin:0 16px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;max-height:220px;overflow:auto;font:calc(12px*var(--fs))/1.55 var(--mono);color:var(--mute);counter-reset:st -1}.sim .hist:empty{display:none}
+.sim .hist div{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:6px;overflow-wrap:anywhere}.sim .hist div::before{counter-increment:st;content:counter(st);color:var(--dim)}
+.sim .hist b{color:var(--c);font-weight:600}.sim .hist i{color:var(--xp);font-style:normal}.sim .hist .cur{color:var(--ink)}.sim .hist .badst{color:var(--bad)}
+.sim .seg{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 10px}.sim .seg .btn{min-height:40px;padding:6px 11px;font-size:calc(13px*var(--fs))}
+.sim .optbox{padding:12px 16px 12px;display:grid;gap:9px}.sim .seg.pick+.optbox{padding-top:0}.sim .optbox:empty{padding:6px 0 0}.sim .optrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.sim .optrow>span{font-size:calc(13px*var(--fs));color:var(--mute);min-width:9em}.sim .optrow>div{display:flex;flex-wrap:wrap;gap:6px}.sim .optrow .btn{min-height:40px;padding:6px 11px;font-size:calc(13px*var(--fs))}
+.sim .verdict{margin:0 16px 12px;padding:10px 12px;border-radius:10px;font-size:calc(14px*var(--fs));border:1px solid var(--line2)}
+.sim .verdict.ok{border-color:color-mix(in srgb,var(--good) 45%,transparent);background:color-mix(in srgb,var(--good) 8%,transparent)}.sim .verdict.bad{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.sim>canvas.state,.sim>canvas.graph{touch-action:auto}
