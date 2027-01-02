@@ -217,9 +217,10 @@
     ['pf09', 5, 'Mass', '02b-mass.html', ['pf02'], 1, 'Two kinds of mass and how their equality is tested, mass and energy, and how a kilogram is weighed against Planck’s constant.'],
     ['pf03', 6, 'Temperature', '03-temperature-heat.html', ['pf09'], 2, 'From the feeling of hot and cold to a number: equilibrium, thermometers, absolute zero, and temperature as the motion of molecules.'],
     ['pf10', 7, 'Heat and entropy: a first look', '03b-heat-entropy.html', ['pf03'], 2, 'What flows from hot to cold, why it never flows back, and what it means to count possibilities.'],
-    ['pf04', 8, 'Charge, current & fields', '04-charge-fields.html', ['pf09'], 2, 'What electric charge is, quantisation and Millikan, fields as real things, voltage and current, and light as an electromagnetic wave.'],
-    ['pf05', 9, 'Atoms: from Democritus to quantum', '05-atoms.html', ['pf10', 'pf04'], 3, 'Chemistry’s counting laws, Brownian motion and Avogadro’s number, the electron, Rutherford’s nucleus, Bohr’s spectra and the quantum atom.'],
-    ['pf06', 10, 'The landscape of physics', '06-landscape.html', ['pf05'], 3, 'A map of all of physics: scales, the four forces, the c–ħ–G cube of theories, the Standard Model, cosmology, history and open problems.'],
+    ['pf04', 8, 'Charge, field, voltage and current', '04-charge-fields.html', ['pf09'], 2, 'What electric charge is and why it comes in portions, why physicists believe that fields are real, and what voltage and current mean.'],
+    ['pf05', 9, 'The evidence for atoms', '05-atoms.html', ['pf10', 'pf04'], 3, 'Whole numbers in chemistry, a drop of oil on a pond, trembling dust, and one number found in nine ways: how we know that atoms exist.'],
+    ['pf11', 10, 'The structure of the atom', '05b-atom-structure.html', ['pf05'], 3, 'The electron, the tiny nucleus, lines of light and waves of matter: why atoms have the size they have, and why some of them decay.'],
+    ['pf06', 11, 'The landscape of physics', '06-landscape.html', ['pf11'], 3, 'A map of all of physics: scales, the four forces, the c–ħ–G cube of theories, the Standard Model, cosmology, history and open problems.'],
   ].map(([id, n, t, f, pre, stage, x]) => ({ id, n, kind: 'physics', course: 'Foundations', t, path: PF + f, pre, stage, ready: true, x, pth: 'pf' }));
   const PF_PATH = { title: 'Foundations of Physics', short: 'Foundations', stages: {
     1: ['Measuring the world', 'What a number with a unit means, and what space, time and mass are operationally.'],
@@ -268,6 +269,7 @@
     ['pf08', 'pf01', 'mc10 a3 a4 x5 v1 v3 oly4 oly7 oly10 oly12 oly14 oly15'], ['pf08', 'pf07', 'mc10 a3 a4 x5 v1 v3 oly4 oly7 oly10 oly12 oly14 oly15'],
     ['pf09', 'pf02', 'c3 x2 a4 a7 a8 b1 b2 x5 v2 oly4 oly5 oly7 oly12 oly15'],
     ['pf10', 'pf03', 'x1 a3 a4 a5 a6 a7 x3 x4 b1 x5 v1 v2 v3 oly1 oly2 oly3 oly4 oly5 oly6 oly7 oly8 oly10 oly13 oly14'],
+    ['pf11', 'pf05', 'c3 c4 c5 x2 a3 a4 a5 a6 a8 x3 x4 b2 x5 v1 v2 v3 oly1 oly2 oly3 oly4 oly5 oly6 oly8 oly9 oly10 oly12 oly13 oly14 oly15'],
   ];
   for (const [to, from, ids] of MOVED_Q) {
     const a = S.mods[from]; if (!a) continue;
