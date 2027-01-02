@@ -22,6 +22,10 @@ The field comes from the top folder (`01-computer-science-and-engineering`, `06-
 In `plan.py`, `ids={1:'tla1'}` keeps the old id of a module that has moved to another path (its progress and its links stay valid), and `then=['fm04', 'why']` adds a *Goes on in …* row at the end of a path that leads to a module of another one (Distributed Systems → Formal 4, Low-Level Design → Formal 3).
 
 ## Formal methods
+In maths and physics the order of the modules is in `site/engine/lesson.js`. Lessons never write a module's number: `{{pf03}}` becomes "Foundations 6" when the site is built, `{{pf03#}}` only the 6, so a new module can go in between without touching any text. When a module is split, `MOVED_Q` in the same file lists the questions that went to another module, and what was answered there stays answered.
+
+`LH.lab(sim, sliders, draw)` is a lab with an explanation: every slider says what it changes, `draw(v, prev)` gets the setting before the last change so that it can be drawn dashed, and each `.try` in the page (`data-set`, `data-from`) is a button that sets the sliders and opens "what happened, and why". `LH.panel(g, box, view)` is a plot inside part of a canvas. Diagrams carry a full description in `dl.fd`: what is drawn, how to read it, what to notice, why.
+
 `site/engine/checker.js` is a small model checker with its labs, shared by the modules of the path: `LH.player(sim, …)` lets the reader choose each step, `LH.checker(sim, …)` visits every state. Each spec exists twice, as JavaScript (which the page runs) and as TLA+ (which it shows). `scripts/specs-selftest.js` compares the numbers of states, the verdicts and the lengths of the shortest errors with what the real TLC found for the TLA+ text; whoever changes a spec changes both and runs TLC on the text again.
 
 Addresses: `#learn`, `#learn/cs` (modules), `#courses/cs`, `#browse/cs` (talks), `#blogs/cs`, `#news/cs`, `#learn/cs/db` (a path), `#blogs/brooker` (one blog), `#list`. Links without a field open the one you used last; `#watch` opens Home. Pages that were removed are listed in `scripts/moved.json` and forward to their successor.

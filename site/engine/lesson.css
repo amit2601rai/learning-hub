@@ -208,6 +208,20 @@ input:focus{outline:2px solid color-mix(in srgb,var(--c) 60%,transparent);outlin
 .fig>svg text{font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg2);stroke-width:3px;stroke-linejoin:round}
 .fig figcaption{font-size:calc(14px*var(--fs));line-height:1.55;color:var(--mute);margin:10px auto 0;max-width:calc(640px*var(--fs))}
 .fig figcaption b{color:var(--ink);font-weight:600}
+/* a full description under a drawing: title, then what is drawn, how to read it, what to notice, why */
+.fig figcaption .ft{font-size:calc(15px*var(--fs));margin:0 0 6px;color:var(--ink);font-weight:600}
+.fd{margin:0;display:grid;gap:7px}.fd>div{display:grid;gap:0 14px;grid-template-columns:calc(108px*var(--fs)) minmax(0,1fr)}.fd dt{color:var(--c);font-weight:600;font-size:calc(13px*var(--fs));line-height:1.65}.fd dd{margin:0;color:var(--text)}
+@media(max-width:520px){.fd>div{grid-template-columns:minmax(0,1fr)}.fd dt{line-height:1.45}}
+/* an explained lab: what you see, what each slider does, what to try, what happened and why */
+.sim .see{padding:12px 16px 2px;margin:0;font-size:calc(14.5px*var(--fs));line-height:1.55;color:var(--text)}.sim .see b,.sim .tries>b{color:var(--c);font-weight:600}
+.sim label small{grid-column:1/-1;font-size:calc(13px*var(--fs));line-height:1.45;color:var(--mute);margin-top:-6px}
+.sim .tries{border-top:1px solid var(--line);padding:12px 16px 16px;display:grid;gap:10px}.sim .tries>b{font-size:calc(14px*var(--fs))}
+.sim .try{border:1px solid var(--line2);border-radius:12px;padding:11px 13px;display:grid;gap:9px;justify-items:start}.sim .try.on{border-color:var(--c)}
+.sim .try p{margin:0;font-size:calc(14.5px*var(--fs));line-height:1.55;color:var(--text)}.sim .try .btn{min-height:40px;padding:7px 14px;font-size:calc(14px*var(--fs))}.sim .why{display:grid;gap:7px}.sim .why b{color:var(--good);font-weight:600}
+/* one idea seen from several sides */
+.sides{display:grid;gap:12px;margin:18px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(290px*var(--fs))),1fr))}
+.side{border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);padding:14px}.side svg{display:block;width:100%;max-width:calc(360px*var(--fs));height:auto;margin:0 auto 10px}.side svg text{font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg2);stroke-width:3px;stroke-linejoin:round}
+.side h3{margin:0 0 6px;font-size:calc(16px*var(--fs))}.side p{margin:0 0 8px;font-size:calc(15px*var(--fs))}.side p:last-child{margin:0}
 .prob .parts{margin:10px 0 4px;padding-left:24px}
 .prob .parts li{margin:6px 0;padding-left:4px}
 .prob .parts li::marker{color:var(--mute);font-weight:600}

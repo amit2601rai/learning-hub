@@ -136,6 +136,11 @@ function writeMoved() {
     fs.writeFileSync(f, `<!DOCTYPE html><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><script>location.replace(${JSON.stringify(url)})</script><meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">This page has moved</a>\n`);
   }
 }
+// {{pf03}} in a lesson is that module's name in its path ("Foundations 6"), {{pf03#}} its number alone: inserting a module renumbers them all.
+const names = (html, s, rel) => html.replace(/\{\{([a-z]+\d+)(#?)\}\}/g, (all, id, bare) => {
+  const m = REG.byId[id]; if (!m) throw new Error(`${rel}: no module ${id}`);
+  return bare ? m.n : m.pth === 'cm' ? `${m.kind === 'maths' ? 'Maths' : 'Physics'} ${m.n}` : `${s === 'cs' && m.pth === 'pf' ? 'Physics foundations' : REG.PATHS[m.pth].short} ${m.n}`;
+});
 const stageOf = id => { const m = REG.byId[id], st = m && (REG.PATHS[m.pth].stages || {})[m.stage]; return m ? { ...(st ? { sn: m.stage, st: st[0], ...(st[2] ? { lv: st[2] } : {}) } : {}), ...(m.pre.length ? { pre: m.pre } : {}) } : {}; };
 // The open problems: each "### 2.1 Title [named]" in a published open-problems.md, with its Known / Open / First experiment / Where
 // lines and the modules that teach its background. The statement is written into those modules; the app lists the titles.
@@ -198,6 +203,7 @@ function lesson(rel, vault, list, problems = []) {
   const parts = rel.split('/');
   const s = (meta('lh-track') || TRACK_OF[parts[0]] || '').toLowerCase();
   if (!TRACKS.has(s)) return null;
+  html = names(html, s, rel);
   html = withProblems(html, problems.filter(p => p.m.includes(meta('lh-module'))));
   const inner = parts.slice(1, -1);
   const a = meta('lh-area-id') || inner[0] || 'general';
