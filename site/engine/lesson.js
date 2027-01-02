@@ -220,7 +220,8 @@
     ['pf04', 8, 'Charge, field, voltage and current', '04-charge-fields.html', ['pf09'], 2, 'What electric charge is and why it comes in portions, why physicists believe that fields are real, and what voltage and current mean.'],
     ['pf05', 9, 'The evidence for atoms', '05-atoms.html', ['pf10', 'pf04'], 3, 'Whole numbers in chemistry, a drop of oil on a pond, trembling dust, and one number found in nine ways: how we know that atoms exist.'],
     ['pf11', 10, 'The structure of the atom', '05b-atom-structure.html', ['pf05'], 3, 'The electron, the tiny nucleus, lines of light and waves of matter: why atoms have the size they have, and why some of them decay.'],
-    ['pf06', 11, 'The landscape of physics', '06-landscape.html', ['pf11'], 3, 'A map of all of physics: scales, the four forces, the c–ħ–G cube of theories, the Standard Model, cosmology, history and open problems.'],
+    ['pf12', 11, 'A short history of physics', '06a-history.html', ['pf11'], 3, 'Told through the measurements that changed it: the size of the Sun, eight arcminutes of Mars, the falling Moon, two small clouds, and predictions that waited a century.'],
+    ['pf06', 12, 'The map of physics', '06-landscape.html', ['pf12'], 3, 'Which theory holds where, four forces and a handful of particles, what the universe consists of, and the questions nobody can answer yet.'],
   ].map(([id, n, t, f, pre, stage, x]) => ({ id, n, kind: 'physics', course: 'Foundations', t, path: PF + f, pre, stage, ready: true, x, pth: 'pf' }));
   const PF_PATH = { title: 'Foundations of Physics', short: 'Foundations', stages: {
     1: ['Measuring the world', 'What a number with a unit means, and what space, time and mass are operationally.'],
@@ -270,6 +271,7 @@
     ['pf09', 'pf02', 'c3 x2 a4 a7 a8 b1 b2 x5 v2 oly4 oly5 oly7 oly12 oly15'],
     ['pf10', 'pf03', 'x1 a3 a4 a5 a6 a7 x3 x4 b1 x5 v1 v2 v3 oly1 oly2 oly3 oly4 oly5 oly6 oly7 oly8 oly10 oly13 oly14'],
     ['pf11', 'pf05', 'c3 c4 c5 x2 a3 a4 a5 a6 a8 x3 x4 b2 x5 v1 v2 v3 oly1 oly2 oly3 oly4 oly5 oly6 oly8 oly9 oly10 oly12 oly13 oly14 oly15'],
+    ['pf12', 'pf06', 'x3 oly2 oly10'],
   ];
   for (const [to, from, ids] of MOVED_Q) {
     const a = S.mods[from]; if (!a) continue;
