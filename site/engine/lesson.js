@@ -211,12 +211,13 @@
   const PF = '03-physics/foundations/';
   const PF_MODS = [
     ['pf01', 1, 'Units and standards', '01-measurement-units.html', [], 1, 'What a measurement is, how to convert units safely, and how the metre and the kilogram went from objects in a vault to constants of nature.'],
-    ['pf07', 2, 'Dimensional analysis, estimates & errors', '01b-dimensional-analysis.html', ['pf01'], 1, 'Find the form of a law from units alone, think in powers of ten, and say honestly how wrong a measurement may be.'],
-    ['pf02', 3, 'Space, time & mass: what are they?', '02-space-time-mass.html', ['pf01'], 1, 'Clocks from sundials to optical lattices, rulers made of light, inertial vs gravitational mass, and the Kibble balance.'],
-    ['pf03', 4, 'Temperature, heat & entropy', '03-temperature-heat.html', ['pf02'], 2, 'What hot and cold mean at the level of atoms, how thermometers and absolute zero were invented, Boltzmann’s constant and why heat flows downhill.'],
-    ['pf04', 5, 'Charge, current & fields', '04-charge-fields.html', ['pf02'], 2, 'What electric charge is, quantisation and Millikan, fields as real things, voltage and current, and light as an electromagnetic wave.'],
-    ['pf05', 6, 'Atoms: from Democritus to quantum', '05-atoms.html', ['pf03', 'pf04'], 3, 'Chemistry’s counting laws, Brownian motion and Avogadro’s number, the electron, Rutherford’s nucleus, Bohr’s spectra and the quantum atom.'],
-    ['pf06', 7, 'The landscape of physics', '06-landscape.html', ['pf05'], 3, 'A map of all of physics: scales, the four forces, the c–ħ–G cube of theories, the Standard Model, cosmology, history and open problems.'],
+    ['pf07', 2, 'Dimensional analysis and estimates', '01b-dimensional-analysis.html', ['pf01'], 1, 'Get the form of a law from units alone: a pendulum, drag, a bomb measured from photographs. Then scaling, powers of ten and Fermi estimates.'],
+    ['pf08', 3, 'Measurement errors', '01c-measurement-errors.html', ['pf01'], 1, 'Random and systematic errors, why averaging helps and when it doesn’t, how errors combine, fitting a line, and when two results agree.'],
+    ['pf02', 4, 'Space, time & mass: what are they?', '02-space-time-mass.html', ['pf01'], 1, 'Clocks from sundials to optical lattices, rulers made of light, inertial vs gravitational mass, and the Kibble balance.'],
+    ['pf03', 5, 'Temperature, heat & entropy', '03-temperature-heat.html', ['pf02'], 2, 'What hot and cold mean at the level of atoms, how thermometers and absolute zero were invented, Boltzmann’s constant and why heat flows downhill.'],
+    ['pf04', 6, 'Charge, current & fields', '04-charge-fields.html', ['pf02'], 2, 'What electric charge is, quantisation and Millikan, fields as real things, voltage and current, and light as an electromagnetic wave.'],
+    ['pf05', 7, 'Atoms: from Democritus to quantum', '05-atoms.html', ['pf03', 'pf04'], 3, 'Chemistry’s counting laws, Brownian motion and Avogadro’s number, the electron, Rutherford’s nucleus, Bohr’s spectra and the quantum atom.'],
+    ['pf06', 8, 'The landscape of physics', '06-landscape.html', ['pf05'], 3, 'A map of all of physics: scales, the four forces, the c–ħ–G cube of theories, the Standard Model, cosmology, history and open problems.'],
   ].map(([id, n, t, f, pre, stage, x]) => ({ id, n, kind: 'physics', course: 'Foundations', t, path: PF + f, pre, stage, ready: true, x, pth: 'pf' }));
   const PF_PATH = { title: 'Foundations of Physics', short: 'Foundations', stages: {
     1: ['Measuring the world', 'What a number with a unit means, and what space, time and mass are operationally.'],
@@ -261,7 +262,8 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
   // Questions that moved when a module was split: [module now, module before, question ids]. What was answered there stays answered.
   const MOVED_Q = [
-    ['pf07', 'pf01', 'c2 c4 x2 mc10 a2 a3 a4 a6 a8 x3 x4 b1 x5 x6 v1 v2 v3 oly1 oly2 oly3 oly4 oly5 oly6 oly7 oly8 oly10 oly11 oly12 oly13 oly14 oly15'],
+    ['pf07', 'pf01', 'c2 c4 x2 a2 a6 a8 x3 x4 b1 x6 v2 oly1 oly2 oly3 oly5 oly6 oly8 oly11 oly13'],
+    ['pf08', 'pf01', 'mc10 a3 a4 x5 v1 v3 oly4 oly7 oly10 oly12 oly14 oly15'], ['pf08', 'pf07', 'mc10 a3 a4 x5 v1 v3 oly4 oly7 oly10 oly12 oly14 oly15'],
   ];
   for (const [to, from, ids] of MOVED_Q) {
     const a = S.mods[from]; if (!a) continue;
