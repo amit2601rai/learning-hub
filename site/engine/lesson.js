@@ -210,12 +210,13 @@
   /* PHYSICS-FOUNDATIONS:BEGIN */
   const PF = '03-physics/foundations/';
   const PF_MODS = [
-    ['pf01', 1, 'Measurement, units & the SI', '01-measurement-units.html', [], 1, 'What a measurement really is, how standards went from body parts to fundamental constants, dimensional analysis, orders of magnitude and uncertainty.'],
-    ['pf02', 2, 'Space, time & mass: what are they?', '02-space-time-mass.html', ['pf01'], 1, 'Clocks from sundials to optical lattices, rulers made of light, inertial vs gravitational mass, and the Kibble balance.'],
-    ['pf03', 3, 'Temperature, heat & entropy', '03-temperature-heat.html', ['pf02'], 2, 'What hot and cold mean at the level of atoms, how thermometers and absolute zero were invented, Boltzmann’s constant and why heat flows downhill.'],
-    ['pf04', 4, 'Charge, current & fields', '04-charge-fields.html', ['pf02'], 2, 'What electric charge is, quantisation and Millikan, fields as real things, voltage and current, and light as an electromagnetic wave.'],
-    ['pf05', 5, 'Atoms: from Democritus to quantum', '05-atoms.html', ['pf03', 'pf04'], 3, 'Chemistry’s counting laws, Brownian motion and Avogadro’s number, the electron, Rutherford’s nucleus, Bohr’s spectra and the quantum atom.'],
-    ['pf06', 6, 'The landscape of physics', '06-landscape.html', ['pf05'], 3, 'A map of all of physics: scales, the four forces, the c–ħ–G cube of theories, the Standard Model, cosmology, history and open problems.'],
+    ['pf01', 1, 'Units and standards', '01-measurement-units.html', [], 1, 'What a measurement is, how to convert units safely, and how the metre and the kilogram went from objects in a vault to constants of nature.'],
+    ['pf07', 2, 'Dimensional analysis, estimates & errors', '01b-dimensional-analysis.html', ['pf01'], 1, 'Find the form of a law from units alone, think in powers of ten, and say honestly how wrong a measurement may be.'],
+    ['pf02', 3, 'Space, time & mass: what are they?', '02-space-time-mass.html', ['pf01'], 1, 'Clocks from sundials to optical lattices, rulers made of light, inertial vs gravitational mass, and the Kibble balance.'],
+    ['pf03', 4, 'Temperature, heat & entropy', '03-temperature-heat.html', ['pf02'], 2, 'What hot and cold mean at the level of atoms, how thermometers and absolute zero were invented, Boltzmann’s constant and why heat flows downhill.'],
+    ['pf04', 5, 'Charge, current & fields', '04-charge-fields.html', ['pf02'], 2, 'What electric charge is, quantisation and Millikan, fields as real things, voltage and current, and light as an electromagnetic wave.'],
+    ['pf05', 6, 'Atoms: from Democritus to quantum', '05-atoms.html', ['pf03', 'pf04'], 3, 'Chemistry’s counting laws, Brownian motion and Avogadro’s number, the electron, Rutherford’s nucleus, Bohr’s spectra and the quantum atom.'],
+    ['pf06', 7, 'The landscape of physics', '06-landscape.html', ['pf05'], 3, 'A map of all of physics: scales, the four forces, the c–ħ–G cube of theories, the Standard Model, cosmology, history and open problems.'],
   ].map(([id, n, t, f, pre, stage, x]) => ({ id, n, kind: 'physics', course: 'Foundations', t, path: PF + f, pre, stage, ready: true, x, pth: 'pf' }));
   const PF_PATH = { title: 'Foundations of Physics', short: 'Foundations', stages: {
     1: ['Measuring the world', 'What a number with a unit means, and what space, time and mass are operationally.'],
@@ -258,6 +259,19 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   let S = load(); S.xp = S.xp || 0; S.mods = S.mods || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  // Questions that moved when a module was split: [module now, module before, question ids]. What was answered there stays answered.
+  const MOVED_Q = [
+    ['pf07', 'pf01', 'c2 c4 x2 mc10 a2 a3 a4 a6 a8 x3 x4 b1 x5 x6 v1 v2 v3 oly1 oly2 oly3 oly4 oly5 oly6 oly7 oly8 oly10 oly11 oly12 oly13 oly14 oly15'],
+  ];
+  for (const [to, from, ids] of MOVED_Q) {
+    const a = S.mods[from]; if (!a) continue;
+    for (const id of ids.split(' ')) {
+      const k = 'prob:' + id, on = a.got && a.got[k], part = a.part && a.part[id]; if (!on && !part) continue;
+      const b = S.mods[to] = S.mods[to] || { xp: 0, got: {}, quiz: 0, mastered: false };
+      if (on) { b.got[k] = 1; delete a.got[k]; }
+      if (part) { (b.part = b.part || {})[id] = part; delete a.part[id]; }
+    }
+  }
   const LEVELS = ['Novice', 'Apprentice', 'Calculator', 'Derivator', 'Integrator', 'Analyst', 'Mechanician', 'Lagrangian', 'Hamiltonian', 'Laureate'];
   const rankOf = xp => { let n = 0; while (xp >= 150 * (n + 1) * (n + 2) / 2) n++; return n; };   // 150, 450, 900, …
   const MOD = (document.querySelector('meta[name="lh-module"]') || {}).content || null;
@@ -294,7 +308,7 @@
     const back = me ? pathOf(me) : `${ROOT}index.html#learn`, area = meta('lh-area').replace(/^[A-Z]{2}-\d+ · /, '');
     const bar = h('div', { class: 'lbar' }, `<a class="back" href="${back}"><b>${(me && me.kind === 'cs' ? PATHS[me.pth].title : area) || 'Learn'}</b></a><span class="sp"></span>
       <i class="lprog"></i>`);
-    const kick = $('.kicker'); if (kick && me && me.kind === 'cs') kick.textContent = `${label(me)} · ${PATHS[me.pth].title}${levelOf(me) ? ', ' + levelOf(me) : ''}`;
+    const kick = $('.kicker'); if (kick && me) kick.textContent = me.kind === 'cs' ? `${label(me)} · ${PATHS[me.pth].title}${levelOf(me) ? ', ' + levelOf(me) : ''}` : me.pth === 'cm' ? kick.textContent : `${label(me)} · ${PATHS[me.pth].stages[me.stage][0]}`;
     document.body.prepend(h('div', { class: 'edge', 'aria-hidden': 'true' }), bar);      // see theme.css
     paintXP();
     addEventListener('scroll', () => { const max = document.documentElement.scrollHeight - innerHeight; $('.lprog').style.width = (max > 0 ? 100 * scrollY / max : 0) + '%'; }, { passive: true });
@@ -658,9 +672,29 @@
       const o = h('output'); const fmt = d.fmt || (v => (+v).toFixed(d.dp != null ? d.dp : 2) + (d.unit ? ' ' + d.unit : ''));
       o.textContent = fmt(d.value);
       r.oninput = () => { vals[d.id] = +r.value; o.textContent = fmt(+r.value); onChange && onChange(vals, d.id); touched(sim); };
-      lab.append(r, o); ctl.append(lab);
+      lab.append(r, o); if (d.help) lab.append(h('small', {}, d.help)); ctl.append(lab);
       vals['_set_' + d.id] = v => { r.value = v; vals[d.id] = +v; o.textContent = fmt(+v); };
     });
+    return vals;
+  }
+  // A lab with an explanation: LH.lab(simEl, sliders, draw). draw(v, prev) gets the setting before the last change as prev, to be drawn
+  // dashed. Each .try in the page has data-set (and data-from): its button sets the sliders and opens what happened, and why.
+  function lab(sim, defs, draw) {
+    let prev = null, moving = false, last;
+    const copy = () => Object.fromEntries(defs.map(d => [d.id, vals[d.id]])), put = o => Object.entries(o).forEach(([k, x]) => vals['_set_' + k](x));
+    const vals = controls(sim, defs, v => { if (!moving) { prev = last; moving = true; } draw(v, prev); });
+    last = copy();
+    sim.addEventListener('change', e => { if (e.target.type === 'range') { moving = false; last = copy(); } });
+    $$('.try', sim).forEach(t => {
+      const b = t.querySelector('button'), why = t.querySelector('.why');
+      b.onclick = () => {
+        if (t.dataset.from) put(JSON.parse(t.dataset.from));
+        prev = copy(); put(JSON.parse(t.dataset.set)); last = copy(); moving = false; draw(vals, prev, t.dataset.do || 'try');
+        $$('.try', sim).forEach(x => x.classList.toggle('on', x === t)); if (why) why.hidden = false; b.textContent = 'Show it again'; touched(sim);
+        const r = sim.querySelector('canvas').getBoundingClientRect(); if (r.top < 60) scrollBy({ top: r.top - 70, behavior: 'smooth' });
+      };
+    });
+    draw(vals, null);
     return vals;
   }
   function touched(sim) { const id = sim.id || sim.dataset.id; if (id) award('sim:' + id, 5, 'experiment'); }
@@ -686,6 +720,31 @@
     g.canvas.addEventListener('pointermove', e => { if (!active) return; const [x, y] = pos(e); onDrag(x, y, 'move'); });
     const end = () => { if (active) { active = false; onDrag(NaN, NaN, 'end'); } };
     g.canvas.addEventListener('pointerup', end); g.canvas.addEventListener('pointercancel', end);
+  }
+  // A plot inside part of a canvas: box = [left, top, right, bottom] in pixels from the canvas's edges (right and bottom inwards) or a
+  // function of g, view = [x0, x1, y0, y1]. axes() draws both axes with ticks every dx and dy.
+  function panel(g, box, view, { dx = 0, dy = 0, xl = '', yl = '', fx = v => +v.toFixed(3), fy = v => +v.toFixed(3) } = {}) {
+    const c = g.ctx, B = () => { const b = typeof box === 'function' ? box(g) : box; return [b[0], b[1], g.W - b[2], g.H - b[3]]; };
+    const p = { view: view.slice(),
+      X: x => { const b = B(); return b[0] + (x - p.view[0]) / (p.view[1] - p.view[0]) * (b[2] - b[0]); },
+      Y: y => { const b = B(); return b[3] - (y - p.view[2]) / (p.view[3] - p.view[2]) * (b[3] - b[1]); },
+      axes() {
+        const [l, t, r, b] = B(), v = p.view; c.lineWidth = 1; c.strokeStyle = g.C.line; c.fillStyle = g.C.mute; c.font = '11px Inter,sans-serif'; c.beginPath();
+        if (dx) for (let x = Math.ceil(v[0] / dx - 1e-9) * dx; x <= v[1] + 1e-9; x += dx) { c.moveTo(p.X(x), t); c.lineTo(p.X(x), b); }
+        if (dy) for (let y = Math.ceil(v[2] / dy - 1e-9) * dy; y <= v[3] + 1e-9; y += dy) { c.moveTo(l, p.Y(y)); c.lineTo(r, p.Y(y)); }
+        c.stroke(); c.strokeStyle = g.C.line2; c.beginPath(); const y0 = v[2] < 0 && v[3] > 0 ? p.Y(0) : b, x0 = v[0] < 0 && v[1] > 0 ? p.X(0) : l; c.moveTo(l, y0); c.lineTo(r, y0); c.moveTo(x0, t); c.lineTo(x0, b); c.stroke();
+        c.textAlign = 'center'; c.textBaseline = 'top'; if (dx) for (let x = Math.ceil(v[0] / dx - 1e-9) * dx; x <= v[1] + 1e-9; x += dx) c.fillText(fx(Math.abs(x) < 1e-9 ? 0 : x), p.X(x), b + 5);
+        c.textAlign = 'right'; c.textBaseline = 'middle'; if (dy) for (let y = Math.ceil(v[2] / dy - 1e-9) * dy; y <= v[3] + 1e-9; y += dy) c.fillText(fy(Math.abs(y) < 1e-9 ? 0 : y), l - 6, p.Y(y));
+        c.font = '12px Inter,sans-serif'; if (xl) { c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(xl, r, b + (dx ? 19 : 6)); } if (yl) { c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(yl, l, t - 5); }
+      },
+      clip(f) { const [l, t, r, b] = B(); c.save(); c.beginPath(); c.rect(l, t - 1, r - l, b - t + 2); c.clip(); f(); c.restore(); },
+      path(pts, color, { w = 2.5, dash = null, fill = null, close = false } = {}) { if (!pts.length) return; p.clip(() => { c.strokeStyle = color; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(p.X(x), p.Y(y)) : c.moveTo(p.X(x), p.Y(y))); if (close || fill) c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (w) c.stroke(); c.setLineDash([]); }); },
+      fn(f, color, o = {}) { const a = o.from ?? p.view[0], b = o.to ?? p.view[1], q = []; for (let i = 0; i <= 240; i++) { const x = a + (b - a) * i / 240, y = f(x); if (isFinite(y)) q.push([x, y]); } p.path(q, color, o); },
+      dot(x, y, color, r = 5) { c.fillStyle = color; c.beginPath(); c.arc(p.X(x), p.Y(y), r, 0, 7); c.fill(); },
+      ring(x, y, color, r = 6) { c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); c.arc(p.X(x), p.Y(y), r, 0, 7); c.stroke(); },
+      bar(x0, x1, y, color, { y0 = 0, a = 1 } = {}) { c.globalAlpha = a; c.fillStyle = color; c.fillRect(p.X(x0), Math.min(p.Y(y), p.Y(y0)), p.X(x1) - p.X(x0), Math.abs(p.Y(y) - p.Y(y0))); c.globalAlpha = 1; },
+      text(s, x, y, color, { size = 12, align = 'left', base = 'alphabetic', dx: ox = 0, dy: oy = 0, weight = 500 } = {}) { c.fillStyle = color; c.font = `${weight} ${size}px Inter,sans-serif`; c.textAlign = align; c.textBaseline = base; c.fillText(s, p.X(x) + ox, p.Y(y) + oy); } };
+    return p;
   }
   const fmt = (v, dp = 2) => (Math.abs(v) < 1e-12 ? 0 : v).toFixed(dp);
 
@@ -754,7 +813,7 @@
     });
   }
 
-  window.LH = { stage, controls, loop, drag, fmt, award, toast, COL, COURSE, ROOT, num, textSize, line: { mark, back }, focus };
+  window.LH = { stage, controls, lab, panel, loop, drag, fmt, award, toast, COL, COURSE, ROOT, num, textSize, line: { mark, back }, focus };
   // The problem set is one section with one progress bar, no tiers or points
   function mergeSets() {
     const pset = $('.pset'), psec = pset && pset.closest('section.part'); if (!pset) return;
