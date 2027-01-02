@@ -139,7 +139,7 @@ function writeMoved() {
 // {{pf03}} in a lesson is that module's name in its path ("Foundations 6"), {{pf03#}} its number alone: inserting a module renumbers them all.
 const names = (html, s, rel) => html.replace(/\{\{([a-z]+\d+)(#?)\}\}/g, (all, id, bare) => {
   const m = REG.byId[id]; if (!m) throw new Error(`${rel}: no module ${id}`);
-  return bare ? m.n : m.pth === 'cm' ? `${m.kind === 'maths' ? 'Maths' : 'Physics'} ${m.n}` : `${s === 'cs' && m.pth === 'pf' ? 'Physics foundations' : REG.PATHS[m.pth].short} ${m.n}`;
+  return bare ? m.n : m.pth === 'cm' ? `${m.kind === 'maths' ? 'Maths' : 'Mechanics'} ${m.n}` : `${s === 'cs' && m.pth === 'pf' ? 'Physics foundations' : REG.PATHS[m.pth].short} ${m.n}`;
 });
 const stageOf = id => { const m = REG.byId[id], st = m && (REG.PATHS[m.pth].stages || {})[m.stage]; return m ? { ...(st ? { sn: m.stage, st: st[0], ...(st[2] ? { lv: st[2] } : {}) } : {}), ...(m.pre.length ? { pre: m.pre } : {}) } : {}; };
 // The open problems: each "### 2.1 Title [named]" in a published open-problems.md, with its Known / Open / First experiment / Where
