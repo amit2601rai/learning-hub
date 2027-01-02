@@ -36,7 +36,7 @@ window.LOOK = (() => {
     'cs/formal': ['lime', 'forall'], 'cs/theory': ['pink', 'inf'], 'cs/networking': ['indigo', 'globe'], 'cs/streaming': ['green', 'waves'], 'cs/security': ['coral', 'shield'], 'cs/ai': ['pink', 'net'],
     'maths/linalg': ['blue', 'matrix'], 'maths/analysis': ['orange', 'int'], 'maths/algebra': ['violet', 'x'], 'maths/vector': ['teal', 'field'], 'maths/de': ['rose', 'wave'], 'maths/methods': ['indigo', 'sum'],
     'maths/logic': ['cyan', 'venn'], 'maths/geometry': ['lime', 'tri'], 'maths/numbers': ['pink', 'hash'], 'maths/probability': ['green', 'bell'], 'maths/discrete': ['amber', 'tree'],
-    'physics/foundations': ['amber', 'ruler'], 'physics/mechanics': ['blue', 'pend'], 'physics/em': ['orange', 'bolt'], 'physics/thermo': ['coral', 'thermo'], 'physics/quantum': ['violet', 'psi'],
+    'physics/foundations': ['amber', 'ruler'], 'physics/mechanics': ['blue', 'pend'], 'physics/em': ['orange', 'bolt'], 'physics/waves-optics': ['green', 'waves'], 'physics/thermo': ['coral', 'thermo'], 'physics/quantum': ['violet', 'psi'],
     'physics/qinfo': ['pink', 'qubit'], 'physics/relativity': ['teal', 'warp'], 'physics/particle': ['lime', 'burst'], 'physics/condensed': ['cyan', 'lattice'],
     'space/cosmology': ['violet', 'bang'], 'space/galaxies': ['blue', 'spiral'], 'space/stars': ['amber', 'star'], 'space/blackholes': ['coral', 'hole'], 'space/planets': ['teal', 'orbit'], 'space/telescopes': ['cyan', 'scope'], 'space/missions': ['orange', 'rocket'],
     'ai/math': ['violet', 'sum'], 'ai/foundations': ['amber', 'target'], 'ai/llm': ['blue', 'tokens'], 'ai/generative': ['rose', 'spark'], 'ai/interp': ['lime', 'eye'], 'ai/rl': ['orange', 'loop'], 'ai/vision': ['teal', 'cam'], 'ai/scaling': ['cyan', 'gauge'],
